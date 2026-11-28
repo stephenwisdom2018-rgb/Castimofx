@@ -31,6 +31,7 @@
 //|   (100k -> 0.08, 25k -> 0.02), daily 3% / max 8% protection.     |
 //|   v1.20 any broker: time rules follow HF time (InpBrokerUTC).     |
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
+//|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -43,7 +44,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.21"
+#property version   "1.22"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -62,9 +63,10 @@ enum ENUM_CFX_VERSION
    CFX_V_CHOSEN = 0,   // Chosen (E-A + F-E zones, main, micro)
    CFX_V_BOTH   = 1,   // +Both (Chosen + double bottom)
    CFX_V_BOTH_NOFE = 2,// +Both without the F-E zone
-   CFX_V_ROBUST = 3    // Robust (main, E-A zone, micro zone, double bottom)
+   CFX_V_ROBUST = 3,   // Robust (main, E-A zone, micro zone, double bottom)
+   CFX_V_ROBUST_PLUS = 4 // Robust+ (Robust + 3-micro after main and zone stops)
   };
-input ENUM_CFX_VERSION InpVersion   = CFX_V_ROBUST; // Version
+input ENUM_CFX_VERSION InpVersion   = CFX_V_ROBUST_PLUS; // Version
 input bool             InpQuality   = true;          // Quality: no new trades 08:00-13:59 server time
 input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
@@ -1073,7 +1075,9 @@ int VMask()
    if(InpVersion == CFX_V_CHOSEN)    return T_ALL & ~(T_DB | T_M3DB | T_M3MZ);
    if(InpVersion == CFX_V_BOTH)      return T_ALL & ~T_M3MZ;
    if(InpVersion == CFX_V_BOTH_NOFE) return T_ALL & ~(T_ZFE | T_ZFERE | T_M3FE | T_M3MZ);
-   return T_MAIN | T_MAINRE | T_ZEA | T_ZEARE | T_MZ | T_DB | T_M3DB | T_M3MZ;
+   int robust = T_MAIN | T_MAINRE | T_ZEA | T_ZEARE | T_MZ | T_DB | T_M3DB | T_M3MZ;
+   if(InpVersion == CFX_V_ROBUST_PLUS) return robust | T_M3C;   // research/more_opps.py: + in 2026 and 2025
+   return robust;
   }
 int    g_maxOpen = 999;
 double g_cap = 1e9;

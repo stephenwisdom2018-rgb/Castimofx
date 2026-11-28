@@ -1824,3 +1824,17 @@ daily trend. 2026 (Jan-Nov) | 2025 (Feb-Jul):
 Winners do run, but a bigger target turns many 2R wins into losses (win 40% -> 21% at 5R): profit per trade stays
 about the same and the drop is 3-5x bigger (5R: worst month -$1,415). No rule beats 2R by more than ~$300 in both
 years. Kept 2R.
+
+## 28 Nov 2026: more opportunities on top of Robust (`research/more_opps.py`, `research/robust_plus.py`), day rule, 0.01
+| Change | 2026 | min bal | 2025 | min bal |
+|---|---|---|---|---|
+| Robust | $7,325 | $337 | $474 | $443 |
+| + F-E zone | $7,919 | $427 | $379 | $631 |
+| + F-E zone + its 3-micro | $7,906 | $640 | $680 | $544 |
+| + 3-micro after zone stop | $7,469 | $429 | $749 | $353 |
+| + 3-micro after main stop | $7,417 | $344 | $446 | $443 |
+| 2 re-entries instead of 1 | $7,285 | $452 | $510 | $464 |
+| **+ 3-micro after main and zone stops (Robust+)** | **$7,607** | $437 | **$731** | $353 |
+| + 3m zone + F-E + its 3m | $8,011 | $770 | $915 | $470 |
+| - double bottom / - main / - zone micro | $5,865 / $6,452 / $5,782 | | $147 / $246 / $386 | |
+ADOPTED as EA v1.22 default "Robust+" (up in both years). Removing any current part loses money in both years.
