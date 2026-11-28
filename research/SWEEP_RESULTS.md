@@ -1918,3 +1918,16 @@ both years; 08-11 and 16-17 win in 2026 but lose in 2025. Kept the time rules (E
 | **Total at 0.01** | **$8,988** | **$1,078** |
 | min balance / safe | $426 / ~$640 | $502 / ~$750 |
 MT5 check still needed for the legs (thin edge, ~$0.35 per trade).
+
+## 28 Nov 2026: FAILED STRUCTURE -> trade the other way (owner; `research/failed_structure.py`), 0.01, own engine
+Main structure A-F, G, H, then price passes G before H breaks (231 times in 2026, 137 in Feb-Jul 2025; new
+`find_signals(failed=...)` list). 36 settings: sell at once at G / after a small pullback / after the pullback reaches
+RSI 68 and falls back below 50; target $5/$10/$15; stop beyond H or the pullback high, capped $10/$15; filters on/off.
+| Best of each way | 2026 | 2025 |
+|---|---|---|
+| at once, $15 target, $15 cap, filters | 97 tr, +$83 | 57 tr, -$5 |
+| pullback, $10 target, no filters | 183 tr, +$64 | 98 tr, -$66 |
+| RSI 68 pullback, $15 target, $10 cap, filters | 60 tr, +$49 | 31 tr, +$51 |
+| RSI 68 pullback, $10 target, $10 cap, filters | 60 tr, +$6 | 31 tr, +$73 |
+Every version is within about +-$100 a year: the failed side moves both ways about equally (as the zone bracket).
+REJECTED (too few trades, no edge).

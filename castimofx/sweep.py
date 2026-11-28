@@ -150,7 +150,8 @@ def find_signals(df: pd.DataFrame, max_setup_bars: int = 600, hi_level: float = 
                  takeout_counts: bool = False, reversal_after: int = 0,
                  g2_must_be_swept: bool = False, cancel_on_g_sweep: bool = False,
                  flip_on_cancel: bool = False, g2_levels: list | None = None,
-                 a_levels: list | None = None, g_events: list | None = None) -> tuple[list[Signal], list[Swing]]:
+                 a_levels: list | None = None, g_events: list | None = None,
+                 failed: list | None = None) -> tuple[list[Signal], list[Swing]]:
     """Signals from the sweep rules. `tol` = how close (in $) a wick must come to a level to
     count as taking it out (broker feeds differ by cents). With `continuation`, the boss trend
     keeps trading after each entry without building a new A to F: it only needs a new F,
@@ -262,6 +263,8 @@ def find_signals(df: pd.DataFrame, max_setup_bars: int = 600, hi_level: float = 
                 broke_h = h[t] > s.h if d == 1 else l[t] < s.h
                 if beyond_g and not broke_h and cancel_on_g_sweep:
                     setups[d] = None  # G swept before H broke: setup invalid
+                    if failed is not None:
+                        failed.append((d, s.h, s.g, t))  # failed structure: price passed G before H broke
                     if g2_levels is not None:
                         g2_wait[d] = True  # the next low (buy) / high (sell) that forms is G2: remember its price
                     if flip_on_cancel:
@@ -274,6 +277,8 @@ def find_signals(df: pd.DataFrame, max_setup_bars: int = 600, hi_level: float = 
                     # first G swept: the next low is the second G; the latest high stays H
                     if left_h is not None:
                         left_h.append((d, s.h, t))  # an H left behind when its first G was swept
+                    if failed is not None:
+                        failed.append((d, s.h, s.g, t))  # failed structure: price passed G before H broke
                     s.second, s.g = True, None
                     s.start = t
                     continue
