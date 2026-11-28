@@ -29,6 +29,7 @@
 //|   red start -> no new trades until midnight), lot 0.01 per $500.  |
 //|   v1.19 prop: constant lot on 4% of the funded start             |
 //|   (100k -> 0.08, 25k -> 0.02), daily 3% / max 8% protection.     |
+//|   v1.20 any broker: time rules follow HF time (InpBrokerUTC).     |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -41,7 +42,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.19"
+#property version   "1.20"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -67,6 +68,10 @@ input bool             InpQuality   = true;          // Quality: no new trades 0
 input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
+
+input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
+input int              InpBrokerUTC = -99;           // Broker server hours from UTC in winter (-99 = auto live; HF/IC = 2, Exness = 0)
+input bool             InpBrokerDST = true;          // Broker moves its clock +1h in US summer (HF/IC = true, Exness = false)
 
 input group "Prop firm protection"
 input double           InpPropStart      = 100000;       // Prop: starting balance of the funded account
@@ -259,12 +264,52 @@ double RangeRatio(int t)
   }
 
 // the backtest filters, as known at bar t
+//+------------------------------------------------------------------+
+//| broker clock -> HF Markets time (UTC+2, UTC+3 in US summer)       |
+//+------------------------------------------------------------------+
+bool UsDst(datetime utc)
+  {
+   MqlDateTime dt; TimeToStruct(utc, dt);
+   if(dt.mon < 3 || dt.mon > 11) return false;
+   if(dt.mon > 3 && dt.mon < 11) return true;
+   // 2nd Sunday of March / 1st Sunday of November, 2:00 local (about 7:00 UTC)
+   MqlDateTime f = dt; f.day = 1; f.hour = 0; f.min = 0; f.sec = 0;
+   MqlDateTime fw; TimeToStruct(StructToTime(f), fw);
+   int firstSun = 1 + (7 - fw.day_of_week) % 7;
+   int change = dt.mon == 3 ? firstSun + 7 : firstSun;
+   datetime ch = StructToTime(f) + (change - 1) * 86400 + 7 * 3600;
+   return dt.mon == 3 ? utc >= ch : utc < ch;
+  }
+int g_autoOffset = -999;
+int BrokerOffsetSec(datetime srv)
+  {
+   if(InpBrokerUTC == -99)
+     {
+      if(!MQLInfoInteger(MQL_TESTER))
+        {
+         if(g_autoOffset == -999 || g_autoOffset != (int)MathRound((double)(TimeTradeServer() - TimeGMT()) / 1800.0) * 1800)
+            g_autoOffset = (int)MathRound((double)(TimeTradeServer() - TimeGMT()) / 1800.0) * 1800;
+         return g_autoOffset;
+        }
+      return (2 + (UsDst(srv - 2 * 3600) ? 1 : 0)) * 3600;     // tester: assume an HF-style clock (set InpBrokerUTC!)
+     }
+   int off = InpBrokerUTC * 3600;
+   if(InpBrokerDST && UsDst(srv - off)) off += 3600;
+   return off;
+  }
+// the same moment on the HF Markets clock used by the backtest
+datetime RefTime(datetime srv)
+  {
+   datetime utc = srv - BrokerOffsetSec(srv);
+   return utc + (2 + (UsDst(utc) ? 1 : 0)) * 3600;
+  }
+
 bool Keep(int t, int d)
   {
    double r = Rr(t);
    if(d == 1 && r < 50) return false;
    if(d == -1 && r > 50) return false;
-   MqlDateTime dt; TimeToStruct(Tt(t), dt);
+   MqlDateTime dt; TimeToStruct(RefTime(Tt(t)), dt);
    if(dt.hour == 15 || dt.hour == 23) return false;
    if(InpQuality && dt.hour >= 8 && dt.hour <= 13) return false;   // v1.17: London morning loses in 2025 and 2026
    double rr = RangeRatio(t);
@@ -1145,8 +1190,9 @@ int    g_ruleDay = -1;
 double g_dayUnits = 1;
 double TodayClosed()
   {
-   MqlDateTime dt; TimeToStruct(TimeCurrent(), dt); dt.hour = 0; dt.min = 0; dt.sec = 0;
-   datetime d0 = StructToTime(dt);
+   datetime now = TimeCurrent(), ref = RefTime(now);
+   MqlDateTime dt; TimeToStruct(ref, dt); dt.hour = 0; dt.min = 0; dt.sec = 0;
+   datetime d0 = now - (ref - StructToTime(dt));          // HF midnight on the broker clock
    if(!HistorySelect(d0, TimeCurrent() + 60)) return 0;
    double p = 0;
    for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
@@ -1161,7 +1207,7 @@ double LotNow();
 void DayRule()
   {
    if(!InpDayRule) { g_dayDone = false; return; }
-   MqlDateTime dt; TimeToStruct(TimeCurrent(), dt);
+   MqlDateTime dt; TimeToStruct(RefTime(TimeCurrent()), dt);
    if(dt.day_of_year != g_ruleDay)
      { g_ruleDay = dt.day_of_year; g_dayDone = false; g_dayNeg = false; g_dayUnits = MathMax(1.0, MathRound(LotNow() / 0.01)); }
    if(g_dayDone) return;
@@ -1273,7 +1319,7 @@ bool AllowedNow(int t, int d, int type, double risk)
    double r = Rr(t);
    if(d == 1 && r < 50) return false;
    if(d == -1 && r > 50) return false;
-   MqlDateTime dt; TimeToStruct(Tt(t) + 60, dt);
+   MqlDateTime dt; TimeToStruct(RefTime(Tt(t) + 60), dt);
    if(dt.hour == 15 || dt.hour == 23) return false;
    if(InpQuality && dt.hour >= 8 && dt.hour <= 13) return false;   // v1.17: London morning loses in 2025 and 2026
    double rr = RangeRatio(t);
@@ -1467,6 +1513,8 @@ bool Warm()
    for(int i = 0; i < got; i++) AddBar(rates[i]);
    g_live = true;
    DeletePendings("");
+   PrintFormat("CFX: broker clock %+.1f h from UTC -> time rules on HF time%s", BrokerOffsetSec(TimeCurrent()) / 3600.0,
+               (MQLInfoInteger(MQL_TESTER) && InpBrokerUTC == -99) ? " (TESTER: set InpBrokerUTC for your broker, e.g. Exness 0)" : "");
    PrintFormat("CFX: replayed %d M1 bars (%s to %s), %d zones active, trend %s. Live.", got,
                TimeToString(rates[0].time), TimeToString(rates[got - 1].time), ArraySize(zones),
                boss == 1 ? "BUY" : boss == -1 ? "SELL" : "none");
