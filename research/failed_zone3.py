@@ -5,6 +5,7 @@ Entry ways after the touch:
   'limit': buy at G2 + tol on the touch, stop $deep + $1 below G2 (no RSI-50 side filter: price is falling)
   'bos'  : buy the sweep of the most recent 3-candle high before the lowest point since the touch
   'ghi'  : G' = lowest low since the touch, H', I' above G', buy the H' break
+  'sghi' : owner: the touch counts once price sweeps the recent high (lows finished); then H, I, buy the H break
 Stop $1 beyond G' (min $5) for bos/ghi. Target 2R + $add per earlier failure in the zone, up to `tries` attempts,
 memory 10 days after the rally. Filters on, one trade at a time, own engine, 0.01, sells mirror. Arg: 2026 or 2025."""
 import sys, itertools
@@ -17,7 +18,7 @@ from research.zone_multi import MAX_SLIP
 
 def attempt(fi, d, X, start, end, way, tol, deep):
     df, sp = RV.prep[fi][0], RV.prep[fi][1]; o, h, l = df.open.to_numpy(), df.high.to_numpy(), df.low.to_numpy(); n = len(h)
-    armed = False; G = Gi = H = None; I_ok = False; recent = None; last_top = None
+    armed = False; G = Gi = H = None; I_ok = False; recent = None; last_top = None; swept = way != 'sghi'; Ss = -1
     for v in range(start, end):
         ext = l[v] if d == 1 else h[v]
         if (ext < X - deep) if d == 1 else (ext > X + deep): return 'dead'
@@ -41,16 +42,21 @@ def attempt(fi, d, X, start, end, way, tol, deep):
             continue
         if (ext < G) if d == 1 else (ext > G):
             G, Gi, H, I_ok = ext, v, None, False; recent = last_top
+            if way == 'sghi': swept = False
+        if not swept:                                   # sghi: wait for the sweep of the recent high (lows finished)
+            if top is not None: last_top = top
+            if recent is not None and ((h[v] > recent) if d == 1 else (l[v] < recent)): swept, Ss, H, I_ok = True, v, None, False
+            continue
         if top is not None:
             last_top = top
-            if p > Gi: H, I_ok = top, False
+            if p > Gi and p > Ss: H, I_ok = top, False
         if p > Gi:
             bot = (l[p] == l[p-3:p+4].min()) if d == 1 else (h[p] == h[p-3:p+4].max())
             bp = l[p] if d == 1 else h[p]
             if bot and H is not None and ((bp > G) if d == 1 else (bp < G)): I_ok = True
         lvl = None
         if v + 1 < n:
-            if way == 'ghi' and H is not None and I_ok: lvl = H
+            if way in ('ghi', 'sghi') and H is not None and I_ok: lvl = H
             if way == 'bos' and recent is not None and ((recent > G) if d == 1 else (recent < G)): lvl = recent
         if lvl is not None:
             u = v + 1
