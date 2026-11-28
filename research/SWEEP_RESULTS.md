@@ -2000,3 +2000,11 @@ failure (zone = G down to the lowest point before F). 2026 improves (up to +$857
 106 tr), but 2025 is still negative in 30 of 36 settings; the 6 positive ones are +$5 to +$21. Only "3 days, 1 per
 zone, 2R" is up in both: no cap +$487 (66 tr) / +$14 (34 tr), cap 15 +$57 / +$16. Too few trades and 2025 ~$0:
 ON HOLD #7 (needs more data; 2026 alone is not enough).
+
+## Failed-structure zones v2 (28 Nov 2026, `research/failed_zone2.py`) - ON HOLD #8
+Zone counts only after price goes back above H (or to F). Entry: G-H-I break or sweep of the recent high; stop $1 beyond G',
+target 2R + $0/$10/$20 per earlier failure, 1/3/5 tries, memory 3/10 days. Own engine, 0.01, quality hours, real fills.
+72 settings: 23 positive in both years. Best: need H + sweep of recent high + $20 per failure + 5 tries + 10 days:
+2026 +$235 (149 trades, 26% win, max drop $361, safe ~$540), 2025 (Feb-Jul) +$364 (87 trades, 36% win, max drop $121).
+Months 2026: 13, 200, 126, 37, -94, 168, -16, -167, 114, -141, -5. Months 2025: -22, 86, -8, 51, 228, 29.
+Bigger targets after failures help a little (+$0 -> +$20: 2026 $133 -> $235, 2025 $148 -> $364). Too small for its drop; not added.
