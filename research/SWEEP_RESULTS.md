@@ -2031,3 +2031,15 @@ Best: RSI 30, 3 green above SMA 10, M1 RSI 68, target 5R, no stop cap: 2026 +$81
 2025 Feb-Jul +$474 (70 trades, 26% win, max drop $146). Months 2026: -258, 439, 119, -3, -73, -171, 166, -44, 478, -49, 214.
 Months 2025: 4, 52, 204, 68, 40, 106. With Robust+: 2026 $8,424 (drop $428 -> $513) / 2025 $1,205 (drop $353 -> $304).
 Engulfing alone and stop cap $15 are weaker. Passes the $600 rule; not in the EA yet.
+- 3-green v2 (28 Nov): + 1 re-entry after a stop (new G-H-I, 5R) + trades of different RSI events may overlap (one trade per
+  entry bar; a first run counted duplicates, fixed): 2026 +$1,298 (206 trades, 22% win, drop $403) / 2025 +$700 (drop $92).
+
+## ALL ENGINES (28 Nov 2026, `research/all_engines.py`), 0.01, closed-trade drawdown
+| | 2026 | 2025 Feb-Jul |
+|---|---|---|
+| Robust+ (day rule) | $7,607 | $731 |
+| + legs (EA v1.23) | $8,988 | $1,078 |
+| + 3-green v2 | $10,286 | $1,779 |
+| + M5 chain = ALL | $11,483 | $2,004 |
+| ALL max drop | $579 | $294 |
+ALL months 2026: 491, 1966, 1638, 1032, 766, 1020, 2009, 732, 674, 529, 626 (all green). 2025: 556, 68, 455, 571, -113, 444.
