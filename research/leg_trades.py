@@ -27,13 +27,27 @@ def swings(fi, kind):
     return sw
 
 def legs(fi, kind, steps, tp, cap):
+    """CAUSAL (28 Nov fix): pivots in the order they are confirmed; the swing list is only what was known at that bar.
+    (The first version built the final list first, which dropped lows that were LATER undercut: look-ahead.)"""
     df, sp = RV.prep[fi][0], RV.prep[fi][1]; o, h, l = df.open.to_numpy(), df.high.to_numpy(), df.low.to_numpy()
-    idx = df.index; n = len(h); sw = sorted(swings(fi, kind), key=lambda s: s.confirmed); out = []; busy = -1
-    for j in range(2 * steps, len(sw)):
-        s = sw[j]; d = 1 if s.kind == 'L' else -1
-        same = [sw[j - 2 * k] for k in range(steps + 1)]            # this low and the previous lows (buys)
-        opp = [sw[j - 2 * k - 1] for k in range(steps)]             # the highs between
-        if any(x.kind != s.kind for x in same): continue
+    idx = df.index; n = len(h); out = []; busy = -1
+    if kind == 'rsi': ev = sorted(swings(fi, kind), key=lambda s: s.confirmed)
+    else:
+        ev = []
+        for i in range(3, n - 3):
+            if h[i] == h[i-3:i+4].max(): ev.append(Swing('H', h[i], i, i + 3))
+            if l[i] == l[i-3:i+4].min(): ev.append(Swing('L', l[i], i, i + 3))
+        ev.sort(key=lambda s: (s.confirmed, 0 if s.kind == 'H' else 1))
+    sw = []
+    for s in ev:
+        if sw and sw[-1].kind == s.kind:
+            if (s.kind == 'H' and s.price > sw[-1].price) or (s.kind == 'L' and s.price < sw[-1].price): sw[-1] = s
+            else: continue
+        else: sw.append(s)
+        j = len(sw) - 1
+        if j < 2 * steps: continue
+        d = 1 if s.kind == 'L' else -1
+        same = [sw[j - 2 * k] for k in range(steps + 1)]; opp = [sw[j - 2 * k - 1] for k in range(steps)]
         if not all((same[k].price - same[k + 1].price) * d > 0 for k in range(steps)): continue
         if steps > 1 and not all((opp[k].price - opp[k + 1].price) * d > 0 for k in range(steps - 1)): continue
         u = s.confirmed + 1
@@ -41,9 +55,8 @@ def legs(fi, kind, steps, tp, cap):
         e = o[u] + (sp[u] if d == 1 else 0)
         risk = max(abs(e - s.price) + 1, 5)
         if cap and risk > cap: risk = cap
-        last_high = opp[0].price
-        tdist = (last_high - e) * d if tp == 'high' else tp
-        if tdist < 2: continue                                       # price already past the last high
+        tdist = (opp[0].price - e) * d if tp == 'high' else tp
+        if tdist < 2: continue
         stop, tgt = e - d * risk, e + d * tdist
         for v in range(u, n):
             if (l[v] <= stop) if d == 1 else (h[v] + sp[v] >= stop): out.append((idx[u], idx[v], -risk - 0.1)); busy = v; break

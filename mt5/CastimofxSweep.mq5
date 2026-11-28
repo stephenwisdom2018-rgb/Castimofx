@@ -32,6 +32,7 @@
 //|   v1.20 any broker: time rules follow HF time (InpBrokerUTC).     |
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
+//|   v1.23 InpLegs: leg trades inside the pattern (off by default).  |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -44,7 +45,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.22"
+#property version   "1.23"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -70,6 +71,7 @@ input ENUM_CFX_VERSION InpVersion   = CFX_V_ROBUST_PLUS; // Version
 input bool             InpQuality   = true;          // Quality: no new trades 08:00-13:59 server time
 input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
+input bool             InpLegs      = false;         // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -158,6 +160,7 @@ datetime Tt(int i) { return BT[IX(i)]; }
 
 bool   g_live = false;
 CTrade trade;
+bool   g_dayStop = false, g_hardStop = false;   // prop protection (declared early: leg trades check it)
 
 //+------------------------------------------------------------------+
 //| indicators: Wilder RSI 14, SMA 10, 60-bar range, ADX M15         |
@@ -1012,6 +1015,74 @@ int Last() { return N - 1; }
 //+------------------------------------------------------------------+
 //| the bar engine                                                    |
 //+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
+//| v1.23 leg trades (research/leg_trades.py, owner idea 28 Nov)      |
+//| 3-candle swings in the order they are confirmed (alternating; a  |
+//| more extreme repeat replaces the last one). A new higher low ->  |
+//| market BUY at once (lower high -> SELL): stop $1 beyond that low |
+//| (min $5, max $10), target $10. One at a time, magic InpMagic+1,  |
+//| not counted by the day rule. Backtest 0.01: 2026 +$1,381 alone,  |
+//| 2025 +$348 (max drop ~$220). Needs an MT5 test before live use.  |
+//+------------------------------------------------------------------+
+#define LEG_TP    10.0
+#define LEG_MAXSL 10.0
+int    lg_k[3]; double lg_p[3]; int lg_n = 0;
+CTrade legTrade;
+double LotNow();
+bool   MarginOk(int d, double lot, double price);
+bool LegOpen()
+  {
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong tk = PositionGetTicket(i);
+      if(PositionGetInteger(POSITION_MAGIC) == InpMagic + 1 && PositionGetString(POSITION_SYMBOL) == _Symbol) return true;
+     }
+   return false;
+  }
+void LegTry(int t, int d, double ext)
+  {
+   if(!InpLegs || !g_live || !InpTrade || g_dayStop || g_hardStop) return;
+   if(Tt(t) < iTime(_Symbol, PERIOD_M1, 1)) return;                 // only on the bar that just closed
+   double r = Rr(t);                                                // same filters as the other trades (next bar)
+   if(d == 1 && r < 50) return;
+   if(d == -1 && r > 50) return;
+   MqlDateTime dt; TimeToStruct(RefTime(Tt(t) + 60), dt);
+   if(dt.hour == 15 || dt.hour == 23) return;
+   if(InpQuality && dt.hour >= 8 && dt.hour <= 13) return;
+   double rr = RangeRatio(t);
+   if(rr != EMPTY_VALUE && rr < 0.6) return;
+   double ad = ADXB[IX(t)];
+   if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return;
+   if(LegOpen()) return;
+   double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), LEG_MAXSL);
+   double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
+   double lot = LotNow();
+   if(!MarginOk(d, lot, e)) return;
+   bool ok = d == 1 ? legTrade.Buy(lot, _Symbol, 0, sl, tp, "CFX LG") : legTrade.Sell(lot, _Symbol, 0, sl, tp, "CFX LG");
+   if(InpLog) PrintFormat("CFX leg %s lot %.2f stop $%.1f target $%.0f %s", d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
+  }
+void LegStep(int t)
+  {
+   for(int i = 0; i < nx3; i++)
+     {
+      int k = x3[i].kind; double p = x3[i].price;
+      if(lg_n > 0 && lg_k[lg_n - 1] == k)
+        {
+         if((k == 1 && p > lg_p[lg_n - 1]) || (k == -1 && p < lg_p[lg_n - 1])) lg_p[lg_n - 1] = p;
+         else continue;
+        }
+      else
+        {
+         if(lg_n == 3) { lg_k[0] = lg_k[1]; lg_p[0] = lg_p[1]; lg_k[1] = lg_k[2]; lg_p[1] = lg_p[2]; lg_n = 2; }
+         lg_k[lg_n] = k; lg_p[lg_n] = p; lg_n++;
+        }
+      if(lg_n < 3) continue;
+      int d = k == -1 ? 1 : -1;                                     // new low -> buy, new high -> sell
+      if((p - lg_p[0]) * d > 0) LegTry(t, d, p);                     // higher low / lower high
+     }
+  }
+
 void ProcessBar(int t)
   {
    UpdIndicators(t);
@@ -1019,6 +1090,7 @@ void ProcessBar(int t)
    engB.Step(t);
    AddPivot5(t);
    Pivots3(t);
+   LegStep(t);
    // main
    MainSignal sig; MainTriggers(t, sig);
    nNewA = 0;
@@ -1083,7 +1155,6 @@ int    g_maxOpen = 999;
 double g_cap = 1e9;
 bool   g_dedupe = false;
 string g_modeName = "";
-bool   g_dayStop = false, g_hardStop = false;
 int    g_day = -1;
 double g_dayStartEquity = 0;
 
@@ -1171,7 +1242,8 @@ void CloseAll(string why)
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
       ulong tk = PositionGetTicket(i);
-      if(PositionGetInteger(POSITION_MAGIC) == InpMagic && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
+      long mg = PositionGetInteger(POSITION_MAGIC);
+      if((mg == InpMagic || mg == InpMagic + 1) && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
      }
    DeletePendings("");
    Print("CFX: closed everything - ", why);
@@ -1533,6 +1605,8 @@ bool Warm()
 int OnInit()
   {
    trade.SetExpertMagicNumber(InpMagic);
+   legTrade.SetExpertMagicNumber(InpMagic + 1);
+   legTrade.SetTypeFillingBySymbol(_Symbol);
    trade.SetTypeFillingBySymbol(_Symbol);
    if(StringFind(_Symbol, "XAU") < 0 && StringFind(_Symbol, "GOLD") < 0)
       Print("CFX: warning - this bot was built and tested on gold (XAUUSD)");
