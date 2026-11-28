@@ -29,7 +29,8 @@ def events(fi, lo=32):
         if r5[v] >= 100 - lo > r5[v - 1]: out.append((v, -1))
     return out
 
-def trades(way, trend, cap=None, lo=32, hours=8):
+def trades(way, trend, cap=None, lo=32, hours=8, rr=2, back=240):
+    """rr = target in x risk, or 'top' = back to the highest high of the `back` bars before the RSI hit (min 1R)."""
     out = []
     for fi in range(len(RV.prep)):
         df, sp = RV.prep[fi][0], RV.prep[fi][1]; o, h, l = df.open.to_numpy(), df.high.to_numpy(), df.low.to_numpy()
@@ -67,7 +68,11 @@ def trades(way, trend, cap=None, lo=32, hours=8):
                         risk = max(abs(entry - G) + 1, 5)
                         if (cap and risk > cap) or (op - entry) * d > MAX_SLIP * risk: break
                         if (op - entry) * d > 0: entry = op
-                        stop, tgt = entry - d * risk, entry + d * 2 * risk
+                        if rr == 'top':
+                            top = h[max(0, t0 - back):t0].max() if d == 1 else l[max(0, t0 - back):t0].min()
+                            tgt = top if (top - entry) * d >= risk else entry + d * risk
+                        else: tgt = entry + d * rr * risk
+                        stop = entry - d * risk
                         for w in range(u, n):
                             if (l[w] <= stop) if d == 1 else (h[w] + sp[w] >= stop): res = (idx[u], idx[w], d * (stop - entry) - 0.1); busy = w; break
                             if w > u and ((h[w] >= tgt) if d == 1 else (l[w] + sp[w] <= tgt)): res = (idx[u], idx[w], abs(tgt - entry) - 0.1); busy = w; break
@@ -78,8 +83,11 @@ def trades(way, trend, cap=None, lo=32, hours=8):
 if __name__ == '__main__':
     kept = R.kept(BH.build())
     print(DS.Y, 'Robust+', MR5.stats(kept), flush=True)
-    for way, trend, cap in itertools.product(('ghi', 'sweep'), ('none', 'rise', 'above'), (None, 15)):
-        X = trades(way, trend, cap)
+    grid = [(w, t, c, 2) for w, t, c in itertools.product(('ghi', 'sweep'), ('none', 'rise', 'above'), (None, 15))]
+    if len(sys.argv) > 1 and '--tp' in open('/proc/self/cmdline').read():
+        grid = [('ghi', 'none', c, rr) for c in (15, 20) for rr in (2, 3, 4, 5, 6, 'top')]
+    for way, trend, cap, rr in grid:
+        X = trades(way, trend, cap, rr=rr)
         a = MR5.stats(X) if X else {}
         b = MR5.stats(kept + X)
-        print(DS.Y, way, trend, f'cap{cap}', 'ALONE', a, 'TOGETHER', {k: b[k] for k in ('Profit', 'MaxDD')}, flush=True)
+        print(DS.Y, way, trend, f'cap{cap}', f'tp{rr}', 'ALONE', a, 'TOGETHER', {k: b[k] for k in ('Profit', 'MaxDD')}, flush=True)
