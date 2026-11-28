@@ -1960,3 +1960,14 @@ then H, I, buy the H break. Stop $1 beyond G (min $5, cap $15 or none), 2x, 8 h,
 | B (sweep first), cap $15 | +$314 | $141 | +$16 | $295 |
 | B, no cap | -$173 | $1,410 | +$76 | $366 |
 Robust+ & A (cap $15): 2026 $8,171 (drop $502), 2025 $812 ($338). Small but positive in both years: CANDIDATE.
+Bigger targets for A (no trend filter), alone, 0.01 (`m5_pullback.py --tp`):
+| Target | cap $15: 2026 | 2025 | cap $20: 2026 | 2025 |
+|---|---|---|---|---|
+| 2R | +$565 (drop $159) | +$81 | +$259 | +$111 |
+| **3R** | **+$857 (drop $133)** | **+$73 (drop $261)** | +$603 | +$170 |
+| 4R | +$554 | -$51 | +$192 | -$26 |
+| 5R | +$414 | +$90 | -$11 | -$6 |
+| 6R | +$524 | +$39 | -$124 | +$60 |
+| back to the pre-pullback top | +$493 | +$134 | +$388 | +$65 |
+Best: 3R with the $15 cap (Robust+ & A: 2026 $8,464, drop $496 / 2025 $804, drop $386). Beyond 3R the win rate
+falls (33% -> 17%) faster than the wins grow.
