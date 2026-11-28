@@ -1946,3 +1946,17 @@ stop $1 below G (min $5), 2x risk, within 24 h, one per stop, filters on.
 | alone, M5 RSI 25 / 35 | -$513 / +$2,603 | | -$16 / -$153 | |
 The money comes from a few big-stop trades after big moves (cap $15 -> about $0), months swing (2026 Mar +$950,
 May -$210; 2025 Jul -$449), and the drop doubles. ON HOLD #6: +$1,724 / +$144 at RSI 30, safe balance ~$1,300.
+
+## 28 Nov 2026: M5 RSI 32/68 pullback -> M1 G-H-I (owner; `research/m5_pullback.py`), own engine, 0.01
+Any time (not only after a stop): M5 RSI 14 crosses down to 32 (up to 68 for sells) = pullback done. A 'ghi': G =
+lowest low since (moves), H, I above G, buy the H break. B 'sweep': first a break of the most recent 3-candle high,
+then H, I, buy the H break. Stop $1 beyond G (min $5, cap $15 or none), 2x, 8 h, one at a time, filters on.
+| Version (alone) | 2026 | max drop | 2025 | max drop |
+|---|---|---|---|---|
+| **A, no trend filter, stop cap $15** | 301 tr, **+$565**, 40% (9 of 11 months up) | $159 | 238 tr, **+$81** | $134 |
+| A, no trend filter, no cap | +$932 | $526 | +$114 | $177 |
+| A, M5 SMA200 rising, cap $15 | +$220 | $110 | +$122 | $107 |
+| A, close above M5 SMA200 | +$78 / +$148 | | -$28 / +$28 | |
+| B (sweep first), cap $15 | +$314 | $141 | +$16 | $295 |
+| B, no cap | -$173 | $1,410 | +$76 | $366 |
+Robust+ & A (cap $15): 2026 $8,171 (drop $502), 2025 $812 ($338). Small but positive in both years: CANDIDATE.
