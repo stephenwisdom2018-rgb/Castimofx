@@ -1874,3 +1874,19 @@ gives an opposite trade at G, stop $1 beyond H (min $5), 2x risk, filters on.
 | Robust+ | $7,607 | $437 | $731 | $353 |
 | Robust+ + bracket | $7,730 | $516 | $533 | $288 |
 The failed side of a pattern is a coin flip (break-even both years). REJECTED: the pattern's edge is in its own direction.
+
+## 28 Nov 2026: trades INSIDE the pattern while it forms (owner; `research/leg_trades.py`), 0.01
+After a confirmed higher low in a staircase (low2 > low1, high between) BUY the next leg at the next bar open; sells
+mirror. One leg trade at a time, filters on, spread + $0.10 commission. 32 settings (RSI swings / 3-candle swings,
+1 or 2 steps, target $5/$10/$15/last high, stop $1 beyond the new low, capped at $10 or not).
+- RSI swings (the bot's): confirmed too late (RSI must reach the other side), legs break even. Rejected.
+- 3-candle swings: positive in BOTH years. Sharing the day rule with Robust+ cuts the total (the day stops early),
+  so as a SEPARATE engine (own count, no day rule):
+| | 2026 | min bal | 2025 | min bal |
+|---|---|---|---|---|
+| Robust+ | $7,607 | $437 | $731 | $353 |
+| legs 1 step, $10 target, $10 max stop: alone | 3,854 tr, +$1,728, 43% | $192 | 1,102 tr, +$395, 38% | $217 |
+| Robust+ & legs | **$9,335** | $426 | **$1,126** | $487 |
+| legs to the last high, $10 max stop: alone | 2,752 tr, +$1,179, 61% | $125 | 692 tr, +$99, 63% | $110 |
+| Robust+ & legs | $8,785 | $431 | $829 | $348 |
+Edge is thin (~$0.45 per trade, ~17 trades a day): real MT5 fills must confirm before use. CANDIDATE.
