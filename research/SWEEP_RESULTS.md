@@ -1909,3 +1909,12 @@ Robust+ & legs (separate): 2026 $8,988 (min bal $426), 2025 $1,078 ($502). Targe
 | no time rules, RSI side only (no consolidation filter) | $2,335 | $328 | $58 | $400 |
 Without time rules 2026 makes more, but 2025 falls to about $0 and the drop grows. By hour (RSI only): 12-14 lose in
 both years; 08-11 and 16-17 win in 2026 but lose in 2025. Kept the time rules (EA v1.23 unchanged).
+
+## FINAL BEST FOR NOW (owner, 28 Nov 2026): EA v1.23 defaults = Robust+ + leg trades ON, quality hours + day rule
+| | 2026 (Jan-Nov) | 2025 (Feb-Jul) |
+|---|---|---|
+| Robust+ (day rule) | $7,607 | $731 |
+| leg trades (own engine, no day rule) | $1,381 | $348 |
+| **Total at 0.01** | **$8,988** | **$1,078** |
+| min balance / safe | $426 / ~$640 | $502 / ~$750 |
+MT5 check still needed for the legs (thin edge, ~$0.35 per trade).
