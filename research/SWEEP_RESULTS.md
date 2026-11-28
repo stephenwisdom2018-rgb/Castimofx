@@ -1768,3 +1768,11 @@ worst week -$7,306, max drawdown with open trades $21,909 (24% of the $92,792 pe
 Constant 0.40 lot from $2,000 (`lot_weekly.py 2026 2000 fix40`): 2026 BLOWN on 8 Jan (week of 5 Jan -$7,534,
 equity -$7,946). 2025: survives but drawdown $24,750 = 89% of the $27,827 peak (lowest $1,659).
 Safe constant lot for $2,000 = $2,000 / (1.5 x $494) = 0.02.
+
+## EA v1.18 (28 Nov 2026): owner's setup coded
+- InpVersion = Robust (default): main + RSI re-entries, E-A zone + zone re-entry, micro zone, double bottom,
+  3-micro after micro-zone stops (new virtual MZ tracking, T_M3MZ) and after double-bottom stops. Quality hours on.
+- InpDayRule (on) + InpDayTarget = 20: no new trades for the rest of the day once today's closed profit reaches
+  $20 x (day-start lot / 0.01), or is back to $0 after being red. Open trades keep running. Pendings are deleted.
+- InpLotPer = 500: lot 0.01 per $500 of balance (half lot after 3 losses in a row); small-account modes are skipped.
+  0 = old plan (0.01 per $2,000). Backtest of this plan from $500: 2026 lowest balance $251 (Jan), 2025 $500 -> $631.
