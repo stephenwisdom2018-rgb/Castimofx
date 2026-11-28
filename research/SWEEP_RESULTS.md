@@ -2021,3 +2021,5 @@ Target 2R: 54-62% win but only +$268 / +$141. Not in the EA yet.
 - v3 + owner rule "back at G2 counts only once price sweeps a recent high" (`failed_zone3.py` ways 'bos' = buy the sweep,
   'sghi' = sweep then H, I, buy the H break; 96 settings): bos best 2026 +$413 / 2025 +$189 (18-25% win, max drop $166 / $136);
   sghi 2026 up to +$1,143 (drop $419) but 2025 -$60; only 8 of 48 sghi settings positive in both years. Worse than plain G-H-I at G2 (above).
+
+Owner rule (28 Nov 2026): keep only ideas adding >= $600 a year at 0.01. Failed zones v3 (+$427) DROPPED. Kept: leg trades (+$1,381, in EA v1.23), M5 chain candidate (+$1,198).
