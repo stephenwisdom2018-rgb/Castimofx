@@ -2018,3 +2018,6 @@ need H, G-H-I, touch G2 exactly, dead $10 below, 3 tries, +$20 per failure, targ
 With Robust+: 2026 $8,033 / 2025 $1,014, drawdown unchanged ($428 / $353).
 Months 2026: 41, 225, -29, 87, -31, 20, -60, -9, 37, 52, 92. Months 2025: 92, 55, 88, 32, 48, -31.
 Target 2R: 54-62% win but only +$268 / +$141. Not in the EA yet.
+- v3 + owner rule "back at G2 counts only once price sweeps a recent high" (`failed_zone3.py` ways 'bos' = buy the sweep,
+  'sghi' = sweep then H, I, buy the H break; 96 settings): bos best 2026 +$413 / 2025 +$189 (18-25% win, max drop $166 / $136);
+  sghi 2026 up to +$1,143 (drop $419) but 2025 -$60; only 8 of 48 sghi settings positive in both years. Worse than plain G-H-I at G2 (above).
