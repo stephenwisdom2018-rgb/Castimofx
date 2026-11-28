@@ -1838,3 +1838,14 @@ years. Kept 2R.
 | + 3m zone + F-E + its 3m | $8,011 | $770 | $915 | $470 |
 | - double bottom / - main / - zone micro | $5,865 / $6,452 / $5,782 | | $147 / $246 / $386 | |
 ADOPTED as EA v1.22 default "Robust+" (up in both years). Removing any current part loses money in both years.
+
+## 28 Nov 2026: hedge at the stop RE-TESTED on true data, Robust+ (`research/hedge_true.py`), day rule, 0.01, spread paid
+| | 2026 | min bal | worst wk | 2025 | min bal | worst wk |
+|---|---|---|---|---|---|---|
+| Robust+ | $7,607 | $437 | -$270 | $731 | $353 | -$181 |
+| hedge k0.5 m2 | $9,263 | $663 | -$426 | $745 | $496 | -$287 |
+| hedge k0.5 m3 | $9,621 | $702 | -$327 | $526 | $647 | -$326 |
+| hedge k1 m2 | $9,046 | $765 | -$503 | $719 | $515 | -$319 |
+| hedge k1 m3 | $8,844 | $886 | -$613 | $317 | $834 | -$360 |
+Up $1,200-2,000 in 2026 but flat or worse in 2025, with a bigger drop in both (min bal counts closed trades only; the
+real drop with 2 open positions is bigger). Not adopted; stays ON HOLD #5. Grid / basket: rejected earlier (28 Nov).
