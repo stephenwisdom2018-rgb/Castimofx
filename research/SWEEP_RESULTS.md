@@ -1807,3 +1807,20 @@ By type on MT5: zones +$1,744, zone re-entries +$1,089, zone micro +$761, main r
 - Rejected: skipping trades with a $6-13 stop (+$459 on the MT5 list, but Python 2026 says $7,325 -> $5,832 with a
   bigger drawdown: one-year luck). Daily loss stop at -$40..-$150 (MT5 list): profit falls to $2,897-$4,424.
 - Matched double-bottom trades agree (MT5 $257 vs Python $286); the rest of the gap is which trades get taken.
+
+## 28 Nov 2026: owner "winners run far" - take-profit / stop-loss search (`research/tp_sl_grid.py`, `tp_sl_detail.py`)
+Robust entries, day rule, quality hours, 0.01; exits re-simulated (re-entry timing kept from the base run).
+29 combinations: target 1.5R-6R, stop x0.75 / x1.5, break-even at 1R, trailing stops, bigger target only with the
+daily trend. 2026 (Jan-Nov) | 2025 (Feb-Jul):
+| Rule | 2026 | min bal | 2025 | min bal |
+|---|---|---|---|---|
+| now, target 2R | $6,964 | $347 | $634 | $345 |
+| target 3R | $5,885 | $1,519 | $408 | $566 |
+| target 5R | $7,255 | $1,743 | $1,197 | $772 |
+| target 6R | $7,082 | $2,372 | $971 | $833 |
+| break-even at 1R | $5,500 | $387 | $56 | $462 |
+| trail from 2R by 1.5R, trend only | $6,821 | $482 | $920 | $337 |
+| trail from 2R by 0.5R, trend only | $7,163 | $390 | $607 | $332 |
+Winners do run, but a bigger target turns many 2R wins into losses (win 40% -> 21% at 5R): profit per trade stays
+about the same and the drop is 3-5x bigger (5R: worst month -$1,415). No rule beats 2R by more than ~$300 in both
+years. Kept 2R.
