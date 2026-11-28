@@ -1898,3 +1898,14 @@ Legs alone, 1 step, $10 target, $10 max stop, 0.01: **2026 +$1,381** (3,953 tr, 
 Robust+ & legs (separate): 2026 $8,988 (min bal $426), 2025 $1,078 ($502). Target $15: legs alone +$1,560 / +$208.
 **EA v1.23: InpLegs (default OFF)**: market order on the bar a higher low / lower high is confirmed, stop $1 beyond it
 (min $5, max $10), target $10, one at a time, magic InpMagic+1 (not counted by the day rule), same filters.
+
+## 28 Nov 2026: leg trades WITHOUT the time rules (owner; `leg_trades.py keepf`), legs alone, 0.01
+| Time rules for the legs | 2026 | max drop | 2025 | max drop |
+|---|---|---|---|---|
+| now: no 08-13, no 15 and 23 | $1,381 | $203 | $348 | $219 |
+| only 12-14 blocked (+ 15, 23) | $2,231 | $214 | $182 | $322 |
+| only 15 and 23 blocked | $1,954 | $241 | $12 | $322 |
+| no time rules | $1,759 | $277 | -$72 | $331 |
+| no time rules, RSI side only (no consolidation filter) | $2,335 | $328 | $58 | $400 |
+Without time rules 2026 makes more, but 2025 falls to about $0 and the drop grows. By hour (RSI only): 12-14 lose in
+both years; 08-11 and 16-17 win in 2026 but lose in 2025. Kept the time rules (EA v1.23 unchanged).
