@@ -2023,3 +2023,11 @@ Target 2R: 54-62% win but only +$268 / +$141. Not in the EA yet.
   sghi 2026 up to +$1,143 (drop $419) but 2025 -$60; only 8 of 48 sghi settings positive in both years. Worse than plain G-H-I at G2 (above).
 
 Owner rule (28 Nov 2026): keep only ideas adding >= $600 a year at 0.01. Failed zones v3 (+$427) DROPPED. Kept: leg trades (+$1,381, in EA v1.23), M5 chain candidate (+$1,198).
+
+## M5 RSI 30 + 3 green M5 candles + M1 RSI 68 + sweep + G-H-I (28 Nov 2026, `research/m5_three.py`) - CANDIDATE
+M5 RSI <= 30, then 3 green rising M5 candles closing above M5 SMA 10 (or engulfing), M1 RSI reaches 68 on the way up, price
+comes back and breaks the pattern's low, then G-H-I, buy the H break. 120 settings; 81 positive in both years.
+Best: RSI 30, 3 green above SMA 10, M1 RSI 68, target 5R, no stop cap: 2026 +$818 (97 trades, 21% win, max drop $408),
+2025 Feb-Jul +$474 (70 trades, 26% win, max drop $146). Months 2026: -258, 439, 119, -3, -73, -171, 166, -44, 478, -49, 214.
+Months 2025: 4, 52, 204, 68, 40, 106. With Robust+: 2026 $8,424 (drop $428 -> $513) / 2025 $1,205 (drop $353 -> $304).
+Engulfing alone and stop cap $15 are weaker. Passes the $600 rule; not in the EA yet.
