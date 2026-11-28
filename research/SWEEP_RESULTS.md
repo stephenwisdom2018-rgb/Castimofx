@@ -1849,3 +1849,18 @@ ADOPTED as EA v1.22 default "Robust+" (up in both years). Removing any current p
 | hedge k1 m3 | $8,844 | $886 | -$613 | $317 | $834 | -$360 |
 Up $1,200-2,000 in 2026 but flat or worse in 2025, with a bigger drop in both (min bal counts closed trades only; the
 real drop with 2 open positions is bigger). Not adopted; stays ON HOLD #5. Grid / basket: rejected earlier (28 Nov).
+
+## 28 Nov 2026: BASKET + HEDGE combined (owner; `research/basket_hedge.py`), Robust+, day rule, 0.01 per order
+N orders from the entry down to its stop; at the stop one hedge per open order (TP k x risk, -1R if back at the entry,
+re-hedge on a new cross); group closes at the entry's own $ target (no hedge open) or a hard stop m x risk.
+| | 2026 | min bal | 2025 | min bal |
+|---|---|---|---|---|
+| Robust+ normal | $7,607 | $437 | $731 | $353 |
+| basket 2, no hedge | $6,871 | $512 | -$19 | $839 |
+| 1 order + hedge k1 m2 | $8,935 | $546 | $752 | $674 |
+| basket 2 + hedge k1 m2 (best 2026) | $9,101 | $649 | -$76 | $795 |
+| basket 2 + hedge k1 m3 | $8,990 | $872 | -$1,208 | $1,800 |
+| basket 3 + hedge k1 m2 | $7,788 | $832 | $421 | $812 |
+| basket 3 + hedge k0.5 m3 | $5,003 | $1,744 | -$1,592 | $2,032 |
+More orders raise the win rate (up to 70%) but 2025 turns to a loss in 11 of 12 combinations and the drop doubles.
+REJECTED. Only "1 order + hedge" is not worse in 2025 (+$21), with a bigger drop: stays ON HOLD #5.
