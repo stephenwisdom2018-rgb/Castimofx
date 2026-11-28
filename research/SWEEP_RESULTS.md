@@ -1864,3 +1864,13 @@ re-hedge on a new cross); group closes at the entry's own $ target (no hedge ope
 | basket 3 + hedge k0.5 m3 | $5,003 | $1,744 | -$1,592 | $2,032 |
 More orders raise the win rate (up to 70%) but 2025 turns to a loss in 11 of 12 combinations and the drop doubles.
 REJECTED. Only "1 order + hedge" is not worse in 2025 (+$21), with a bigger drop: stays ON HOLD #5.
+
+## 28 Nov 2026: BRACKET at pattern completion (owner: "price decides"; `research/bracket.py`), Robust+, day rule, 0.01
+E-A zone pattern G-H-I complete: buy stop at H (as now) AND sell stop at G (one cancels the other). G breaking first
+gives an opposite trade at G, stop $1 beyond H (min $5), 2x risk, filters on.
+| | 2026 | min bal | 2025 | min bal |
+|---|---|---|---|---|
+| opposite (bracket) trades alone | 252 tr, +$209, 37% win | | 164 tr, +$7, 34% win | |
+| Robust+ | $7,607 | $437 | $731 | $353 |
+| Robust+ + bracket | $7,730 | $516 | $533 | $288 |
+The failed side of a pattern is a coin flip (break-even both years). REJECTED: the pattern's edge is in its own direction.
