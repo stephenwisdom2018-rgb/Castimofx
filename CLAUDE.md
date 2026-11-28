@@ -33,4 +33,5 @@
 - FINAL LOT PLAN (27 Nov 2026, modes CORRECTED): 0.01 per $2,000 + half lot after 3 losses in a row; small accounts: $200-399 = C+3m+MZ, 1 trade at a time, stops <= $15 ($820/yr); $400-999 = C without copies ($4,378/yr); $1,000+ full 0.01; $100 accounts not supported (minimum $200). Prop (EA v1.19): constant lot = 0.01 per $500 of 4% of the funded start ($100k -> 0.08, $25k -> 0.02). See SWEEP_RESULTS.
 - ON HOLD #2, remind the owner: double bottom $2 above E (+$1,029, total +$7,329, 41% win, 8 trades/day; `research/strong_base.py`). Maybe for the owner's own account.
 - ON HOLD #3 close-on-opposite: REJECTED 28 Nov on true data (2026 +$1k-$2.9k with min balance $1.7k-$12k; see SWEEP_RESULTS).
+- CANDIDATE engine 4 (28 Nov): failed zones v3 = wait for price back at G2 (`research/failed_zone3.py` run("H","ghi",0,10,20,3,rr=5)): 2026 +$427 / 2025 +$284, max drop $92 / $50.
 - ON HOLD #4 re-tested 28 Nov on true data + quality hours: Robust 2026 $6,902 / 2025 $225, min $549 (safe $823), worst day -$222; Max (CASTIMO_NO_CONS=1) 2026 $7,868 / 2025 $1,379, min $1,472 (`research/onhold_exact.py`). Not in the EA yet.

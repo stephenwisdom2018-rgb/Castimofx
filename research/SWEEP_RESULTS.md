@@ -2008,3 +2008,13 @@ target 2R + $0/$10/$20 per earlier failure, 1/3/5 tries, memory 3/10 days. Own e
 2026 +$235 (149 trades, 26% win, max drop $361, safe ~$540), 2025 (Feb-Jul) +$364 (87 trades, 36% win, max drop $121).
 Months 2026: 13, 200, 126, 37, -94, 168, -16, -167, 114, -141, -5. Months 2025: -22, 86, -8, 51, 228, 29.
 Bigger targets after failures help a little (+$0 -> +$20: 2026 $133 -> $235, 2025 $148 -> $364). Too small for its drop; not added.
+
+## Failed-structure zones v3: wait for G2 (28 Nov 2026, `research/failed_zone3.py`) - CANDIDATE
+Structure fails (G passed; G2 = lowest point of that drop), price rallies above H (or to F), then trade only when price comes
+BACK to G2 (within $0-$5); more than $3/$5/$10 beyond G2 = zone dead. Entries: limit at G2 (RSI-50 filter skipped), sweep of
+recent high, or G-H-I. 216 settings + target test. 119 of 216 positive in both years (v2: 23 of 72). Best:
+need H, G-H-I, touch G2 exactly, dead $10 below, 3 tries, +$20 per failure, target 5R:
+2026 +$427 (30 trades, 33% win, max drop $92), 2025 Feb-Jul +$284 (27 trades, 37% win, max drop $50).
+With Robust+: 2026 $8,033 / 2025 $1,014, drawdown unchanged ($428 / $353).
+Months 2026: 41, 225, -29, 87, -31, 20, -60, -9, 37, 52, 92. Months 2025: 92, 55, 88, 32, 48, -31.
+Target 2R: 54-62% win but only +$268 / +$141. Not in the EA yet.
