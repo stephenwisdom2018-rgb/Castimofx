@@ -1971,3 +1971,19 @@ Bigger targets for A (no trend filter), alone, 0.01 (`m5_pullback.py --tp`):
 | back to the pre-pullback top | +$493 | +$134 | +$388 | +$65 |
 Best: 3R with the $15 cap (Robust+ & A: 2026 $8,464, drop $496 / 2025 $804, drop $386). Beyond 3R the win rate
 falls (33% -> 17%) faster than the wins grow.
+
+## 28 Nov 2026: M5 pullback CHAIN: after a stop, wait for the sweep + new G-H-I, re-enter with a BIG target (owner; `research/m5_chain.py`), 0.01
+First trade 3R (stop cap $15); after a stop: new G = lowest low after the stop, H, I, buy the H break, target 3R/5R/8R/
+back to the top; up to 1-3 re-entries, 8 h each. Re-entries alone | whole chain:
+| Re-entry | 2026 re-entries | chain | drop | 2025 re-entries | chain | drop |
+|---|---|---|---|---|---|---|
+| none (first trades 3R) | | $857 | $133 | | $73 | $261 |
+| x1, 3R, cap 15 | 53 tr +$51 | $827 | $153 | 51 tr -$24 | -$5 | $317 |
+| x1, 8R, cap 15 | 50 tr +$401 (20%) | $1,241 | $139 | 50 tr +$142 | $168 | $258 |
+| **x3, 8R, cap 15** | 64 tr **+$353** (17%) | **$1,198** | **$127** | 63 tr **+$214** | **$225** | $300 |
+| x2, 8R, cap 25 | 72 tr +$106 | $1,027 | $162 | 56 tr +$250 | $305 | $317 |
+| x3, back to the top, cap 15 | 67 tr +$211 | $1,020 | $127 | 65 tr +$192 | $233 | $313 |
+The 8R re-entry after the sweep is + in BOTH years for every setting (owner was right). Chain x3/8R/cap15 months
+2026: -24, 128, -1, 194, -55, 307, 21, 30, 107, 264, 225. Robust+ & chain: 2026 $8,804 (drop $532) / 2025 $956 ($401).
+Other trades in the 24 h after a big re-entry win: win rate 42% vs 40% (2026), 39% vs 37% (2025) but less profit per
+trade ($2.19 vs $4.96; $0.24 vs $0.69): no real boost. CANDIDATE engine 3: chain x3, 8R, cap $15.
