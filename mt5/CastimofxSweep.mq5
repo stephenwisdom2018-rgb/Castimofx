@@ -24,7 +24,9 @@
 //|   MZ    G in the E-A zone at RSI 32 -> 3 micro -> enter early.   |
 //|   DB    (+Both) double bottom $2 above E inside F-E, buy the    |
 //|         break of the top between the two lows, 2x risk.          |
-//|   Version input: Chosen / +Both / +Both without the F-E zone.    |
+//|   Version input: Chosen / +Both / +Both without F-E / Robust.     |
+//|   v1.18: Robust (default), day rule (+$20 per 0.01 or $0 after a  |
+//|   red start -> no new trades until midnight), lot 0.01 per $500.  |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -37,7 +39,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.17"
+#property version   "1.18"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -55,10 +57,14 @@ enum ENUM_CFX_VERSION
   {
    CFX_V_CHOSEN = 0,   // Chosen (E-A + F-E zones, main, micro)
    CFX_V_BOTH   = 1,   // +Both (Chosen + double bottom)
-   CFX_V_BOTH_NOFE = 2 // +Both without the F-E zone
+   CFX_V_BOTH_NOFE = 2,// +Both without the F-E zone
+   CFX_V_ROBUST = 3    // Robust (main, E-A zone, micro zone, double bottom)
   };
-input ENUM_CFX_VERSION InpVersion   = CFX_V_CHOSEN; // Version
+input ENUM_CFX_VERSION InpVersion   = CFX_V_ROBUST; // Version
 input bool             InpQuality   = true;          // Quality: no new trades 08:00-13:59 server time
+input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
+input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
+input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
 
 input group "Prop firm protection"
 input double           InpPropStart      = 100000;       // Prop: starting balance (lot = 0.07 per $100,000, automatic)
@@ -77,8 +83,8 @@ input double           InpFixedLot       = 0;            // Test only: fixed lot
 //   up to $10,000      : 0.01 per $2,000             ($2k 0.01, $4k 0.02, $10k 0.05)
 //   $10,000 - $50,000  : 0.05 + 0.01 per $4,000      ($30k 0.10, $50k 0.15)
 //   above $50,000      : 0.15 + 0.01 per $8,000      ($100k 0.21, $250k 0.40, $500k 0.71)
-bool FeOn() { return InpVersion != CFX_V_BOTH_NOFE; }   // v1.16: F-E zone by version
-bool DbOn() { return InpVersion != CFX_V_CHOSEN; }      // double bottom $2 above E (+Both)
+bool FeOn() { return InpVersion == CFX_V_CHOSEN || InpVersion == CFX_V_BOTH; }   // F-E zone by version
+bool DbOn() { return InpVersion != CFX_V_CHOSEN; }      // double bottom $2 above E (+Both, Robust)
 const double DB_TOL     = 2.0;     // double bottom: the two lows within $2
 const int    DB_GAP     = 10;      // at least 10 bars between the two lows
 const int    DB_BARS    = 1440;    // the break of the top must come within 24 h
@@ -123,7 +129,8 @@ const double MZ_RSI     = 32.0;
 #define T_FLIP    512
 #define T_DB      1024
 #define T_M3DB    2048
-#define T_ALL     4095
+#define T_M3MZ    4096
+#define T_ALL     8191
 #define T_C       (T_MAIN | T_MAINRE | T_ZEA | T_ZEARE)
 
 //--- bar ring buffer (closed M1 bars), absolute index t = 0..N-1
@@ -667,6 +674,7 @@ public:
    // MZ (E-A only)
    int    mzTaken;
    MZCand mz[];
+   VTrade mzt[];           // MZ trades (virtual) -> 3-micro after their stops (Robust)
    // F-E structure: F-E zone trades on/off, double bottom (+Both)
    bool   feTrade;
    bool   dbHas; int dbI; double dbP; int dbLastEntry;
@@ -920,8 +928,20 @@ void ZoneStep(CZone *z, int t)
             double entry = Cc(t) + (d == 1 ? Sp(t) : 0);
             double risk = MathMax(MathAbs(entry - z.mz[i].G) + 1.0, RISK_MIN);
             if(g_live) QueueMarket(d, T_MZ, risk, t, "CFX ZM");
+            int nm = ArraySize(z.mzt); ArrayResize(z.mzt, nm + 1, 10);
+            z.mzt[nm].open = true; z.mzt[nm].entry = entry; z.mzt[nm].risk = risk; z.mzt[nm].t = t; z.mzt[nm].taken = true;
+            z.mzt[nm].stop = entry - d * risk; z.mzt[nm].target = entry + d * 2 * risk;
            }
         }
+      // MZ trades: a stop arms a 3-micro re-entry (T_M3MZ, Robust only)
+      int wm = 0;
+      for(int i = 0; i < ArraySize(z.mzt); i++)
+        {
+         int r = (t > z.mzt[i].t) ? VExit(z.mzt[i], d, t) : 0;
+         if(r < 0) AddM3(d, t, T_M3MZ);
+         if(r == 0) z.mzt[wm++] = z.mzt[i];
+        }
+      ArrayResize(z.mzt, wm, 10);
       // drop finished candidates
       int w = 0;
       for(int i = 0; i < ArraySize(z.mz); i++) if(z.mz[i].on) z.mz[w++] = z.mz[i];
@@ -932,7 +952,7 @@ void ZoneStep(CZone *z, int t)
 int Last();
 bool ZoneDead(CZone *z)
   {
-   bool mzOn = (z.region == 0 && ArraySize(z.mz) > 0) || (z.region == 0 && z.mzTaken < MZ_PER && Last() < z.t0 + ZONE_BARS);
+   bool mzOn = (z.region == 0 && (ArraySize(z.mz) > 0 || ArraySize(z.mzt) > 0)) || (z.region == 0 && z.mzTaken < MZ_PER && Last() < z.t0 + ZONE_BARS);
    bool dbAlive = z.region == 1 && DbOn() && (Last() < z.t0 + ZONE_BARS || ArraySize(z.db) > 0);
    return !z.searching && !z.tr.open && !z.reOn && !z.rt.open && !mzOn && !dbAlive;
   }
@@ -998,6 +1018,14 @@ void ProcessBar(int t)
 //| account modes, lots, protection                                  |
 //+------------------------------------------------------------------+
 int    g_mask = T_ALL;
+// trade types each version uses (research/onhold_exact.py: Robust = main + E-A zone + MZ + DB + 3m after MZ and DB)
+int VMask()
+  {
+   if(InpVersion == CFX_V_CHOSEN)    return T_ALL & ~(T_DB | T_M3DB | T_M3MZ);
+   if(InpVersion == CFX_V_BOTH)      return T_ALL & ~T_M3MZ;
+   if(InpVersion == CFX_V_BOTH_NOFE) return T_ALL & ~(T_ZFE | T_ZFERE | T_M3FE | T_M3MZ);
+   return T_MAIN | T_MAINRE | T_ZEA | T_ZEARE | T_MZ | T_DB | T_M3DB | T_M3MZ;
+  }
 int    g_maxOpen = 999;
 double g_cap = 1e9;
 bool   g_dedupe = false;
@@ -1009,11 +1037,11 @@ double g_dayStartEquity = 0;
 void SetMode()
   {
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
-   g_mask = T_ALL; g_maxOpen = 999; g_cap = 1e9; g_dedupe = false; g_modeName = "full";
-   if(InpAccount == CFX_PROP) return;
-   if(bal < 200)       { g_mask = T_C | T_M3C | T_MZ; g_maxOpen = 1; g_cap = 10; g_modeName = "$100 mode"; }
-   else if(bal < 400)  { g_mask = T_C | T_M3C | T_MZ | T_FLIP; g_maxOpen = 1; g_cap = 15; g_modeName = "$200 mode"; }
-   else if(bal < 1000) { g_mask = T_C | T_FLIP; g_dedupe = true; g_modeName = "$400 mode"; }
+   g_mask = T_ALL & VMask(); g_maxOpen = 999; g_cap = 1e9; g_dedupe = false; g_modeName = "full";
+   if(InpAccount == CFX_PROP || InpLotPer > 0) return;   // v1.18: the 0.01-per-$X plan trades the full version at any size
+   if(bal < 200)       { g_mask = VMask() & (T_C | T_M3C | T_MZ); g_maxOpen = 1; g_cap = 10; g_modeName = "$100 mode"; }
+   else if(bal < 400)  { g_mask = VMask() & (T_C | T_M3C | T_MZ | T_FLIP); g_maxOpen = 1; g_cap = 15; g_modeName = "$200 mode"; }
+   else if(bal < 1000) { g_mask = VMask() & (T_C | T_FLIP); g_dedupe = true; g_modeName = "$400 mode"; }
   }
 
 int LossesInARow()
@@ -1055,7 +1083,8 @@ double LotNow()
   {
    if(InpFixedLot > 0) return NormLot(InpFixedLot);
    if(InpAccount == CFX_PROP) return NormLot(InpPropStart / 1000.0 * PROP_LOT_PER_1K);
-   double units = LotUnits(AccountInfoDouble(ACCOUNT_BALANCE));
+   double bal = AccountInfoDouble(ACCOUNT_BALANCE);
+   double units = InpLotPer > 0 ? MathMax(1.0, MathFloor(bal / InpLotPer)) : LotUnits(bal);
    if(LOT_HALF_AFTER > 0 && LossesInARow() >= LOT_HALF_AFTER) units = MathMax(1.0, MathFloor(units / 2));
    return NormLot(units * 0.01);
   }
@@ -1106,7 +1135,43 @@ void Protect()
      { g_dayStop = true; CloseAll("prop daily loss stop reached"); }
   }
 
-bool CanTrade() { return InpTrade && g_live && !g_dayStop && !g_hardStop; }
+// v1.18 day rule (research/day_stop.py): stop opening trades for the day when today's closed profit reaches
+// InpDayTarget x (day-start lot / 0.01), or when it is back to $0 after being red. Open trades keep running.
+bool   g_dayDone = false, g_dayNeg = false;
+int    g_ruleDay = -1;
+double g_dayUnits = 1;
+double TodayClosed()
+  {
+   MqlDateTime dt; TimeToStruct(TimeCurrent(), dt); dt.hour = 0; dt.min = 0; dt.sec = 0;
+   datetime d0 = StructToTime(dt);
+   if(!HistorySelect(d0, TimeCurrent() + 60)) return 0;
+   double p = 0;
+   for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
+     {
+      ulong tk = HistoryDealGetTicket(i);
+      if(HistoryDealGetInteger(tk, DEAL_MAGIC) != InpMagic || HistoryDealGetString(tk, DEAL_SYMBOL) != _Symbol) continue;
+      p += HistoryDealGetDouble(tk, DEAL_PROFIT) + HistoryDealGetDouble(tk, DEAL_SWAP) + HistoryDealGetDouble(tk, DEAL_COMMISSION);
+     }
+   return p;
+  }
+double LotNow();
+void DayRule()
+  {
+   if(!InpDayRule) { g_dayDone = false; return; }
+   MqlDateTime dt; TimeToStruct(TimeCurrent(), dt);
+   if(dt.day_of_year != g_ruleDay)
+     { g_ruleDay = dt.day_of_year; g_dayDone = false; g_dayNeg = false; g_dayUnits = MathMax(1.0, MathRound(LotNow() / 0.01)); }
+   if(g_dayDone) return;
+   double c = TodayClosed();
+   if(c < 0) g_dayNeg = true;
+   if(c >= InpDayTarget * g_dayUnits || (g_dayNeg && c >= 0))
+     {
+      g_dayDone = true;
+      if(InpLog) PrintFormat("CFX day rule: today's closed profit %.2f -> no new trades until midnight", c);
+     }
+  }
+
+bool CanTrade() { return InpTrade && g_live && !g_dayStop && !g_hardStop && !g_dayDone; }
 
 //+------------------------------------------------------------------+
 //| orders                                                            |
@@ -1434,10 +1499,11 @@ void OnTick()
    int got = CopyRates(_Symbol, PERIOD_M1, g_lastBar + 1, last_closed, rates);
    if(got <= 0) return;
    for(int i = 0; i < got; i++) if(rates[i].time > g_lastBar) AddBar(rates[i]);
+   DayRule();
    SendMarkets();
    SyncOrders(N - 1);
    Comment(StringFormat("Castimofx Sweep | %s | mode: %s | lot %.2f | zones %d | trend %s%s",
                         InpAccount == CFX_PROP ? "PROP" : "NORMAL", g_modeName, LotNow(), ArraySize(zones),
-                        boss == 1 ? "BUY" : boss == -1 ? "SELL" : "-", g_dayStop ? " | DAY STOP" : g_hardStop ? " | STOPPED" : ""));
+                        boss == 1 ? "BUY" : boss == -1 ? "SELL" : "-", g_dayStop ? " | DAY STOP" : g_hardStop ? " | STOPPED" : g_dayDone ? " | DAY DONE" : ""));
   }
 //+------------------------------------------------------------------+
