@@ -1781,3 +1781,8 @@ Safe constant lot for $2,000 = $2,000 / (1.5 x $494) = 0.02.
 Prop lot = 0.01 per InpLotPer ($500) of InpPropShare (4%) of InpPropStart: $100k -> 0.08, $25k -> 0.02, never grows.
 Backtest x8 (0.08 on $100k): drawdown with open trades ~$3,480 (2026) / ~$3,950 (2025) = 3.5-4% of $100k;
 worst day ~-$1,800 / -$1,490 (1.8% / 1.5%). Inside 4% daily / 10% max; bot's own stops: 3% day, 8% max.
+
+## EA v1.20 (28 Nov 2026): works on any broker
+All time rules (quality hours 08-13, no trades 15:00/23:00, day-rule midnight) run on HF Markets time (UTC+2, +3 in
+US summer) like the backtest. InpBrokerUTC = -99 auto-detects the broker clock live; in the TESTER set it by hand
+(HF/IC 2 + DST true, Exness 0 + DST false). Prop daily stop still uses the broker's day.
