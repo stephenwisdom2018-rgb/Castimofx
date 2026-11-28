@@ -1890,3 +1890,11 @@ mirror. One leg trade at a time, filters on, spread + $0.10 commission. 32 setti
 | legs to the last high, $10 max stop: alone | 2,752 tr, +$1,179, 61% | $125 | 692 tr, +$99, 63% | $110 |
 | Robust+ & legs | $8,785 | $431 | $829 | $348 |
 Edge is thin (~$0.45 per trade, ~17 trades a day): real MT5 fills must confirm before use. CANDIDATE.
+**CORRECTION (same day): look-ahead fixed in `leg_trades.py`.** The first version built the final swing list first, so
+lows that were later undercut (mostly losers) were dropped. Now pivots are used in the order they are confirmed.
+Legs alone, 1 step, $10 target, $10 max stop, 0.01: **2026 +$1,381** (3,953 tr, 42% win, PF 1.09, max drop $203,
+30 green / 18 red weeks, best week +$218, worst -$80, worst day -$106); **2025 +$348** (1,124 tr, 38%, max drop $219,
+16 green / 10 red weeks). Months 2026: 197, 40, 212, 205, 173, 14, 218, 224, -144, 83, 159.
+Robust+ & legs (separate): 2026 $8,988 (min bal $426), 2025 $1,078 ($502). Target $15: legs alone +$1,560 / +$208.
+**EA v1.23: InpLegs (default OFF)**: market order on the bar a higher low / lower high is confirmed, stop $1 beyond it
+(min $5, max $10), target $10, one at a time, magic InpMagic+1 (not counted by the day rule), same filters.
