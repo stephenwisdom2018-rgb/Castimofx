@@ -1931,3 +1931,18 @@ RSI 68 and falls back below 50; target $5/$10/$15; stop beyond H or the pullback
 | RSI 68 pullback, $10 target, $10 cap, filters | 60 tr, +$6 | 31 tr, +$73 |
 Every version is within about +-$100 a year: the failed side moves both ways about equally (as the zone bracket).
 REJECTED (too few trades, no edge).
+
+## 28 Nov 2026: M5 RSI re-entry after a stop (owner; `research/m5_rsi_reentry.py`), 0.01
+After a stopped Robust+ trade (main, zone, MZ, DB): wait for RSI 14 on M5 to reach 30 (70 for sells); then on M1 the
+lowest low since the stop is G (moves with price), H = next 3-candle high, I = 3-candle low above G, BUY the break of H;
+stop $1 below G (min $5), 2x risk, within 24 h, one per stop, filters on.
+| | 2026 | max drop | 2025 | max drop |
+|---|---|---|---|---|
+| Robust+ | $7,607 | $437 | $731 | $353 |
+| re-entries alone, M5 RSI 30 | 374 tr, +$1,724, 35% | $669 | 319 tr, +$144, 30% | $636 |
+| Robust+ & re-entries (own engine) | $9,330 | $879 | $875 | $789 |
+| same inside the day rule | $8,372 | $838 | $719 | $492 |
+| alone, stops capped at $15 | -$21 | $180 | -$138 | $363 |
+| alone, M5 RSI 25 / 35 | -$513 / +$2,603 | | -$16 / -$153 | |
+The money comes from a few big-stop trades after big moves (cap $15 -> about $0), months swing (2026 Mar +$950,
+May -$210; 2025 Jul -$449), and the drop doubles. ON HOLD #6: +$1,724 / +$144 at RSI 30, safe balance ~$1,300.
