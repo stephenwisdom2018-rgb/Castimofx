@@ -26,7 +26,15 @@ def swings(fi, kind):
                 else: sw.append(s)
     return sw
 
-def legs(fi, kind, steps, tp, cap):
+def keepf(fi, t, d, flt):
+    """flt 'all' = the bot's filters; 'nohours' = no time rules (RSI side + consolidation only); 'rsi' = RSI side only."""
+    if flt == 'all': return M.keep(fi, t, d)
+    f = M.FEAT[fi].loc[t]
+    if not ((f.rsi >= 50) if d == 1 else (f.rsi <= 50)): return False
+    if flt == 'nohours' and (f.rng60 < 0.6 or 25 < f.adx <= 35): return False
+    return True
+
+def legs(fi, kind, steps, tp, cap, flt='all'):
     """CAUSAL (28 Nov fix): pivots in the order they are confirmed; the swing list is only what was known at that bar.
     (The first version built the final list first, which dropped lows that were LATER undercut: look-ahead.)"""
     df, sp = RV.prep[fi][0], RV.prep[fi][1]; o, h, l = df.open.to_numpy(), df.high.to_numpy(), df.low.to_numpy()
@@ -51,7 +59,7 @@ def legs(fi, kind, steps, tp, cap):
         if not all((same[k].price - same[k + 1].price) * d > 0 for k in range(steps)): continue
         if steps > 1 and not all((opp[k].price - opp[k + 1].price) * d > 0 for k in range(steps - 1)): continue
         u = s.confirmed + 1
-        if u >= n or u <= busy or not M.keep(fi, idx[u], d): continue
+        if u >= n or u <= busy or not keepf(fi, idx[u], d, flt): continue
         e = o[u] + (sp[u] if d == 1 else 0)
         risk = max(abs(e - s.price) + 1, 5)
         if cap and risk > cap: risk = cap
@@ -74,11 +82,11 @@ if __name__ == '__main__':
         r = BH.rep(sorted(base + L))
         print(DS.Y, f'{kind} steps{steps} tp{tp} cap{cap}', 'ALONE', alone, 'WITH', {k: r[k] for k in ('Profit', 'MinBal', 'WorstWk', 'Red')}, flush=True)
 
-def separate(kind='p3', steps=1, tp=10, cap=10):
+def separate(kind='p3', steps=1, tp=10, cap=10, flt='all'):
     """Leg trades as their own engine (not counted by the day rule); Robust+ keeps its day rule. Sum of both."""
     import research.day_stop_report as R
     base = R.kept(BH.build()); L = []
-    for fi in range(len(RV.prep)): L += legs(fi, kind, steps, tp, cap)
+    for fi in range(len(RV.prep)): L += legs(fi, kind, steps, tp, cap, flt)
     L = [(pd.Timestamp(a), pd.Timestamp(b), float(p)) for a, b, p in L if DS.S <= str(a) < DS.E]
     out = {}
     for name, X in (('Robust+', base), ('legs alone', L), ('Robust+ & legs', base + L)):
