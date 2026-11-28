@@ -264,7 +264,7 @@ def find_signals(df: pd.DataFrame, max_setup_bars: int = 600, hi_level: float = 
                 if beyond_g and not broke_h and cancel_on_g_sweep:
                     setups[d] = None  # G swept before H broke: setup invalid
                     if failed is not None:
-                        failed.append((d, s.h, s.g, t))  # failed structure: price passed G before H broke
+                        failed.append((d, s.h, s.g, t, s.f))  # failed structure: price passed G before H broke (F kept)
                     if g2_levels is not None:
                         g2_wait[d] = True  # the next low (buy) / high (sell) that forms is G2: remember its price
                     if flip_on_cancel:
@@ -278,7 +278,7 @@ def find_signals(df: pd.DataFrame, max_setup_bars: int = 600, hi_level: float = 
                     if left_h is not None:
                         left_h.append((d, s.h, t))  # an H left behind when its first G was swept
                     if failed is not None:
-                        failed.append((d, s.h, s.g, t))  # failed structure: price passed G before H broke
+                        failed.append((d, s.h, s.g, t, s.f))  # failed structure: price passed G before H broke (F kept)
                     s.second, s.g = True, None
                     s.start = t
                     continue

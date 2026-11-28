@@ -1995,3 +1995,8 @@ stop cap $15 or none; filters on. 36 settings:
 - 2026: -$214 to +$499 (best: 20 days, 10 per zone, 3R, cap 15: 515 tr, +$499, drop $269).
 - 2025: NEGATIVE in all 36 (-$6 to -$349; the 2026 best = -$161).
 REJECTED: returns to failed-structure zones have no edge in our data (unlike the E-A zone of a completed structure).
+Owner's condition added (`failed_zone.py --needf`): the zone counts only after price went BACK TO F after the
+failure (zone = G down to the lowest point before F). 2026 improves (up to +$857: 20 days, 1 per zone, 3R, no cap,
+106 tr), but 2025 is still negative in 30 of 36 settings; the 6 positive ones are +$5 to +$21. Only "3 days, 1 per
+zone, 2R" is up in both: no cap +$487 (66 tr) / +$14 (34 tr), cap 15 +$57 / +$16. Too few trades and 2025 ~$0:
+ON HOLD #7 (needs more data; 2026 alone is not enough).

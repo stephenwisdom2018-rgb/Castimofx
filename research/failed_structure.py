@@ -22,7 +22,7 @@ for fi, (df, sp, *_) in enumerate(RV.prep):
 
 def trades(way, tp, cap, win=240, filt=True):
     out = []; busy = {}
-    for fi, d, H, G, t in sorted(EV, key=lambda x: (x[0], x[4])):
+    for fi, d, H, G, t, F in sorted(EV, key=lambda x: (x[0], x[4])):
         df, sp = RV.prep[fi][0], RV.prep[fi][1]
         o, h, l = df.open.to_numpy(), df.high.to_numpy(), df.low.to_numpy(); idx = df.index; n = len(h)
         r = RV.prep[fi][2].to_numpy(); td = -d
