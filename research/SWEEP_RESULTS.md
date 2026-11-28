@@ -1786,3 +1786,8 @@ worst day ~-$1,800 / -$1,490 (1.8% / 1.5%). Inside 4% daily / 10% max; bot's own
 All time rules (quality hours 08-13, no trades 15:00/23:00, day-rule midnight) run on HF Markets time (UTC+2, +3 in
 US summer) like the backtest. InpBrokerUTC = -99 auto-detects the broker clock live; in the TESTER set it by hand
 (HF/IC 2 + DST true, Exness 0 + DST false). Prop daily stop still uses the broker's day.
+
+### Take profit at 80% of the target (`research/tp80.py`, day rule on, 0.01; 'normal' = same exit method)
+2026 Robust $7,226 -> 80% always $5,211 / 80% if >1 open $5,876; Chosen $6,041 -> $3,998 / $4,903; +Both $7,271 -> $5,066 / $5,784.
+2025 Robust $634 -> $484 / $525; Chosen $690 -> $265 / $299; +Both $1,024 -> $175 / $179.
+Win rate +3-5 points, but less profit in every case; min balance not lower. REJECTED.
