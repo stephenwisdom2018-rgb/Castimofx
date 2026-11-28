@@ -1987,3 +1987,11 @@ The 8R re-entry after the sweep is + in BOTH years for every setting (owner was 
 2026: -24, 128, -1, 194, -55, 307, 21, 30, 107, 264, 225. Robust+ & chain: 2026 $8,804 (drop $532) / 2025 $956 ($401).
 Other trades in the 24 h after a big re-entry win: win rate 42% vs 40% (2026), 39% vs 37% (2025) but less profit per
 trade ($2.19 vs $4.96; $0.24 vs $0.69): no real boost. CANDIDATE engine 3: chain x3, 8R, cap $15.
+
+## 28 Nov 2026: ZONES left by failed structures (owner; `research/failed_zone.py`), own engine, 0.01
+Zone = from the failed G to the deepest point of the 4 h after the failure. Every later return: G' inside the zone, H,
+I above G', buy the H break (original direction), stop $1 below G', 2R/3R; memory 3/10/20 days; 1/3/10 trades per zone;
+stop cap $15 or none; filters on. 36 settings:
+- 2026: -$214 to +$499 (best: 20 days, 10 per zone, 3R, cap 15: 515 tr, +$499, drop $269).
+- 2025: NEGATIVE in all 36 (-$6 to -$349; the 2026 best = -$161).
+REJECTED: returns to failed-structure zones have no edge in our data (unlike the E-A zone of a completed structure).
