@@ -32,7 +32,7 @@
 //|   v1.20 any broker: time rules follow HF time (InpBrokerUTC).     |
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
-//|   v1.23 InpLegs: leg trades inside the pattern (off by default).  |
+//|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -71,7 +71,7 @@ input ENUM_CFX_VERSION InpVersion   = CFX_V_ROBUST_PLUS; // Version
 input bool             InpQuality   = true;          // Quality: no new trades 08:00-13:59 server time
 input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
-input bool             InpLegs      = false;         // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
+input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
