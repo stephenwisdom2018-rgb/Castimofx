@@ -30,6 +30,7 @@
 //|   v1.19 prop: constant lot on 4% of the funded start             |
 //|   (100k -> 0.08, 25k -> 0.02), daily 3% / max 8% protection.     |
 //|   v1.20 any broker: time rules follow HF time (InpBrokerUTC).     |
+//|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -42,7 +43,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.20"
+#property version   "1.21"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -695,6 +696,7 @@ struct VTrade { bool open; double entry, stop, target, risk; int t; bool taken; 
 
 struct MZCand { double G; int from; int until; bool on; };
 struct DBSet  { double top, base; int conf, until, key; bool on; };
+int g_dbLast = -1;   // bar of the last double-bottom entry (any zone): one entry per bar, as in the backtest
 
 class CZone
   {
@@ -932,7 +934,7 @@ void ZoneStep(CZone *z, int t)
          if(d == 1 ? Hh(t) > z.db[i].top : Ll(t) < z.db[i].top)
            {
             z.db[i].on = false;
-            if(t == z.db[i].conf || t == z.dbLastEntry || !Keep(t, d)) continue;   // no real fill on the pivot's own bar
+            if(t == z.db[i].conf || t == z.dbLastEntry || t == g_dbLast || !Keep(t, d)) continue;   // no real fill on the pivot's own bar
             double entry = z.db[i].top + (d == 1 ? Sp(t) : 0);
             double risk = MathMax(MathAbs(entry - z.db[i].base) + 1.0, RISK_MIN);
             VTrade v; v.open = true; v.entry = entry; v.risk = risk; v.stop = entry - d * risk; v.target = entry + d * 2 * risk;
@@ -940,7 +942,7 @@ void ZoneStep(CZone *z, int t)
             double op = Oo(t) + (d == 1 ? Sp(t) : 0);
             if((op - entry) * d > MKT_MAX_SLIP * risk) continue;                     // gapped too far past the level
             if((op - entry) * d > 0) v.entry = op;
-            z.dbt[i] = v; z.dbLastEntry = t;
+            z.dbt[i] = v; z.dbLastEntry = t; g_dbLast = t;
             if(InpLog && g_live) PrintFormat("CFX double bottom #%d %s at %.2f risk $%.1f", z.id, d == 1 ? "BUY" : "SELL", v.entry, risk);
             if(VExit(z.dbt[i], d, t) < 0) { z.dbt[i].open = false; AddM3(d, t, T_M3DB); }
            }
@@ -1306,6 +1308,9 @@ void BuildWants(int t)
          if(!z.db[k].on || z.dbt[k].open || t < z.db[k].conf) continue;
          double entry = z.db[k].top + (d == 1 ? sp : 0);
          double risk = MathMax(MathAbs(entry - z.db[k].base) + 1.0, RISK_MIN);
+         bool dup = false;   // the same double bottom seen by several zones: one order only
+         for(int q = 0; q < ArraySize(want) && !dup; q++) dup = want[q].type == T_DB && MathAbs(want[q].price - entry) < 0.01;
+         if(dup) continue;
          AddWant(StringFormat("CFX D%d", z.db[k].key), d, T_DB, entry, entry - d * risk, entry + d * 2 * risk, risk, Tt(z.db[k].conf));
         }
      }
