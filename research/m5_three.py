@@ -42,31 +42,51 @@ def pattern(fi, d, k, pat, mode):
         if ok: return min(l[k-1:k+1]) if d == 1 else max(h[k-1:k+1])
     return None
 
-def trades(lo=30, pat='3g', mode='above', r1hot=68, rr=3, cap=15, need_hot=True):
+def trades(lo=30, pat='3g', mode='above', r1hot=68, rr=3, cap=15, need_hot=True, re=0, rr_re=5, retry=False, overlap=False):
+    """re: re-entries after a stop (new G-H-I from the stop, target rr_re). retry: if a pattern fails (swept before the
+    M1 RSI push) look for the next pattern. overlap: allow trades of different setups at the same time."""
     out = []
     for fi in range(len(RV.prep)):
         df = RV.prep[fi][0]; h, l = df.high.to_numpy(), df.low.to_numpy(); idx = df.index; n = len(h)
-        o5, h5, l5, c5, r5, ma, m1, r1 = P5[fi]; busy = -1
+        o5, h5, l5, c5, r5, ma, m1, r1 = P5[fi]; busy = -1; used = set()   # one trade per entry bar
         for j in range(1, len(r5)):
             if r5[j] <= lo < r5[j - 1]: d = 1
             elif r5[j] >= 100 - lo > r5[j - 1]: d = -1
             else: continue
             if m1[j] <= busy or not (DS.S <= str(idx[m1[j]]) < DS.E): continue
-            Z = k = None
-            for kk in range(j + 1, min(len(r5), j + 97)):
-                Z = pattern(fi, d, kk, pat, mode)
-                if Z is not None: k = kk; break
-            if Z is None: continue
-            s = m1[k] + 1; hot = not need_hot; sw = None
-            for v in range(s, min(n - 4, s + 1440)):
-                if (l[v] < Z) if d == 1 else (h[v] > Z): sw = v if hot else None; break
-                if not hot and ((r1[v] >= r1hot) if d == 1 else (r1[v] <= 100 - r1hot)): hot = True
+            k0 = j + 1; sw = None
+            while k0 < min(len(r5), j + 97) and sw is None:
+                Z = k = None
+                for kk in range(k0, min(len(r5), j + 97)):
+                    Z = pattern(fi, d, kk, pat, mode)
+                    if Z is not None: k = kk; break
+                if Z is None: break
+                s = m1[k] + 1; hot = not need_hot; fail = None
+                for v in range(s, min(n - 4, s + 1440)):
+                    if (l[v] < Z) if d == 1 else (h[v] > Z):
+                        if hot: sw = v
+                        else: fail = v
+                        break
+                    if not hot and ((r1[v] >= r1hot) if d == 1 else (r1[v] <= 100 - r1hot)): hot = True
+                if sw is None and not (retry and fail is not None): break
+                if sw is None: k0 = int(np.searchsorted(m1, fail)) + 1
             if sw is None: continue
             e = C.find_entry(fi, d, sw, min(n - 4, sw + 480), cap)
             if not e: continue
             u, entry, risk = e
+            if u in used: continue
+            used.add(u)
             w, p = C.run_trade(fi, d, u, entry, risk, entry + d * rr * risk)
-            out.append((pd.Timestamp(idx[u]), pd.Timestamp(idx[w]), float(p))); busy = w
+            out.append((pd.Timestamp(idx[u]), pd.Timestamp(idx[w]), float(p))); busy = -1 if overlap else w; q = 0
+            while p < 0 and q < re:
+                e = C.find_entry(fi, d, w + 1, min(n - 4, w + 481), cap)
+                if not e: break
+                u, entry, risk = e
+                if u in used: break
+                used.add(u)
+                w, p = C.run_trade(fi, d, u, entry, risk, entry + d * rr_re * risk); q += 1
+                out.append((pd.Timestamp(idx[u]), pd.Timestamp(idx[w]), float(p)))
+                if not overlap: busy = w
     return sorted(q for q in out if DS.S <= str(q[0]) < DS.E)
 
 if __name__ == '__main__':
