@@ -1791,3 +1791,8 @@ US summer) like the backtest. InpBrokerUTC = -99 auto-detects the broker clock l
 2026 Robust $7,226 -> 80% always $5,211 / 80% if >1 open $5,876; Chosen $6,041 -> $3,998 / $4,903; +Both $7,271 -> $5,066 / $5,784.
 2025 Robust $634 -> $484 / $525; Chosen $690 -> $265 / $299; +Both $1,024 -> $175 / $179.
 Win rate +3-5 points, but less profit in every case; min balance not lower. REJECTED.
+
+### Group close when 2+ trades open (`research/group_close.py`, day rule on, 0.01)
+Close all at combined profit >= 80% / 70% of combined target: less profit everywhere (Robust 2026 $7,226 -> $6,528 / $6,081).
+Protect (reached 90%, close if back to 70%): Robust 2026 $7,226 -> $6,864, 2025 $634 -> $705; +Both $7,271 -> $6,856,
+$1,024 -> $1,073; Chosen $6,041 -> $5,624, $690 -> $594. Min balance unchanged. Net slightly negative. NOT adopted.
