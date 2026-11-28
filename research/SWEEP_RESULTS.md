@@ -1796,3 +1796,14 @@ Win rate +3-5 points, but less profit in every case; min balance not lower. REJE
 Close all at combined profit >= 80% / 70% of combined target: less profit everywhere (Robust 2026 $7,226 -> $6,528 / $6,081).
 Protect (reached 90%, close if back to 70%): Robust 2026 $7,226 -> $6,864, 2025 $634 -> $705; +Both $7,271 -> $6,856,
 $1,024 -> $1,073; Chosen $6,041 -> $5,624, $690 -> $594. Min balance unchanged. Net slightly negative. NOT adopted.
+
+## 28 Nov 2026: HF Markets MT5 test (Robust + quality hours + day rule, correct clock UTC=2/DST) analysed trade by trade
+MT5 HF 2026 at 0.01: **+$4,813**, PF 1.48, 38% win, 1,408 trades, equity drop with open trades $551 (safe ~$830). Python: $7,325.
+By type on MT5: zones +$1,744, zone re-entries +$1,089, zone micro +$761, main re-entry +$654, 3-micro +$473,
+**double bottom +$98 from 559 trades**, main -$8.
+- **Bug found and fixed (EA v1.21):** several zones see the same double bottom, and the EA opened up to 6 copies at the
+  same price on the same bar; the Python backtest takes one per bar. The extra 237 copies lost -$153 on MT5.
+  EA now takes one double-bottom entry per bar and places one pending order per price.
+- Rejected: skipping trades with a $6-13 stop (+$459 on the MT5 list, but Python 2026 says $7,325 -> $5,832 with a
+  bigger drawdown: one-year luck). Daily loss stop at -$40..-$150 (MT5 list): profit falls to $2,897-$4,424.
+- Matched double-bottom trades agree (MT5 $257 vs Python $286); the rest of the gap is which trades get taken.
