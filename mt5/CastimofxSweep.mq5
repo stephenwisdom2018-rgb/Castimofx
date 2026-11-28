@@ -27,6 +27,8 @@
 //|   Version input: Chosen / +Both / +Both without F-E / Robust.     |
 //|   v1.18: Robust (default), day rule (+$20 per 0.01 or $0 after a  |
 //|   red start -> no new trades until midnight), lot 0.01 per $500.  |
+//|   v1.19 prop: constant lot on 4% of the funded start             |
+//|   (100k -> 0.08, 25k -> 0.02), daily 3% / max 8% protection.     |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -39,7 +41,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.18"
+#property version   "1.19"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -67,7 +69,8 @@ input double           InpDayTarget = 20.0;          // Day target in $ per 0.01
 input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
 
 input group "Prop firm protection"
-input double           InpPropStart      = 100000;       // Prop: starting balance (lot = 0.07 per $100,000, automatic)
+input double           InpPropStart      = 100000;       // Prop: starting balance of the funded account
+input double           InpPropShare      = 4.0;          // Prop: the bot sizes on this % of it, CONSTANT (4% of 100k = $4,000 -> 0.08)
 input double           InpPropDailyStop  = 3.0;          // Prop: stop for the day at this % loss
 input double           InpPropMaxStop    = 8.0;          // Prop: stop trading at this % drawdown
 
@@ -90,7 +93,6 @@ const int    DB_GAP     = 10;      // at least 10 bars between the two lows
 const int    DB_BARS    = 1440;    // the break of the top must come within 24 h
 const bool   FLIPS_ON        = false;   // flips switched off in v1.13 (lost in both EA tests)
 const int    LOT_HALF_AFTER  = 3;       // half lot after 3 losses in a row
-const double PROP_LOT_PER_1K = 0.0007;  // prop: 0.07 lot per $100,000
 const double FLIP_STOP       = 0.5;     // flip: stop = half the stopped trade's risk
 const double FLIP_TARGET     = 1.5;     // flip: target = 1.5x the flip stop
 const double MKT_MAX_SLIP    = 0.5;     // v1.14: price already past the level -> buy at market if within 0.5x risk
@@ -1082,7 +1084,8 @@ double LotUnits(double bal)
 double LotNow()
   {
    if(InpFixedLot > 0) return NormLot(InpFixedLot);
-   if(InpAccount == CFX_PROP) return NormLot(InpPropStart / 1000.0 * PROP_LOT_PER_1K);
+   if(InpAccount == CFX_PROP)   // funded: constant lot = 0.01 per InpLotPer of InpPropShare % of the start (never grows)
+      return NormLot(MathMax(1.0, MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9)) * 0.01);
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    double units = InpLotPer > 0 ? MathMax(1.0, MathFloor(bal / InpLotPer)) : LotUnits(bal);
    if(LOT_HALF_AFTER > 0 && LossesInARow() >= LOT_HALF_AFTER) units = MathMax(1.0, MathFloor(units / 2));

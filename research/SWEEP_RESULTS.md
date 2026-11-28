@@ -1776,3 +1776,8 @@ Safe constant lot for $2,000 = $2,000 / (1.5 x $494) = 0.02.
   $20 x (day-start lot / 0.01), or is back to $0 after being red. Open trades keep running. Pendings are deleted.
 - InpLotPer = 500: lot 0.01 per $500 of balance (half lot after 3 losses in a row); small-account modes are skipped.
   0 = old plan (0.01 per $2,000). Backtest of this plan from $500: 2026 lowest balance $251 (Jan), 2025 $500 -> $631.
+
+## EA v1.19 (28 Nov 2026): funded accounts trade a CONSTANT lot on 4% of the start
+Prop lot = 0.01 per InpLotPer ($500) of InpPropShare (4%) of InpPropStart: $100k -> 0.08, $25k -> 0.02, never grows.
+Backtest x8 (0.08 on $100k): drawdown with open trades ~$3,480 (2026) / ~$3,950 (2025) = 3.5-4% of $100k;
+worst day ~-$1,800 / -$1,490 (1.8% / 1.5%). Inside 4% daily / 10% max; bot's own stops: 3% day, 8% max.
