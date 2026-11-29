@@ -2149,3 +2149,10 @@ Close every open trade when their combined open profit reaches X% of the balance
 Per trade (each=True: close one trade when its own open profit >= X% of equity), 2026 Chosen / +Both / Robust:
 1% $3,198 / $3,184 / $2,295; 2% $4,606 / $4,854 / $4,632; 5% $6,608 / $6,656 / $5,879; 10% $6,758 / $7,051 / $6,349.
 2025 best +$128 (Chosen 2%). REJECTED too.
+
+## Owner's APOSTLE AI v1.1 EA (29 Nov 2026, `research/apostle.py`, `research/apostle_mix.py`)
+Ribbon EMA100 +-1 ATR trend, trend-start + pullback entries, strength/ADX/H1 EMA50-200 filters, stop 3 ATR, trail, exit on
+flip, self-learning AI filter. 0.01. Alone (AI on): M15 2026 +$269 / 2025 +$110; M5 +$143 / -$212; H1 +$1,606 / -$55 (min $722).
+Mixed as own engine: H1 adds 2026 +$1,605 (Chosen $6,988 -> $8,593, min $651 -> $785; +Both $7,347 -> $8,953, min $970 -> $1,019),
+2025 -$55 (Chosen $499, +Both $1,577). M15 adds only +$269 / +$110. As a trend FILTER on our trades it kills profit
+(2026 Chosen $1,919-$1,993). Verdict: H1 own engine passes the $600 rule in 2026 but loses a little in 2025 -> ON HOLD.
