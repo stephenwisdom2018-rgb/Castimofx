@@ -2131,3 +2131,7 @@ all engines, day stop 3% (new trades), closed trades. FAIL = -10% from start or 
 | 10% (owner idea) | 0.20 | 43/47 | +242% | -6.5% | 0/26 | +48% |
 $10k: 0.01 (2-4%) never fails; 0.02 (6-10%) fails 43/47 in 2026. Growing lot (--grow) fails far more. The 3% day stop only
 blocks NEW trades here; the EA's prop mode also closes everything at -3% equity, which the sim cannot model (closed trades).
+- WITH the EA's real prop rule (-3% equity in a day closes everything, pause to the next day; `prop10.py --eq`, approximation:
+  day loss capped at -3%): 0 failed starts at 4/6/8/10% in 2026 (47) and 2025 (26). $100k at 10% (0.20): 2026 +209%,
+  2025 +47%, worst day -3.0%, biggest drop from the peak 11.3% (trailing-drawdown firms: use 6-8%, peak drop 8.9% / 9.8%).
+  -> EA v1.30: InpPropShare 10 with the owner lot plan on it (100k 0.20, 25k 0.05, 10k 0.02).
