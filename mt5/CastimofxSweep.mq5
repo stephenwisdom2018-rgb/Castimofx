@@ -74,7 +74,7 @@ input bool             InpQuality   = true;          // Quality: no new trades 0
 input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
-input double           InpLotPer    = 500;           // Lot: +0.01 for every this much balance (500: 0.01 below $500, 0.02 from $500, 0.03 from $1,000)
+input double           InpLotPer    = 500;           // Lot step (500: 0.01 below $500, 0.02 $500-$1,499, 0.03 at $1,500, 0.04 at $2,000 ...)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -1213,7 +1213,9 @@ double LotNow()
    if(InpAccount == CFX_PROP)   // funded: constant lot = 0.01 per InpLotPer of InpPropShare % of the start (never grows)
       return NormLot(MathMax(1.0, MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9)) * 0.01);
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
-   double units = InpLotPer > 0 ? 1.0 + MathFloor(bal / InpLotPer + 1e-9) : LotUnits(bal);   // v1.24: 0.01 below $500, 0.02 from $500, +0.01 per $500
+   // v1.24 owner plan (InpLotPer 500): 0.01 below $500, 0.02 from $500 up to $1,499, 0.03 at $1,500, +0.01 per $500
+   double k = InpLotPer > 0 ? MathFloor(bal / InpLotPer + 1e-9) : 0;
+   double units = InpLotPer > 0 ? (k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) : LotUnits(bal);
    if(LOT_HALF_AFTER > 0 && LossesInARow() >= LOT_HALF_AFTER) units = MathMax(1.0, MathFloor(units / 2));
    if(InpSafeLot) units = MathMin(units, MathMax(1.0, MathFloor(bal / SAFE_PER_001 + 1e-9)));
    return NormLot(units * 0.01);

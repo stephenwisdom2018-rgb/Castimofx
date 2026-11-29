@@ -2,7 +2,7 @@
 grows. Ladders (closed balance at each entry decides; falls back if the balance drops):
   'jump T'  : below T small mode, from T ALL engines (Robust+ day rule + legs + M5 3-green v2 + M5 chain)
   'steps'   : small < $300 <= + Robust+ < $500 <= + legs (normal) + 3-green < $800 <= + chain (small mode off from $500)
-Lot 0.01 below $500, 0.02 from $500, +0.01 per $500 (max 1.00), fixed at entry. Account started on every Monday; ruined below $3.
+Lot 0.01 below $500, 0.02 from $500 to $1,499, 0.03 at $1,500, +0.01 per $500 (max 1.00), fixed at entry. Account started on every Monday; ruined below $3.
 Closed trades (open losses make it a bit worse). Arg: 2026 or 2025."""
 import sys, heapq
 sys.path.insert(0, '.')
@@ -42,7 +42,7 @@ def run(lad, start, t0, per=500.0, ruin=3.0, maxu=100):
                 if b >= lv and lv not in hit: hit[lv] = str(xx.date())
             if b < ruin: return dict(dead=True, end=0, low=round(low), dd=round(dd), months=mo, n=n, hit=hit)
         if not allowed(lad, b, k): continue
-        u = min(maxu, 1 + int(max(b, 0) // per))   # owner: 0.01 below $500, 0.02 from $500, +0.01 per $500
+        k_ = int(max(b, 0) // per); u = min(maxu, 1 if k_ < 1 else (2 if k_ < 3 else k_))   # owner: 0.01 <$500, 0.02 to $1,499, 0.03 at $1,500, +0.01/$500
         heapq.heappush(pend, (x, p * u)); n += 1
     while pend:
         xx, pp = heapq.heappop(pend); b += pp; low = min(low, b); peak = max(peak, b); dd = max(dd, peak - b)
@@ -52,7 +52,7 @@ def run(lad, start, t0, per=500.0, ruin=3.0, maxu=100):
 
 if __name__ == '__main__':
     mons = pd.date_range(DS.S, DS.E, freq='W-MON')
-    lads = ['small', 'all', 'jump 300'] + [f'one {o} {st}' for o in ('CLGR', 'RLGC', 'LCGR') for st in (50, 100, 150, 200)]
+    lads = ['small', 'all', 'jump 300', 'one RLGC 50', 'one RLGC 100', 'one RLGC 150', 'one CLGR 100', 'one LCGR 100']
     for lad in lads:
         for start in (100, 160):
             r = run(lad, start, pd.Timestamp(DS.S))
