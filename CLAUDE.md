@@ -29,6 +29,7 @@
 - MT5 TEST (29 Nov 2026, EA v1.30, 2026 Jan-Nov, lot plan): $100 start FAILED, $200 FAILED, $300 ran to ~$260,000. Owner: tell clients to start with $300 ($100 allowed, at their own risk); no code change. 2025 MT5 run still to do (Python 2025 was weak).
 - MT5 TEST (29 Nov 2026, Sep 2026 only, $1,000, InpVersion=3 Robust, lot plan): -$766, 685 trades, 23.5% win, PF 0.72, drop 88%. Red flag; re-run with InpVersion=4 + fixed 0.01 to compare with Python.
 - REJECTED (29 Nov 2026): lock/trail profit per trade (`research/lock_profit.py`): 2026 loses $1,400-$4,300 on Chosen/+Both/Robust (best lock 40/25 still -$1,800).
+- REJECTED (29 Nov 2026): close all when open profit >= X% of balance (`research/equity_close.py`): 2026 -$550 to -$5,100 at 3-20%.
 - OWNER RULE (29 Nov 2026, from now on): advertise $100, but the bot must take trades at ANY balance the broker allows (margin for 0.01, e.g. $10 at max leverage). EA v1.25 has no minimum balance: below $200 small legs only; MarginOk is the only limit. Never add a minimum-balance block.
 - OWNER DECISION (29 Nov 2026): smallest account = $100 (ladder from $100: 2026 46/47 starts survive, 2025 22/26; $160 = 47/47 + 26/26). Do not argue again; just state the numbers once when relevant.
 - BEST PYTHON (28 Nov 2026, `research/all_engines.py`): Robust+ + legs + M5 3-green v2 + M5 chain = 2026 $11,483 / 2025 $2,004 at 0.01, closed drop $579 / $294. Not in the EA yet (3-green + chain).

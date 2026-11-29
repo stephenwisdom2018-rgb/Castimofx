@@ -2141,3 +2141,8 @@ Owner: a trade shows +$800 and comes back. Once a trade is +$A, move its stop to
 0.01, day rule, true data. 2026 Chosen / +Both / Robust: normal $6,988 / $7,347 / $6,870; lock 20/10 $2,673 / $3,058 / $3,390;
 lock 30/15 $3,986 / $4,443 / $3,960; lock 40/25 $4,930 / $5,545 / $4,639; trail 30/20 $3,331 / $4,096 / $3,222.
 2025: within about -$300 to +$120 of normal. Every rule loses $1,400-$5,000 in 2026; the big winners pull back before the target.
+
+## Close all at X% of balance (29 Nov 2026, `research/equity_close.py`) - REJECTED
+Close every open trade when their combined open profit reaches X% of the balance ($1,000 start + closed profit). 0.01, day rule.
+2026 Chosen / +Both / Robust: normal $6,988 / $7,347 / $6,870; 5% $3,389 / $3,368 / $3,682; 10% $4,558 / $4,955 / $5,424;
+20% $6,440 / $6,495 / $6,293. 2025: 10% $131 / $1,105 / $1,442 vs normal $554 / $1,632 / $1,275. Min balance not lower.
