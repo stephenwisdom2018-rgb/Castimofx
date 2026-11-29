@@ -2046,3 +2046,10 @@ ALL months 2026: 491, 1966, 1638, 1032, 766, 1020, 2009, 732, 674, 529, 626 (all
 
 ## EA v1.24 small accounts (29 Nov 2026)
 Cent account (currency USC) detected: $10 = 1,000 cents; all rules work as on a $1,000 account. InpSafeLot ON: lot <= 0.01 per 640 of balance (v1.23 engines safe ~$640). A $10 standard account cannot hold even 0.01 (2026 drop $426 at 0.01).
+
+## $10 STANDARD account (29 Nov 2026, `research/ten_dollar.py`), 0.01, closed trades
+A $10 account started on every Monday; ruined below $3. Leg trades and M5 3-green with small stops, one trade at a time.
+Best legs tp $10 stop $3: 2026 +$2,064 (5,247 trades, 27% win) but a $10 start survives only 7 of 47 weeks (2025: 5 of 26).
+3-green stop $5: survives 43/47 in 2026 but only 9 trades (+$34) and 2/26 in 2025. -> $10 at 0.01 is NOT possible.
+Smallest balance that survives from ANY start: legs tp10 stop $3 = $123 (2026) / $157 (2025); legs tp10 stop $2 = $115 / $166;
+EA legs now (tp10 stop cap 10) = $206 / $222. CANDIDATE small-account mode: legs only, target $10, stop $3, one at a time.
