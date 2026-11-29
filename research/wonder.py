@@ -35,7 +35,7 @@ def run(m1=None, maxloss=MAXLOSS, npos=NPOS):
     sw = {1: [None, None, None], -1: [None, None, None]}; m1st = {1: 0, -1: 0}       # 0 none 1 two 2 locked 3 ready
     m5st = {1: 0, -1: 0}; lvl = {1: 0.0, -1: 0.0}; swp = {1: 0.0, -1: 0.0}; age = {1: 0, -1: 0}
     zone = {1: 0.0, -1: 0.0}; first = {1: 0.0, -1: 0.0}
-    opn = {1: [], -1: []}; pend = {1: [], -1: []}; out = []; worst = 0.0; closed = 0.0
+    opn = {1: [], -1: []}; pend = {1: [], -1: []}; out = []; worst = 0.0; closed = 0.0; sigs = []
     def close_side(d, i, px):
         nonlocal closed
         for (t0, e) in opn[d]:
@@ -104,6 +104,7 @@ def run(m1=None, maxloss=MAXLOSS, npos=NPOS):
                         if (C5[k] - swp[d]) * d > 0: m5st[d] = 3
                     elif m5st[d] == 3:
                         if (bull(k) if d == 1 else bear(k)) and not doji(k): m5st[d] = 0; age[d] = 0; fire = True
+                if fire and S <= str(t1[i]) < E: sigs.append((i, d, swp[d]))
                 if fire and not opn[d] and not pend[d] and S <= str(t1[i]) < E:
                     base = o[i] + sp[i] if d == 1 else o[i]; basket(d, base, i); armed[d] = False
             if active[d] and armed[d] and not opn[d] and not pend[d] and S <= str(t1[i]) < E:
@@ -123,7 +124,21 @@ def run(m1=None, maxloss=MAXLOSS, npos=NPOS):
             close_side(1, i, l[i]); close_side(-1, i, h[i] + sp[i]); continue
         if opn[1] and first[1] > 0 and h[i] >= first[1] + MOVE: close_side(1, i, first[1] + MOVE)
         if opn[-1] and first[-1] > 0 and l[i] + sp[i] <= first[-1] - MOVE: close_side(-1, i, first[-1] - MOVE)
+    run.sigs = sigs
     return sorted((pd.Timestamp(a), pd.Timestamp(b), float(p)) for a, b, p in out if S <= str(a) < E), worst
+
+def single(m1, sigs, rr=2.0, tgt=None, minrisk=5.0):
+    """WONDER improved: ONE trade per confirm signal (no grid), stop $1 beyond the sweep extreme (min $5),
+    target rr x risk (or a fixed $tgt). One trade at a time."""
+    t1 = m1.index; o, h, l, sp = (m1[k].to_numpy() for k in ('o', 'h', 'l', 'sp')); n = len(o); out = []; busy = -1
+    for i, d, sw in sigs:
+        if i <= busy: continue
+        e = o[i] + sp[i] if d == 1 else o[i]
+        risk = max(abs(e - sw) + 1, minrisk); st = e - d * risk; tp = e + d * (tgt if tgt else rr * risk)
+        for w in range(i, n):
+            if (l[w] <= st) if d == 1 else (h[w] + sp[w] >= st): out.append((t1[i], t1[w], -risk)); busy = w; break
+            if (h[w] >= tp) if d == 1 else (l[w] + sp[w] <= tp): out.append((t1[i], t1[w], abs(tp - e))); busy = w; break
+    return sorted((pd.Timestamp(a), pd.Timestamp(b), float(p)) for a, b, p in out)
 
 if __name__ == '__main__':
     m1 = A.load()

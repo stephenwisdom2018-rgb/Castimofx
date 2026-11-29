@@ -2162,3 +2162,11 @@ M5 RSI 30/70 direction, M1 swings + sweep, M5 3 soldiers on SMA10 + sweep + conf
 closes at first entry + $20, close all at -$1,000 floating, no stop, opposite RSI extreme closes the basket. 0.01, 10 orders.
 2026 -$5,398 (min balance $10,602, worst floating -$1,749) / 2025 -$4,818. With -$300 loss close: -$3,500 / -$4,646;
 -$150: -$8,559 / -$5,272. Loses in both years -> not mixed. (Our M5 3-green engine already uses the 3-candles-on-SMA10 idea.)
+
+## Improving the owner's two EAs (29 Nov 2026)
+APOSTLE (H1, `research/apostle.py` new options): single changes 2026 / 2025: as is $1,606 / -$55; no H1 EMA50-200 filter
+$1,733 / +$348; SL 2 ATR $1,615 / $128; all hours $1,451 / $121; TP 5 ATR $1,150 / -$31; AI off $1,243 / -$173.
+BEST = no HTF filter (one change): mixed as own engine 2026 Chosen $8,721 (min $839) / +Both $9,080 (min $1,089),
+2025 Chosen $902 (min $621) / +Both $1,980 (min $653) -> adds +$1,733 / +$348. PASSES the $600 rule. Not in the EA yet.
+WONDER as single trades (`wonder.single`: one trade per confirm signal, stop $1 beyond the sweep, min $5): only 46 signals
+in 2026; best 3R +$229 / 2025 +$18. Too small -> rejected.
