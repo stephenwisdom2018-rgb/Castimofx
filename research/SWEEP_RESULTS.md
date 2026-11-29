@@ -2170,3 +2170,6 @@ BEST = no HTF filter (one change): mixed as own engine 2026 Chosen $8,721 (min $
 2025 Chosen $902 (min $621) / +Both $1,980 (min $653) -> adds +$1,733 / +$348. PASSES the $600 rule. Not in the EA yet.
 WONDER as single trades (`wonder.single`: one trade per confirm signal, stop $1 beyond the sweep, min $5): only 46 signals
 in 2026; best 3R +$229 / 2025 +$18. Too small -> rejected.
+APOSTLE H1 no-HTF does NOT reduce losses: red weeks 2026 Chosen 17 -> 19 (red total -$1,637 -> -$1,865), +Both 13 -> 16
+(-$2,100 -> -$2,541); 2025 Chosen 10 -> 7 but red total -$812 -> -$921. Its 2026 gain comes from 3 weeks (30 Jan +$438,
+20 Mar +$858, 27 Nov +$979 = +$2,275); the other weeks together lose ~-$540. Lumpy -> keep as candidate only.
