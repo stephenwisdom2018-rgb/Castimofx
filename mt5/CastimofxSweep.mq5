@@ -33,6 +33,10 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.24 small accounts: cent account detected (USC); $10 cent =   |
+//|         1,000 cents = trades like the $1,000 test. Chart shows    |
+//|         real $ and a warning when below the safe balance.        |
+//|         InpSafeLot: lot never above 0.01 per 640 of balance.     |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -45,7 +49,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.23"
+#property version   "1.24"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -73,6 +77,7 @@ input bool             InpDayRule   = true;          // Day rule: stop new trade
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
+input bool             InpSafeLot   = true;          // v1.24: never a bigger lot than the balance can safely hold (0.01 per 640)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
 input int              InpBrokerUTC = -99;           // Broker server hours from UTC in winter (-99 = auto live; HF/IC = 2, Exness = 0)
@@ -1203,6 +1208,7 @@ double LotUnits(double bal)
    return MathMax(1.0, u);
   }
 
+#define SAFE_PER_001 640.0          // v1.24 safe balance per 0.01 lot (EA v1.23 engines: biggest drop ~$426 x 1.5)
 double LotNow()
   {
    if(InpFixedLot > 0) return NormLot(InpFixedLot);
@@ -1211,6 +1217,7 @@ double LotNow()
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    double units = InpLotPer > 0 ? MathMax(1.0, MathFloor(bal / InpLotPer)) : LotUnits(bal);
    if(LOT_HALF_AFTER > 0 && LossesInARow() >= LOT_HALF_AFTER) units = MathMax(1.0, MathFloor(units / 2));
+   if(InpSafeLot) units = MathMin(units, MathMax(1.0, MathFloor(bal / SAFE_PER_001 + 1e-9)));
    return NormLot(units * 0.01);
   }
 
@@ -1602,8 +1609,26 @@ bool Warm()
    return true;
   }
 
+// v1.24 small accounts. A cent account (currency USC / cent) shows the balance in cents: $10 = 1,000 cents, and a
+// 0.01 lot there moves 100x less money, so every rule (lot plan, day target) works exactly as on a $1,000 account.
+bool g_cent = false;
+bool IsCent()
+  {
+   string c = AccountInfoString(ACCOUNT_CURRENCY); StringToUpper(c);
+   return StringFind(c, "USC") >= 0 || StringFind(c, "CENT") >= 0 || StringFind(c, "EUC") >= 0;
+  }
+string SmallInfo()
+  {
+   double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
+   string s = g_cent ? StringFormat(" | CENT ($%.2f real)", bal / 100.0) : "";
+   if(bal < need) s += StringFormat(" | WARNING: balance below safe %.0f for this lot%s", need, g_cent ? "" : " (use a cent account)");
+   return s;
+  }
+
 int OnInit()
   {
+   g_cent = IsCent();
+   Print("CFX: account currency ", AccountInfoString(ACCOUNT_CURRENCY), g_cent ? " -> cent account: $10 = 1,000 cents, trades like a $1,000 account" : "");
    trade.SetExpertMagicNumber(InpMagic);
    legTrade.SetExpertMagicNumber(InpMagic + 1);
    legTrade.SetTypeFillingBySymbol(_Symbol);
@@ -1636,8 +1661,8 @@ void OnTick()
    DayRule();
    SendMarkets();
    SyncOrders(N - 1);
-   Comment(StringFormat("Castimofx Sweep | %s | mode: %s | lot %.2f | zones %d | trend %s%s",
+   Comment(StringFormat("Castimofx Sweep | %s | mode: %s | lot %.2f | zones %d | trend %s%s%s",
                         InpAccount == CFX_PROP ? "PROP" : "NORMAL", g_modeName, LotNow(), ArraySize(zones),
-                        boss == 1 ? "BUY" : boss == -1 ? "SELL" : "-", g_dayStop ? " | DAY STOP" : g_hardStop ? " | STOPPED" : g_dayDone ? " | DAY DONE" : ""));
+                        boss == 1 ? "BUY" : boss == -1 ? "SELL" : "-", g_dayStop ? " | DAY STOP" : g_hardStop ? " | STOPPED" : g_dayDone ? " | DAY DONE" : "", SmallInfo()));
   }
 //+------------------------------------------------------------------+
