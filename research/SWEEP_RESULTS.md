@@ -2229,3 +2229,8 @@ wipe $300, $500, $1,000 and $2,000 alike -> needs an ACCOUNT-WIDE day stop in %.
 Two-level day stop ('twoA_B' = -A% below $1,000 day start, -B% above): 10/20 2026 +$10,888 (lowest $113) / 2025 +$852;
 15/30 +$16,454 (one month to $37) / +$1,176; 20/40 +$18,937 (lowest $67) / +$825. Looser limits above $1k barely help:
 the profit is lost while the account is small (the stop blocks the days that start the big compounding months).
+Day stop 20/30/40 (year = one $300 account Jan->end; months = separate $300 starts; worst low = lowest balance in any month):
+2026 YEAR / MONTHS total / worst low: now $846k / $26,232 / $27; -20% $690k / $19,172 / $67; -30% $775k / $22,465 / $25;
+-40% $778k / $23,330 / $24; 20 small + 40 above $1k $879k / $18,938 / $67; 30/40 $862k / $22,352 / $25.
+2025: now $3,512 / $1,361 / $27; -20% $4,024 / $825 / $78; -30% $3,524 / $1,355 / $56; -40% $3,524 / $1,366 / $32;
+20/40 $3,438 / $825 / $78; 20/30 $171 (!) / $825 / $78. 30% and 40% do NOT protect (worst low $24-$56); 20% is where it starts.
