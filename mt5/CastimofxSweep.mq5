@@ -33,6 +33,8 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.27 small legs ($3 stop, magic +4) run ALWAYS; normal legs   |
+//|         (magic +1) join from $300 (both together: more profit).  |
 //|   v1.26 LADDER changed (owner): below $300 small legs only, from  |
 //|         $300 ALL modes at once.                                  |
 //|   v1.25 LADDER (owner, $100 accounts): modes switch on one by one |
@@ -54,7 +56,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.26"
+#property version   "1.27"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -1045,20 +1047,22 @@ int Stage()
    if(!InpLadder || InpAccount == CFX_PROP) return 4;
    return AccountInfoDouble(ACCOUNT_BALANCE) < 300 ? 0 : 4;
   }
-double LegMaxSL() { return Stage() < 2 ? 3.0 : LEG_MAXSL; }   // small legs: stop $3 (research/small_mode.py)
 int    lg_k[3]; double lg_p[3]; int lg_n = 0;
 CTrade legTrade;
 double LotNow();
 bool   MarginOk(int d, double lot, double price);
-bool LegOpen()
+CTrade smallTrade;                          // v1.27 small legs (stop $3), magic +4
+bool LegOpen(long mg)
   {
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
       ulong tk = PositionGetTicket(i);
-      if(PositionGetInteger(POSITION_MAGIC) == InpMagic + 1 && PositionGetString(POSITION_SYMBOL) == _Symbol) return true;
+      if(PositionGetInteger(POSITION_MAGIC) == mg && PositionGetString(POSITION_SYMBOL) == _Symbol) return true;
      }
    return false;
   }
+// v1.27 (owner 29 Nov, research/legs_both.py): small legs (stop $3, magic +4) ALWAYS, normal legs (stop up to $10,
+// magic +1) from $300 as well; each one at a time. 0.01: 2026 ALL $11,483 -> $13,548 (drop $579 -> $565), 2025 $2,004 -> $2,363.
 void LegTry(int t, int d, double ext)
   {
    if(!InpLegs || !g_live || !InpTrade || g_dayStop || g_hardStop) return;
@@ -1073,14 +1077,21 @@ void LegTry(int t, int d, double ext)
    if(rr != EMPTY_VALUE && rr < 0.6) return;
    double ad = ADXB[IX(t)];
    if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return;
-   if(LegOpen()) return;
-   double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
-   double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), LegMaxSL());
-   double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
-   double lot = LotNow();
-   if(!MarginOk(d, lot, e)) return;
-   bool ok = d == 1 ? legTrade.Buy(lot, _Symbol, 0, sl, tp, "CFX LG") : legTrade.Sell(lot, _Symbol, 0, sl, tp, "CFX LG");
-   if(InpLog) PrintFormat("CFX leg%s %s lot %.2f stop $%.1f target $%.0f %s", Stage() < 2 ? " (small)" : "", d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
+   for(int kind = 0; kind < 2; kind++)                              // 0 = small legs, 1 = normal legs
+     {
+      if(kind == 1 && Stage() < 4) continue;
+      long mg = InpMagic + (kind == 0 ? 4 : 1);
+      if(LegOpen(mg)) continue;
+      double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
+      double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), kind == 0 ? 3.0 : LEG_MAXSL);
+      double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
+      double lot = LotNow();
+      if(!MarginOk(d, lot, e)) continue;
+      CTrade *tr = kind == 0 ? GetPointer(smallTrade) : GetPointer(legTrade);
+      string tag = kind == 0 ? "CFX LS" : "CFX LG";
+      bool ok = d == 1 ? tr.Buy(lot, _Symbol, 0, sl, tp, tag) : tr.Sell(lot, _Symbol, 0, sl, tp, tag);
+      if(InpLog) PrintFormat("%s %s lot %.2f stop $%.1f target $%.0f %s", tag, d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
+     }
   }
 void LegStep(int t)
   {
@@ -1537,7 +1548,7 @@ void CloseAll(string why)
      {
       ulong tk = PositionGetTicket(i);
       long mg = PositionGetInteger(POSITION_MAGIC);
-      if(mg >= InpMagic && mg <= InpMagic + 3 && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
+      if(mg >= InpMagic && mg <= InpMagic + 4 && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
      }
    DeleteAllPendings();
    Print("CFX: closed everything - ", why);
@@ -1910,7 +1921,7 @@ bool Warm()
 string SmallInfo()
   {
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
-   string st[5] = {"below $300: small legs", "", "", "", "all modes"};
+   string st[5] = {"below $300: small legs", "", "", "", "all modes + small legs"};
    string s = InpLadder && InpAccount != CFX_PROP ? " | ladder: " + st[Stage()] : "";
    if(s != "") return s;                                          // the ladder protects small balances itself
    return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";
@@ -1921,6 +1932,7 @@ int OnInit()
    trade.SetExpertMagicNumber(InpMagic);
    legTrade.SetExpertMagicNumber(InpMagic + 1);
    legTrade.SetTypeFillingBySymbol(_Symbol);
+   smallTrade.SetExpertMagicNumber(InpMagic + 4); smallTrade.SetTypeFillingBySymbol(_Symbol);
    g3Trade.SetExpertMagicNumber(InpMagic + 2); g3Trade.SetTypeFillingBySymbol(_Symbol);
    chTrade.SetExpertMagicNumber(InpMagic + 3); chTrade.SetTypeFillingBySymbol(_Symbol);
    trade.SetTypeFillingBySymbol(_Symbol);

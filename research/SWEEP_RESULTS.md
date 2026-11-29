@@ -2102,3 +2102,12 @@ Python expectation from $100: 2026 survives 46/47 starts, 2025 22/26. Needs the 
 | Robust+ $200, ALL $300 | 46/47 | 22/26 | $431 | $166 |
 | one by one, ALL $500 (v1.25) | 46/47 | 22/26 | $162 | $162 |
 From $160: $2,015 / $3,550 / $3,554 (all 26/26 and 47/47).
+
+## EA v1.27 (29 Nov 2026): small legs AND normal legs together (`research/legs_both.py`), 0.01, closed trades
+| ALL engines with | 2026 | drop | 2025 | drop |
+|---|---|---|---|---|
+| normal legs (v1.26) | $11,483 | $579 | $2,004 | $294 |
+| small legs instead | $12,166 | $457 | $2,015 | $308 |
+| BOTH (v1.27) | $13,548 | $565 | $2,363 | $357 |
+Legs alone: normal $1,381 / $348, small $2,064 / $358, both $3,445 / $706 (drop $292 / $363).
+Ladder from $100 ('both300': small legs always, ALL from $300): 2026 46/47, 2025 22/26 survive; 2025 $100 -> $2,371 (v1.26 $2,016).
