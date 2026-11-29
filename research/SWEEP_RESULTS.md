@@ -2217,3 +2217,12 @@ Python (closed trades, so softer than MT5): 'now' 2026 ends [174, 3517, 526, 179
 = 9/11 profit, lowest $27 (Mar); 2025 [485, 477, 357, 190, 118, 1535] = 4/6, lowest $27 (Jun).
 BEST BRAKE 'day30' = while balance < $1,000, no new trades for the day after -$30 closed: 2026 9/11 profit, total +$12,386
 (vs +$26,231), lowest $73; 2025 5/6 profit, total +$967 (vs +$1,362), lowest $97. Engines later / week stops / floor: worse.
+MT5 Sep report (v1.30 lot plan, $1,000): 1 Sep lost -$506 in one day - all engines kept buying a ~$100 fall (legs 16 trades -$125,
+small legs 28 -$78, stacked zone copies, 3-micro doubles, chain). Only the main engine has a day rule. Owner: the wipe months
+wipe $300, $500, $1,000 and $2,000 alike -> needs an ACCOUNT-WIDE day stop in %. Monthly $300 starts (closed trades):
+| rule | 2026 total | 2026 lowest | 2025 total | 2025 lowest | profit months 26/25 |
+| now | +$26,231 | $27 | +$1,362 | $27 | 9/11, 4/6 |
+| -5% day | +$2,608 | $92 | +$750 | $114 | 9/11, 5/6 |
+| -10% day | +$9,820 | $113 | +$852 | $133 | 9/11, 5/6 |
+| -20% day | +$19,170 | $67 | +$825 | $78 | 9/11, 3/6 |
+| -$30 day (<$1k) | +$12,386 | $73 | +$967 | $97 | 9/11, 5/6 |
