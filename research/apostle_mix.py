@@ -30,6 +30,8 @@ def weeks(X):
 m1 = A.load()
 A.TF = 15; AP15 = A.run(m1)
 A.TF = 60; AP60 = A.run(m1); AP60n = A.run(m1, htf=False)
+BEST5 = dict(line=150, band=1.5, sl=2.5, tp=0, trail=False, flip=True, htf=False, use_ai=False, maxside=12, minstr=55, minadx=0, hours=(1, 23), cooldown=1)
+A.TF = 5; AP5 = A.run(m1, **BEST5); AP5s = A.run(m1, **dict(BEST5, maxside=3))
 b = m1.resample('15min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last')).dropna()
 I = A.indicators(b); tr = np.zeros(len(b), int); st = 0
 for i in range(len(b)):
@@ -47,6 +49,11 @@ for v in ('Chosen', '+Both'):
     print(Y, v, '+ APOSTLE M15', stats(base + AP15), flush=True)
     print(Y, v, '+ APOSTLE H1', stats(base + AP60), flush=True)
     print(Y, v, '+ APOSTLE H1 no HTF', stats(base + AP60n), flush=True)
+    print(Y, v, '+ APOSTLE M5 best', stats(base + AP5), flush=True)
+    print(Y, v, '+ APOSTLE M5 max 3', stats(base + AP5s), flush=True)
+    for nm, Z in (('M5 best', AP5), ('M5 max3', AP5s)):
+        a, b = weeks(base), weeks(base + Z)
+        print(Y, v, nm, 'WEEKS red', int((a < 0).sum()), '->', int((b < 0).sum()), 'red total', round(a[a < 0].sum()), '->', round(b[b < 0].sum()), flush=True)
     a, b = weeks(base), weeks(base + AP60n)
     print(Y, v, 'WEEKS red', int((a < 0).sum()), '->', int((b < 0).sum()), 'red total', round(a[a < 0].sum()), '->', round(b[b < 0].sum()),
           'worst', round(a.min()), '->', round(b.min()), flush=True)
