@@ -2156,3 +2156,9 @@ flip, self-learning AI filter. 0.01. Alone (AI on): M15 2026 +$269 / 2025 +$110;
 Mixed as own engine: H1 adds 2026 +$1,605 (Chosen $6,988 -> $8,593, min $651 -> $785; +Both $7,347 -> $8,953, min $970 -> $1,019),
 2025 -$55 (Chosen $499, +Both $1,577). M15 adds only +$269 / +$110. As a trend FILTER on our trades it kills profit
 (2026 Chosen $1,919-$1,993). Verdict: H1 own engine passes the $600 rule in 2026 but loses a little in 2025 -> ON HOLD.
+
+## Owner's MA+RSI WONDER EA v5.16 (29 Nov 2026, `research/wonder.py`) - REJECTED
+M5 RSI 30/70 direction, M1 swings + sweep, M5 3 soldiers on SMA10 + sweep + confirm, market + 9 buy limits $2 apart, basket
+closes at first entry + $20, close all at -$1,000 floating, no stop, opposite RSI extreme closes the basket. 0.01, 10 orders.
+2026 -$5,398 (min balance $10,602, worst floating -$1,749) / 2025 -$4,818. With -$300 loss close: -$3,500 / -$4,646;
+-$150: -$8,559 / -$5,272. Loses in both years -> not mixed. (Our M5 3-green engine already uses the 3-candles-on-SMA10 idea.)
