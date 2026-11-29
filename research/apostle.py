@@ -25,7 +25,7 @@ def load():
 def wilder(x, n): return pd.Series(x).ewm(alpha=1 / n, adjust=False).mean().to_numpy()
 def ema(x, n): return pd.Series(x).ewm(span=n, adjust=False).mean().to_numpy()
 
-def indicators(b):
+def indicators(b, line=100, fastp=21):
     o, h, l, c = (b[k].to_numpy() for k in 'ohlc')
     pc = np.r_[c[0], c[:-1]]
     tr = np.maximum(h - l, np.maximum(abs(h - pc), abs(l - pc)))
@@ -36,20 +36,20 @@ def indicators(b):
     dx = 100 * abs(pdi - mdi) / np.maximum(pdi + mdi, 1e-9); adx = wilder(dx, 14)
     ch = np.diff(c, prepend=c[0]); g = wilder(np.maximum(ch, 0), 14); ls = wilder(np.maximum(-ch, 0), 14)
     rsi = 100 - 100 / (1 + g / np.maximum(ls, 1e-9))
-    return dict(o=o, h=h, l=l, c=c, ema=ema(c, 100), fast=ema(c, 21), atr=atr, adx=adx, pdi=pdi, mdi=mdi, rsi=rsi)
+    return dict(o=o, h=h, l=l, c=c, ema=ema(c, line), fast=ema(c, fastp), atr=atr, adx=adx, pdi=pdi, mdi=mdi, rsi=rsi)
 
 clamp = lambda v, a, b: min(max(v, a), b)
 
-def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55):
+def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55, line=100, band=1.0, maxside=3, tstart=3.0, tdist=3.5, minadx=20, pull_on=True, start_on=True, cooldown=6):
     m1 = load() if m1 is None else m1
     b = m1.resample(f'{TF}min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last', sp='first')).dropna()
-    I = indicators(b); o, h, l, c, em, fa, at = I['o'], I['h'], I['l'], I['c'], I['ema'], I['fast'], I['atr']
+    I = indicators(b, line); o, h, l, c, em, fa, at = I['o'], I['h'], I['l'], I['c'], I['ema'], I['fast'], I['atr']
     n = len(b); t = b.index
     tr = np.zeros(n, int); st = 0
     for i in range(n):
         if np.isnan(at[i]): continue
-        if c[i] > em[i] + at[i]: st = 1
-        elif c[i] < em[i] - at[i]: st = -1
+        if c[i] > em[i] + band * at[i]: st = 1
+        elif c[i] < em[i] - band * at[i]: st = -1
         tr[i] = st
     H = m1['c'].resample('60min', label='left', closed='left').last().dropna()
     hdir = pd.Series(np.sign(ema(H.to_numpy(), 50) - ema(H.to_numpy(), 200)), index=H.index + pd.Timedelta(minutes=60))
@@ -58,10 +58,11 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
     mh, ml, ms = m1['h'].to_numpy(), m1['l'].to_numpy(), m1['sp'].to_numpy(); mt = m1.index
     start_m1 = np.searchsorted(mt.values, t.values)
     w = np.array([0.0, 0.9, 0.4, -0.2, 0.2, 0.3, 0.1, 0.3]); aiN = 0; pavg = [0.0, 0.0]
+    eqpk = [0.0, 0.0]; run.open_dd = eqpk
     open_ = []; out = []; last_entry = {1: -10**9, -1: -10**9}; last_px = {1: 0.0, -1: 0.0}
 
     def strength(d, s):
-        a = at[s]; u, lo = em[s] + a, em[s] - a; v = 0.0
+        a = at[s]; u, lo = em[s] + band * a, em[s] - band * a; v = 0.0
         if d > 0: v += 35 if c[s] > u else (15 if c[s] > em[s] else 0)
         else: v += 35 if c[s] < lo else (15 if c[s] < em[s] else 0)
         if tr[s] == d: v += 10
@@ -105,11 +106,11 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
         keep = []
         for p in open_:
             if flip and p['d'] * tr[s] < 0: close(p, start_m1[i], bid if p['d'] > 0 else ask); continue
-            if trail and p['d'] > 0 and bid - p['e'] >= 3 * a:
-                ns = bid - 3.5 * a
+            if trail and p['d'] > 0 and bid - p['e'] >= tstart * a:
+                ns = bid - tdist * a
                 if ns > p['sl'] + 0.1 * a: p['sl'] = ns
-            if trail and p['d'] < 0 and p['e'] - ask >= 3 * a:
-                ns = ask + 3.5 * a
+            if trail and p['d'] < 0 and p['e'] - ask >= tstart * a:
+                ns = ask + tdist * a
                 if ns < p['sl'] - 0.1 * a: p['sl'] = ns
             keep.append(p)
         open_ = keep
@@ -118,15 +119,15 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
         if d != 0 and S <= str(t[i]) < E:
             stg = strength(d, s); start = tr[s - 1] != d; pull = (not start) and pullsig(d, s)
             x = feats(d, pull, stg, s); pr = 1 / (1 + np.exp(-clamp(float(w @ x), -20, 20)))
-            c1 = stg >= minstr and I['adx'][s] >= 20; c3 = start or pull
+            c1 = stg >= minstr and I['adx'][s] >= minadx; c3 = (start and start_on) or (pull and pull_on)
             if c1 and c3:
                 ti = 0 if start else 1; pavg[ti] = pr if pavg[ti] <= 0 else 0.98 * pavg[ti] + 0.02 * pr
             c4 = (not use_ai) or aiN < 20 or pr >= pavg[0 if start else 1] * 0.95
             hr = t[i].hour; c5 = hours[0] <= hr < hours[1] and (skip is None or not (skip[0] <= hr < skip[1])) and ((not htf) or hd[i] == d)
             cnt = sum(1 for p in open_ if p['d'] == d); px = ask if d > 0 else bid
             gap = cnt == 0 or abs(px - last_px[d]) >= a
-            cool = i - last_entry[d] >= 6
-            c6 = cnt < 3 and gap and (start or cool)
+            cool = i - last_entry[d] >= cooldown
+            c6 = cnt < maxside and gap and (start or cool)
             if c1 and c3 and c4 and c5 and c6:
                 open_.append(dict(t=t[i], d=d, e=px, sl=px - d * sl * a, x=x, tp=(px + d * tp * a) if tp > 0 else None)); last_entry[d] = i; last_px[d] = px
         # stops inside bar i on M1 (until the next bar open)
@@ -140,6 +141,9 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
             if kt < 10**9: close(p, a0 + kt, p['tp']); continue
             keep.append(p)
         open_ = keep
+        if a1 > a0:                                   # equity with open trades at the worst M1 price of this bar
+            fl = sum(((ml[a0:a1].min() - p['e']) if p['d'] > 0 else (p['e'] - (mh[a0:a1] + ms[a0:a1]).max())) for p in open_)
+            eqv = sum(q[2] for q in out) + fl; eqpk[0] = max(eqpk[0], sum(q[2] for q in out)); eqpk[1] = max(eqpk[1], eqpk[0] - eqv)
     return sorted((pd.Timestamp(a), pd.Timestamp(b_), float(p)) for a, b_, p in out if S <= str(a) < E)
 
 def stats(X):

@@ -2173,3 +2173,19 @@ in 2026; best 3R +$229 / 2025 +$18. Too small -> rejected.
 APOSTLE H1 no-HTF does NOT reduce losses: red weeks 2026 Chosen 17 -> 19 (red total -$1,637 -> -$1,865), +Both 13 -> 16
 (-$2,100 -> -$2,541); 2025 Chosen 10 -> 7 but red total -$812 -> -$921. Its 2026 gain comes from 3 weeks (30 Jan +$438,
 20 Mar +$858, 27 Nov +$979 = +$2,275); the other weeks together lose ~-$540. Lumpy -> keep as candidate only.
+
+## Making the owner's EAs reach $10k alone (29 Nov 2026)
+APOSTLE search (random search trained on 2026 Jan-Jun, checked on Jul-Nov + 2025) pointed to M5, wide ribbon, no trail, no H1
+filter, no AI. Refined grid (all top-15 settings > $10k in 2026 and > $3.5k in 2025 Feb-Jul):
+BEST APOSTLE M5 = EMA150 +-1.5 ATR, stop 2.5 ATR, no target, no trail, exit on flip, no HTF, AI off, up to 12 per side,
+cooldown 1 bar, hours 1-22, strength >= 55, no ADX min. 0.01:
+| max per side | 2026 | min bal | 2025 (Feb-Jul) | min bal | win |
+| 12 | $12,533 | $2,710 | $5,145 | $854 | 23% |
+| 8  | $11,622 | $2,277 | $4,255 | $708 | 23% |
+| 5  | $8,733  | $1,685 | $2,890 | $779 | 22% |
+| 3  | $5,148  | $1,313 | $1,821 | $702 | 22% |
+2026 months (max 12): 2767, 3231, 2052, -496, 300, 2347, -274, 1468, -233, -1197, 2567. Red weeks 21/48, worst week -$853.
+Mixed as own engine: 2026 Chosen $19,521 (min $2,503) / +Both $19,880 (min $2,459); max 3: $12,135 (min $1,328) / $12,494 ($1,237).
+2025: Chosen $5,699 / +Both $6,777 (max 3: $2,374 / $3,453). Red-week losses grow a lot (2026 Chosen -$1,637 -> -$6,520).
+WONDER improved (`research/wonder2.py`, signals kept, grid dropped, exits = stop + opposite RSI extreme): best 2026 $4,400-$5,777
+but 2025 ~$0. Not reliable -> rejected.
