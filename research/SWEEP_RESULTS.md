@@ -2189,3 +2189,10 @@ Mixed as own engine: 2026 Chosen $19,521 (min $2,503) / +Both $19,880 (min $2,45
 2025: Chosen $5,699 / +Both $6,777 (max 3: $2,374 / $3,453). Red-week losses grow a lot (2026 Chosen -$1,637 -> -$6,520).
 WONDER improved (`research/wonder2.py`, signals kept, grid dropped, exits = stop + opposite RSI extreme): best 2026 $4,400-$5,777
 but 2025 ~$0. Not reliable -> rejected.
+
+## APOSTLE for a $300 account (29 Nov 2026, random search 900 settings, keep closed drop <= ~$260 in 2026)
+Only 6 settings passed. Best: M5, EMA200 +-1 ATR, stop 2 ATR (skip trades whose stop > $12), 1 trade at a time, strength >= 55,
+ADX >= 20, H1 EMA50/200 filter ON, no AI, no trail, exit on flip, cooldown 3, stop the day at -$40, pause after 3 losses in a
+row (rest of the day): 2026 $1,850 (min bal $111, safe $167) / 2025 Feb-Jul $310 (min $136, safe $204), 206 trades in 2026.
+2nd: stop 1.5 ATR capped at $5, strength >= 75, day stop -$20: $1,651 (min $253) / $460 (min $83).
+-> APOSTLE can be safe at $300 but then makes ~$1.5-2k a year, not $10k (the $10k version needs ~$2,700).
