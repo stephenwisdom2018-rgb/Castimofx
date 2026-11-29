@@ -2120,3 +2120,14 @@ Ladder from $100 ('both300': small legs always, ALL from $300): 2026 46/47, 2025
 - EA v1.29 weekly from $100 (`research/weekly_v129.py`): flat 0.01 2026 $13,536 (42 green / 6 red weeks, worst week -$321, best
   +$1,213), 2025 $1,258 (19/7, worst -$208). Lot plan: 2025 $163 (May 30 $644 -> Jun 6 $272 at 0.02; 17/9 weeks, worst -$373);
   2026 compounds to unrealistic sizes after Feb ($1,600 on 13 Feb, $8,730 on 27 Feb).
+
+## Prop "tradable balance = SHARE % of the account" (29 Nov 2026, `research/prop10.py`), owner lot plan on it, constant lot,
+all engines, day stop 3% (new trades), closed trades. FAIL = -10% from start or a -4% day. Challenges started every Monday.
+| Share | lot on $100k | 2026 failed | 2026 profit (1 Jan) | worst day | 2025 failed | 2025 profit |
+|---|---|---|---|---|---|---|
+| 4% (EA now) | 0.08 | 0/47 | +108% | -3.0% | 0/26 | +19% |
+| 6% | 0.12 | 0/47 | +160% | -3.9% | 0/26 | +28% |
+| 8% | 0.16 | 11/47 | +205% | -5.2% | 0/26 | +38% |
+| 10% (owner idea) | 0.20 | 43/47 | +242% | -6.5% | 0/26 | +48% |
+$10k: 0.01 (2-4%) never fails; 0.02 (6-10%) fails 43/47 in 2026. Growing lot (--grow) fails far more. The 3% day stop only
+blocks NEW trades here; the EA's prop mode also closes everything at -3% equity, which the sim cannot model (closed trades).
