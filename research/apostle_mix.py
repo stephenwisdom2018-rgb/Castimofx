@@ -23,6 +23,10 @@ def stats(X):
     eq = s.cumsum().to_numpy(); mb = -(eq - np.maximum.accumulate(np.r_[0, eq])[1:]).min()
     return dict(Profit=round(s.sum()), Trades=len(s), Win=round(100 * (s > 0).mean()), MinBal=round(mb))
 
+def weeks(X):
+    s = pd.Series([q[2] for q in X], index=[q[1] for q in X]).sort_index()
+    return s.groupby(s.index.normalize()).sum().reindex(pd.bdate_range(T.S, T.E), fill_value=0).resample('W-FRI').sum()
+
 m1 = A.load()
 A.TF = 15; AP15 = A.run(m1)
 A.TF = 60; AP60 = A.run(m1); AP60n = A.run(m1, htf=False)
@@ -43,5 +47,9 @@ for v in ('Chosen', '+Both'):
     print(Y, v, '+ APOSTLE M15', stats(base + AP15), flush=True)
     print(Y, v, '+ APOSTLE H1', stats(base + AP60), flush=True)
     print(Y, v, '+ APOSTLE H1 no HTF', stats(base + AP60n), flush=True)
+    a, b = weeks(base), weeks(base + AP60n)
+    print(Y, v, 'WEEKS red', int((a < 0).sum()), '->', int((b < 0).sum()), 'red total', round(a[a < 0].sum()), '->', round(b[b < 0].sum()),
+          'worst', round(a.min()), '->', round(b.min()), flush=True)
+    print(Y, v, 'WEEKLIST', [(str(k.date())[5:], round(x), round(y)) for (k, x), y in zip(a.items(), b.values)], flush=True)
     print(Y, v, 'filter ribbon M15', stats(ours(X, lambda x: look(rib, x[0]) == x[1])), flush=True)
     print(Y, v, 'filter H1 EMA50/200', stats(ours(X, lambda x: look(hdir, x[0]) == x[1])), flush=True)
