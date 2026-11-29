@@ -2202,3 +2202,12 @@ EA v1.30 ladder (one by one) + owner lot plan, profits left in, started every Mo
 2026: 47 starts, 1 blown (16 Mar), 41 reached, median 12 trading days (min 10 = the window, max 41); lowest balance often
 $100-$200, a few near $4-$27. 2025 (Feb-Jul): 26 starts, 0 blown, only 10 reached by 1 Aug (median 19 days); Apr-Jun starts
 never reached. 2025 Feb start: $300 -> $1,085 (7 Mar) -> $2,040 (23 May) -> $435 (20 Jun) -> $3,512 (1 Aug).
+
+## Drops from the peak, $300 start (29 Nov 2026, `research/drop_brake.py`, v1.30 ladder, started every Monday)
+| lot rule | 2026 median end | 2026 median worst drop | 2025 median end | 2025 median worst drop | 2025 kept % of peak |
+| now (owner plan) | $267,062 | 79% | $173 | 91% | 43% |
+| 0.01 per $1,000 | $36,456 | 56% | $338 | 73% | 76% |
+| half lot when 20% below peak | $202,719 | 64% | $174 | 88% | 42% |
+| 0.01 per $1,000 + brake 20 | $20,677 | 54% | $338 | 73% | 76% |
+Big drops are built in (most happen while the account is small, $300 -> near $50). The owner plan's 0.02 at $500 makes
+2025 end BELOW the start (median $173). 0.01 per $1,000 halves the 2026 growth path but keeps 2025 above $300.
