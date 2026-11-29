@@ -2196,3 +2196,9 @@ ADX >= 20, H1 EMA50/200 filter ON, no AI, no trail, exit on flip, cooldown 3, st
 row (rest of the day): 2026 $1,850 (min bal $111, safe $167) / 2025 Feb-Jul $310 (min $136, safe $204), 206 trades in 2026.
 2nd: stop 1.5 ATR capped at $5, strength >= 75, day stop -$20: $1,651 (min $253) / $460 (min $83).
 -> APOSTLE can be safe at $300 but then makes ~$1.5-2k a year, not $10k (the $10k version needs ~$2,700).
+
+## Days for a $300 account to make $40/day (29 Nov 2026, `research/days_to_40.py`)
+EA v1.30 ladder (one by one) + owner lot plan, profits left in, started every Monday, 'reached' = 10-day average >= $40/day.
+2026: 47 starts, 1 blown (16 Mar), 41 reached, median 12 trading days (min 10 = the window, max 41); lowest balance often
+$100-$200, a few near $4-$27. 2025 (Feb-Jul): 26 starts, 0 blown, only 10 reached by 1 Aug (median 19 days); Apr-Jun starts
+never reached. 2025 Feb start: $300 -> $1,085 (7 Mar) -> $2,040 (23 May) -> $435 (20 Jun) -> $3,512 (1 Aug).
