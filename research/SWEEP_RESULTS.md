@@ -2070,3 +2070,14 @@ Lot 0.01 per $500 (max 1.00), closed trades, account started on every Monday (ru
 | steps (300 / 500 / 800) | 47/47 | 26/26 | $931 |
 Jump $300 from $160: hits $300 on 21 Jan 2026, $1,000 on 19 Feb, $10,000 on 10 Mar; 2026 end ~$634k at 1.00 lot (unrealistic:
 compounding with many open trades at big lots; drop $43k). From $100: 46/47 and 22/26 survive. -> Owner's $300 switch is the best ladder.
+
+## Ladder v2, owner lot fixed (29 Nov 2026): lot 0.01 below $500, 0.02 from $500, +0.01 per $500 (EA v1.24 InpLotPer fixed)
+Modes one by one from $200 ('one ORDER STEP' in `research/ladder.py`; small legs until normal legs come in), start $160:
+| Ladder | 2026 survive | 2025 survive | 2025 end |
+|---|---|---|---|
+| small only | 47/47 | 26/26 | $469 |
+| ALL from start | 30/47 | 21/26 | $5,419 |
+| small, ALL from $300 | 47/47 | 26/26 | $2,023 |
+| BEST one-by-one: $200 Robust+, $300 legs, $400 3-green, $500 chain | 47/47 | 26/26 | $5,104 |
+| one-by-one chain first ($200 chain, $300 legs, $400 3-green, $500 Robust+) | 47/47 | 26/26 | $2,019 |
+From $100 every ladder: 46/47 and 22/26 survive. 2026 compounding numbers (>$100k) are unrealistic (max 1.00 lot, many open trades).
