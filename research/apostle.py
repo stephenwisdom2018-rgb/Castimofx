@@ -40,7 +40,7 @@ def indicators(b, line=100, fastp=21):
 
 clamp = lambda v, a, b: min(max(v, a), b)
 
-def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55, line=100, band=1.0, maxside=3, tstart=3.0, tdist=3.5, minadx=20, pull_on=True, start_on=True, cooldown=6):
+def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55, line=100, band=1.0, maxside=3, tstart=3.0, tdist=3.5, minadx=20, pull_on=True, start_on=True, cooldown=6, maxrisk=0.0, riskmode='skip', dayloss=0.0, lossrun=0):
     m1 = load() if m1 is None else m1
     b = m1.resample(f'{TF}min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last', sp='first')).dropna()
     I = indicators(b, line); o, h, l, c, em, fa, at = I['o'], I['h'], I['l'], I['c'], I['ema'], I['fast'], I['atr']
@@ -58,7 +58,8 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
     mh, ml, ms = m1['h'].to_numpy(), m1['l'].to_numpy(), m1['sp'].to_numpy(); mt = m1.index
     start_m1 = np.searchsorted(mt.values, t.values)
     w = np.array([0.0, 0.9, 0.4, -0.2, 0.2, 0.3, 0.1, 0.3]); aiN = 0; pavg = [0.0, 0.0]
-    eqpk = [0.0, 0.0]; run.open_dd = eqpk
+    eqpk = [0.0, 0.0]; run.open_dd = eqpk; dayp = {}; streak = [0]
+    lastloss_day = lambda: out[-1][1].date() if out else None
     open_ = []; out = []; last_entry = {1: -10**9, -1: -10**9}; last_px = {1: 0.0, -1: 0.0}
 
     def strength(d, s):
@@ -93,7 +94,8 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
     def close(p, i_m1, px):
         nonlocal w, aiN
         pnl = (px - p['e']) * p['d'] - 0.0
-        out.append((p['t'], mt[min(i_m1, len(mt) - 1)], pnl))
+        out.append((p['t'], mt[min(i_m1, len(mt) - 1)], pnl)); dk = mt[min(i_m1, len(mt) - 1)].date(); dayp[dk] = dayp.get(dk, 0.0) + pnl
+        streak[0] = streak[0] + 1 if pnl <= 0 else 0
         z = clamp(float(w @ p['x']), -20, 20); pr = 1 / (1 + np.exp(-z)); y = 1.0 if pnl > 0 else 0.0
         w = np.clip(w + 0.05 * (y - pr) * p['x'], -3, 3); aiN += 1
 
@@ -116,7 +118,8 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
         open_ = keep
         # signals
         d = tr[s]
-        if d != 0 and S <= str(t[i]) < E:
+        blocked = (dayloss > 0 and dayp.get(t[i].date(), 0.0) <= -dayloss) or (lossrun > 0 and streak[0] >= lossrun and t[i].date() == lastloss_day())
+        if d != 0 and S <= str(t[i]) < E and not blocked:
             stg = strength(d, s); start = tr[s - 1] != d; pull = (not start) and pullsig(d, s)
             x = feats(d, pull, stg, s); pr = 1 / (1 + np.exp(-clamp(float(w @ x), -20, 20)))
             c1 = stg >= minstr and I['adx'][s] >= minadx; c3 = (start and start_on) or (pull and pull_on)
@@ -129,7 +132,11 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
             cool = i - last_entry[d] >= cooldown
             c6 = cnt < maxside and gap and (start or cool)
             if c1 and c3 and c4 and c5 and c6:
-                open_.append(dict(t=t[i], d=d, e=px, sl=px - d * sl * a, x=x, tp=(px + d * tp * a) if tp > 0 else None)); last_entry[d] = i; last_px[d] = px
+                rk = sl * a; go = True
+                if maxrisk > 0 and rk > maxrisk:
+                    if riskmode == 'skip': go = False
+                    rk = maxrisk
+                if go: open_.append(dict(t=t[i], d=d, e=px, sl=px - d * rk, x=x, tp=(px + d * tp * a) if tp > 0 else None)); last_entry[d] = i; last_px[d] = px
         # stops inside bar i on M1 (until the next bar open)
         a0, a1 = start_m1[i], start_m1[i + 1]; keep = []
         for p in open_:
@@ -147,6 +154,7 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
     return sorted((pd.Timestamp(a), pd.Timestamp(b_), float(p)) for a, b_, p in out if S <= str(a) < E)
 
 def stats(X):
+    if not X: return dict(Profit=0, Trades=0, Win=0, MinBal=0, months=[])
     s = pd.Series([q[2] for q in X], index=[q[1] for q in X]).sort_index()
     eq = s.cumsum().to_numpy(); mb = -(eq - np.maximum.accumulate(np.r_[0, eq])[1:]).min() if len(s) else 0
     m = s.resample('ME').sum().round().astype(int)
