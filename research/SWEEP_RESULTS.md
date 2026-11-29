@@ -2085,3 +2085,5 @@ From $100 every ladder: 46/47 and 22/26 survive. 2026 compounding numbers (>$100
   ladder ($200 Robust+, $300 legs, $400 3-green, $500 chain): 47/47 and 26/26 survive; 2025 $160 -> $3,554 (Feb 453, Mar 552,
   Apr 1,412, May 2,659, Jun 1,907, Jul 3,395); reached $500 on 4 Mar and $1,000 on 3 Apr 2025 (2026: $1,000 on 29 Jan).
   Small only $469, ALL from start 21/26 survive, ALL at $300 $2,015.
+- Start $100, one-by-one ladder (lot plan v2): 2026 survives 46/47 (1 Jan: $1,000 on 10 Feb), 2025 22/26 (1 Feb start ends $162:
+  May $663 -> Jun $159). The 4 failed 2025 starts already die in small mode (small mode alone also 22/26). -> minimum stays ~$160.
