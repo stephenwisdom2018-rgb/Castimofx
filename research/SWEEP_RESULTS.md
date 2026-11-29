@@ -2081,3 +2081,7 @@ Modes one by one from $200 ('one ORDER STEP' in `research/ladder.py`; small legs
 | BEST one-by-one: $200 Robust+, $300 legs, $400 3-green, $500 chain | 47/47 | 26/26 | $5,104 |
 | one-by-one chain first ($200 chain, $300 legs, $400 3-green, $500 Robust+) | 47/47 | 26/26 | $2,019 |
 From $100 every ladder: 46/47 and 22/26 survive. 2026 compounding numbers (>$100k) are unrealistic (max 1.00 lot, many open trades).
+- Owner lot plan v2 (29 Nov): 0.01 < $500, 0.02 $500-$1,499, 0.03 at $1,500, +0.01 per $500 (EA v1.24). Start $160, one-by-one
+  ladder ($200 Robust+, $300 legs, $400 3-green, $500 chain): 47/47 and 26/26 survive; 2025 $160 -> $3,554 (Feb 453, Mar 552,
+  Apr 1,412, May 2,659, Jun 1,907, Jul 3,395); reached $500 on 4 Mar and $1,000 on 3 Apr 2025 (2026: $1,000 on 29 Jan).
+  Small only $469, ALL from start 21/26 survive, ALL at $300 $2,015.
