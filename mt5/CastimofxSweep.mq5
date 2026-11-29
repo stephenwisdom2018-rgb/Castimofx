@@ -33,10 +33,8 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
-//|   v1.24 small accounts: cent account detected (USC); $10 cent =   |
-//|         1,000 cents = trades like the $1,000 test. Chart shows    |
-//|         real $ and a warning when below the safe balance.        |
-//|         InpSafeLot: lot never above 0.01 per 640 of balance.     |
+//|   v1.24 InpSafeLot: lot never above 0.01 per $640 of balance;    |
+//|         chart warns when the balance is below the safe level.    |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
 //|         stop = half its risk, target = 1.5x that stop.           |
 //|  Filters: RSI side of 50, no new trades at 15:00 / 23:00 server, |
@@ -1609,26 +1607,15 @@ bool Warm()
    return true;
   }
 
-// v1.24 small accounts. A cent account (currency USC / cent) shows the balance in cents: $10 = 1,000 cents, and a
-// 0.01 lot there moves 100x less money, so every rule (lot plan, day target) works exactly as on a $1,000 account.
-bool g_cent = false;
-bool IsCent()
-  {
-   string c = AccountInfoString(ACCOUNT_CURRENCY); StringToUpper(c);
-   return StringFind(c, "USC") >= 0 || StringFind(c, "CENT") >= 0 || StringFind(c, "EUC") >= 0;
-  }
+// v1.24: chart warning when the balance is below the safe level for the current lot.
 string SmallInfo()
   {
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
-   string s = g_cent ? StringFormat(" | CENT ($%.2f real)", bal / 100.0) : "";
-   if(bal < need) s += StringFormat(" | WARNING: balance below safe %.0f for this lot%s", need, g_cent ? "" : " (use a cent account)");
-   return s;
+   return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";
   }
 
 int OnInit()
   {
-   g_cent = IsCent();
-   Print("CFX: account currency ", AccountInfoString(ACCOUNT_CURRENCY), g_cent ? " -> cent account: $10 = 1,000 cents, trades like a $1,000 account" : "");
    trade.SetExpertMagicNumber(InpMagic);
    legTrade.SetExpertMagicNumber(InpMagic + 1);
    legTrade.SetTypeFillingBySymbol(_Symbol);

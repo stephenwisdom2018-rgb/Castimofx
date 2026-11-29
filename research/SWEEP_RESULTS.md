@@ -2044,8 +2044,8 @@ Engulfing alone and stop cap $15 are weaker. Passes the $600 rule; not in the EA
 | ALL max drop | $579 | $294 |
 ALL months 2026: 491, 1966, 1638, 1032, 766, 1020, 2009, 732, 674, 529, 626 (all green). 2025: 556, 68, 455, 571, -113, 444.
 
-## EA v1.24 small accounts (29 Nov 2026)
-Cent account (currency USC) detected: $10 = 1,000 cents; all rules work as on a $1,000 account. InpSafeLot ON: lot <= 0.01 per 640 of balance (v1.23 engines safe ~$640). A $10 standard account cannot hold even 0.01 (2026 drop $426 at 0.01).
+## EA v1.24 (29 Nov 2026)
+InpSafeLot ON: lot <= 0.01 per $640 of balance (v1.23 engines safe ~$640); chart warning below safe. Owner: no cent accounts.
 
 ## $10 STANDARD account (29 Nov 2026, `research/ten_dollar.py`), 0.01, closed trades
 A $10 account started on every Monday; ruined below $3. Leg trades and M5 3-green with small stops, one trade at a time.
