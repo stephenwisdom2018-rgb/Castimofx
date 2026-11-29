@@ -8,6 +8,7 @@ Same in Python (EA v1.30 ladder + lot plan, closed trades) and fixes for a small
 Arg: 2026 or 2025."""
 import sys, heapq
 sys.path.insert(0, '.')
+ARGS = sys.argv[:]
 sys.argv = sys.argv[:2]
 import numpy as np, pandas as pd
 import research.ladder as LD, research.day_stop as DS
@@ -21,7 +22,8 @@ def ok(rule, b, k, low_mode):
 
 def run(start, t0, t1, rule):
     b = start; pend = []; low = b; dayp = {}; weekp = {}; low_mode = False
-    X = float(rule[3:]) if rule.startswith('day') else (float(rule[4:]) if rule.startswith('week') else 0)
+    X = float(rule[3:]) if rule.startswith('day') else (float(rule[4:]) if rule.startswith('week') else (float(rule[3:]) if rule.startswith('pct') else 0))
+    dstart = {}
     for e, x, p, k in LD.TR:
         if e < t0: continue
         if e >= t1: break
@@ -31,6 +33,8 @@ def run(start, t0, t1, rule):
             if b < 250: low_mode = True
             if b >= 300: low_mode = False
             if b < 3: return 0.0, low
+        dstart.setdefault(e.date(), b)
+        if rule.startswith('pct') and dayp.get(e.date(), 0) <= -X / 100 * dstart[e.date()]: continue
         if rule.startswith('day') and b < 1000 and dayp.get(e.date(), 0) <= -X: continue
         if rule.startswith('week') and b < 1000 and weekp.get(e.isocalendar()[:2], 0) <= -X: continue
         if not ok(rule, b, k, low_mode): continue
@@ -43,7 +47,7 @@ def run(start, t0, t1, rule):
 
 if __name__ == '__main__':
     months = pd.date_range(DS.S, DS.E, freq='MS')
-    rules = ('now', 'later', 'day30', 'day50', 'week60', 'week100', 'floor')
+    rules = tuple(ARGS[2].split(',')) if len(ARGS) > 2 else ('now', 'later', 'day30', 'day50', 'week60', 'week100', 'floor')
     res = {r: [] for r in rules}
     for m in months:
         m2 = min(m + pd.offsets.MonthBegin(1), pd.Timestamp(DS.E))
