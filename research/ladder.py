@@ -24,6 +24,9 @@ def allowed(lad, b, k):
         act = set(order[:on])
         if 'L' not in act: act.add('S')            # small legs until the normal legs come in
         return k in act
+    if lad == 'stepsboth':                       # one by one + small legs always: $200 R, $300 L, $400 G, $500 C
+        on = {'S'} | ({'R'} if b >= 200 else set()) | ({'L'} if b >= 300 else set()) | ({'G'} if b >= 400 else set()) | ({'C'} if b >= 500 else set())
+        return k in on
     if lad == 'both300':                  # v1.27: small legs always, ALL modes (normal legs too) from $300
         return k == 'S' or b >= 300
     if lad == 'r200 all300':                   # owner 29 Nov: small < $200, + Robust+ at $200, ALL modes at $300

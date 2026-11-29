@@ -2113,3 +2113,7 @@ Legs alone: normal $1,381 / $348, small $2,064 / $358, both $3,445 / $706 (drop 
 Ladder from $100 ('both300': small legs always, ALL from $300): 2026 46/47, 2025 22/26 survive; 2025 $100 -> $2,371 (v1.26 $2,016).
 - $100 at FIXED 0.01 (`research/legs_mix_100.py`), ALL from $300: separate legs (v1.26) 2026 $10,185 / 2025 $1,331; mixed (v1.27)
   2026 $12,958 / 2025 $1,464. Drop $579 -> $565 (2026), $299 -> $369 (2025). Survival same (46/47, 22/26). Lowest $100 / $92.
+- One by one vs ALL at $300, both with small legs always (`research/ladder_compare.py`), start $100:
+  FIXED 0.01: 2026 $13,536 vs $12,958 ($1,000 on 3 Feb vs 11 Feb), 2025 $1,281 vs $1,464; median end of all starts 2026 $4,108 vs
+  $4,196, 2025 $166 vs $244; drop $565 / $369 both. LOT PLAN: 2025 $163 vs $2,371 (one by one May $644 -> Jun $160), median $162 vs
+  $244. Survival the same (46/47, 22/26). -> keep ALL at $300 (EA v1.28).
