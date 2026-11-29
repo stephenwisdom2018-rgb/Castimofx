@@ -2058,3 +2058,15 @@ EA legs now (tp10 stop cap 10) = $206 / $222. CANDIDATE small-account mode: legs
 Fixed 0.01: 2026 +$2,064 (drop $120; months 179, 292, 343, 207, 69, 111, 278, 237, -23, 190, 181), 2025 Feb-Jul +$358 (drop $154).
 Growing lot 0.01 per $500 (owner plan, EA InpSafeLot now OFF), closed trades: 2026 $160 -> $6,852, $500 -> $11,851,
 $1,000 -> $34,233 (drop up to $4,369 at the end lots); 2025 (6 months) $160 -> $518, $500 -> $858, $1,000 -> $1,487.
+
+## Ladder: small mode first, all modes from a balance (29 Nov 2026, `research/ladder.py`)
+Lot 0.01 per $500 (max 1.00), closed trades, account started on every Monday (ruin < $3).
+| Start $160 | 2026 survive | 2025 survive | 2025 end (Feb-Jul) |
+|---|---|---|---|
+| small mode only | 47/47 | 26/26 | $518 |
+| ALL modes from the start | 32/47 (1 Jan start wiped in Jan) | 21/26 | $3,554 |
+| small, ALL from $300 (owner) | 47/47 | 26/26 | $1,458 |
+| small, ALL from $500 | 47/47 | 26/26 | $738 |
+| steps (300 / 500 / 800) | 47/47 | 26/26 | $931 |
+Jump $300 from $160: hits $300 on 21 Jan 2026, $1,000 on 19 Feb, $10,000 on 10 Mar; 2026 end ~$634k at 1.00 lot (unrealistic:
+compounding with many open trades at big lots; drop $43k). From $100: 46/47 and 22/26 survive. -> Owner's $300 switch is the best ladder.
