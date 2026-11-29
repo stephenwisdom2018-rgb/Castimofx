@@ -55,3 +55,14 @@ The bot keeps trading on any balance; it only skips a trade when the free margin
 - Filters for pending orders are checked on the last closed bar (the backtest used the trigger bar's close).
 - Real fills, spread and slippage differ from bar-based fills.
 Run it on **demo** first and compare with the backtest before real money.
+
+## v1.28 owner profile (29 Nov 2026)
+- `CastimofxSweep_100.set`: live profile for any broker ($100 and up): ladder ON (below $300 small legs only, from $300 all
+  modes; small legs always run), lot plan 0.01 < $500, 0.02 $500-$1,499, 0.03 at $1,500, +0.01 per $500 (InpFixedLot = 0),
+  broker clock auto (InpBrokerUTC = -99).
+- `CastimofxSweep_tester_HF.set`: same for the Strategy Tester on HF Markets (InpBrokerUTC = 2; the tester cannot detect it).
+  Other brokers in the tester: set InpBrokerUTC to their winter offset (Exness 0 with InpBrokerDST false).
+- The tester and the chart REMEMBER the last inputs you used. A fixed lot (InpFixedLot = 0.01) stays until you change it
+  back to 0 or load one of these .set files.
+- Any broker: symbol suffix is automatic (the EA trades the chart symbol), filling mode and lot step come from the broker,
+  pending orders and stops respect the broker's minimum distance, and there is no minimum balance (margin is the only limit).
