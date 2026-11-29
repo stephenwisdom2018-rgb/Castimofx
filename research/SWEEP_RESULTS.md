@@ -2211,3 +2211,9 @@ never reached. 2025 Feb start: $300 -> $1,085 (7 Mar) -> $2,040 (23 May) -> $435
 | 0.01 per $1,000 + brake 20 | $20,677 | 54% | $338 | 73% | 76% |
 Big drops are built in (most happen while the account is small, $300 -> near $50). The owner plan's 0.02 at $500 makes
 2025 end BELOW the start (median $173). 0.01 per $1,000 halves the 2026 growth path but keeps 2025 above $300.
+
+## Every month from $300 (29 Nov 2026, `research/month300.py`; owner's MT5: 7/11 profit, 2 wiped, others ~$41-$50)
+Python (closed trades, so softer than MT5): 'now' 2026 ends [174, 3517, 526, 1795, 1770, 2019, 14634, 3020, 190, 932, 954]
+= 9/11 profit, lowest $27 (Mar); 2025 [485, 477, 357, 190, 118, 1535] = 4/6, lowest $27 (Jun).
+BEST BRAKE 'day30' = while balance < $1,000, no new trades for the day after -$30 closed: 2026 9/11 profit, total +$12,386
+(vs +$26,231), lowest $73; 2025 5/6 profit, total +$967 (vs +$1,362), lowest $97. Engines later / week stops / floor: worse.
