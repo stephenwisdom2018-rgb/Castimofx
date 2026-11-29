@@ -56,6 +56,8 @@ The bot keeps trading on any balance; it only skips a trade when the free margin
 - Real fills, spread and slippage differ from bar-based fills.
 Run it on **demo** first and compare with the backtest before real money.
 
+## v1.29 (29 Nov 2026): ladder one by one - small legs always, $200 +Robust+, $300 +normal legs, $400 +3-green, $500 +chain (full). InpAllAt300=true = v1.28 way.
+
 ## v1.28 owner profile (29 Nov 2026)
 - `CastimofxSweep_100.set`: live profile for any broker ($100 and up): ladder ON (below $300 small legs only, from $300 all
   modes; small legs always run), lot plan 0.01 < $500, 0.02 $500-$1,499, 0.03 at $1,500, +0.01 per $500 (InpFixedLot = 0),

@@ -33,6 +33,9 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.29 LADDER one by one (owner): small legs always, $200 +      |
+//|         Robust+, $300 +normal legs, $400 +3-green, $500 +chain.  |
+//|         InpAllAt300 = true gives the v1.28 way.                  |
 //|   v1.28 any broker: pending orders and stops respect the broker's |
 //|         minimum distance (stops level); profile mt5/*.set.       |
 //|   v1.27 small legs ($3 stop, magic +4) run ALWAYS; normal legs   |
@@ -58,7 +61,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.28"
+#property version   "1.29"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -86,7 +89,8 @@ input bool             InpDayRule   = true;          // Day rule: stop new trade
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot step (500: 0.01 below $500, 0.02 $500-$1,499, 0.03 at $1,500, 0.04 at $2,000 ...)
-input bool             InpLadder    = true;          // v1.26 ladder: below $300 small legs only ($3 stop), from $300 ALL modes
+input bool             InpLadder    = true;          // Ladder: small legs always; $200 +Robust+, $300 +legs, $400 +3-green, $500 +chain
+input bool             InpAllAt300  = false;         // Ladder variant: everything at once from $300 (v1.28 way)
 input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
@@ -1043,11 +1047,14 @@ int Last() { return N - 1; }
 //+------------------------------------------------------------------+
 #define LEG_TP    10.0
 #define LEG_MAXSL 10.0
-// v1.26 ladder (owner 29 Nov, research/ladder.py 'jump 300'): below $300 small legs only, from $300 ALL modes
+// v1.29 ladder (owner 29 Nov, research/ladder_compare.py 'stepsboth'): small legs always; $200 + Robust+, $300 + normal
+// legs, $400 + M5 3-green, $500 + M5 chain (full). InpAllAt300 = the v1.28 way (everything at $300).
 int Stage()
   {
    if(!InpLadder || InpAccount == CFX_PROP) return 4;
-   return AccountInfoDouble(ACCOUNT_BALANCE) < 300 ? 0 : 4;
+   double b = AccountInfoDouble(ACCOUNT_BALANCE);
+   if(InpAllAt300) return b < 300 ? 0 : 4;
+   return b < 200 ? 0 : b < 300 ? 1 : b < 400 ? 2 : b < 500 ? 3 : 4;
   }
 int    lg_k[3]; double lg_p[3]; int lg_n = 0;
 CTrade legTrade;
@@ -1081,7 +1088,7 @@ void LegTry(int t, int d, double ext)
    if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return;
    for(int kind = 0; kind < 2; kind++)                              // 0 = small legs, 1 = normal legs
      {
-      if(kind == 1 && Stage() < 4) continue;
+      if(kind == 1 && Stage() < 2) continue;                       // normal legs from $300
       long mg = InpMagic + (kind == 0 ? 4 : 1);
       if(LegOpen(mg)) continue;
       double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
@@ -1926,7 +1933,7 @@ bool Warm()
 string SmallInfo()
   {
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
-   string st[5] = {"below $300: small legs", "", "", "", "all modes + small legs"};
+   string st[5] = {"small legs", "small legs + Robust+", "+ normal legs", "+ 3-green", "FULL (all modes)"};
    string s = InpLadder && InpAccount != CFX_PROP ? " | ladder: " + st[Stage()] : "";
    if(s != "") return s;                                          // the ladder protects small balances itself
    return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";
