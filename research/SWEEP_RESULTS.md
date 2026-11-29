@@ -2087,3 +2087,10 @@ From $100 every ladder: 46/47 and 22/26 survive. 2026 compounding numbers (>$100
   Small only $469, ALL from start 21/26 survive, ALL at $300 $2,015.
 - Start $100, one-by-one ladder (lot plan v2): 2026 survives 46/47 (1 Jan: $1,000 on 10 Feb), 2025 22/26 (1 Feb start ends $162:
   May $663 -> Jun $159). The 4 failed 2025 starts already die in small mode (small mode alone also 22/26). -> minimum stays ~$160.
+
+## EA v1.25 (29 Nov 2026) - owner test version
+Ladder by closed balance (research/ladder.py 'one RLGC 100'): < $200 small legs (target $10, stop $3, one at a time);
+$200 + Robust+ (day rule); $300 normal legs (stop up to $10); $400 + M5 3-green (research/m5_three.py, magic +2, 5R, 1 re-entry,
+setups may overlap); $500 + M5 chain (research/m5_chain.py, magic +3, cap $15, 3R then up to 3 re-entries at 8R).
+M5 bars built from M1 inside the EA (known at minute 4). Lot plan v2 (0.01 < $500, 0.02 to $1,499, then +0.01 per $500).
+Python expectation from $100: 2026 survives 46/47 starts, 2025 22/26. Needs the MT5 test.

@@ -33,6 +33,11 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.25 LADDER (owner, $100 accounts): modes switch on one by one |
+//|         with the balance: < $200 small legs only ($3 stop),      |
+//|         $200 + Robust+, $300 normal legs, $400 + M5 3-green,     |
+//|         $500 + M5 chain. New engines: M5 3-green (magic +2) and  |
+//|         M5 chain (magic +3), own magic, not in the day rule.     |
 //|   v1.24 InpSafeLot: lot never above 0.01 per $640 of balance;    |
 //|         chart warns when the balance is below the safe level.    |
 //|   FLIP  a main/zone trade hits its stop -> trade the other way:   |
@@ -47,7 +52,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.24"
+#property version   "1.25"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -75,6 +80,9 @@ input bool             InpDayRule   = true;          // Day rule: stop new trade
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot step (500: 0.01 below $500, 0.02 $500-$1,499, 0.03 at $1,500, 0.04 at $2,000 ...)
+input bool             InpLadder    = true;          // v1.25 ladder: <$200 small legs, $200 +Robust+, $300 legs, $400 +3-green, $500 +chain
+input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
+input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -1029,6 +1037,14 @@ int Last() { return N - 1; }
 //+------------------------------------------------------------------+
 #define LEG_TP    10.0
 #define LEG_MAXSL 10.0
+// v1.25 ladder (research/ladder.py 'one RLGC 100'): stage by the closed balance
+int Stage()
+  {
+   if(!InpLadder || InpAccount == CFX_PROP) return 4;
+   double b = AccountInfoDouble(ACCOUNT_BALANCE);
+   return b < 200 ? 0 : b < 300 ? 1 : b < 400 ? 2 : b < 500 ? 3 : 4;
+  }
+double LegMaxSL() { return Stage() < 2 ? 3.0 : LEG_MAXSL; }   // small legs: stop $3 (research/small_mode.py)
 int    lg_k[3]; double lg_p[3]; int lg_n = 0;
 CTrade legTrade;
 double LotNow();
@@ -1058,12 +1074,12 @@ void LegTry(int t, int d, double ext)
    if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return;
    if(LegOpen()) return;
    double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
-   double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), LEG_MAXSL);
+   double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), LegMaxSL());
    double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
    double lot = LotNow();
    if(!MarginOk(d, lot, e)) return;
    bool ok = d == 1 ? legTrade.Buy(lot, _Symbol, 0, sl, tp, "CFX LG") : legTrade.Sell(lot, _Symbol, 0, sl, tp, "CFX LG");
-   if(InpLog) PrintFormat("CFX leg %s lot %.2f stop $%.1f target $%.0f %s", d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
+   if(InpLog) PrintFormat("CFX leg%s %s lot %.2f stop $%.1f target $%.0f %s", Stage() < 2 ? " (small)" : "", d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
   }
 void LegStep(int t)
   {
@@ -1086,6 +1102,274 @@ void LegStep(int t)
      }
   }
 
+//+------------------------------------------------------------------+
+//| v1.25 M5 engines (own magic, not in the day rule)                 |
+//| M5 bars are built from the M1 bars; a bar is known at its 4th    |
+//| minute (as research/m5_rsi_reentry.py).                          |
+//| 3-GREEN (research/m5_three.py, magic +2): M5 RSI 14 falls to 30, |
+//|   then 3 green rising M5 candles closing above the M5 SMA 10     |
+//|   (within 8 h), M1 RSI reaches 68, price breaks the pattern low  |
+//|   (sweep; within 24 h) -> G-H-I on M1, buy stop at H, stop $1    |
+//|   below G (min $5), target 5R; 1 re-entry after a stop (5R).     |
+//|   Setups may overlap. Backtest 0.01: 2026 +$1,298, 2025 +$700.   |
+//| CHAIN (research/m5_chain.py, magic +3): M5 RSI crosses 32 ->     |
+//|   G-H-I within 8 h, stop cap $15, target 3R; after a stop up to  |
+//|   3 re-entries (new G-H-I within 8 h, cap $15, target 8R). One    |
+//|   chain at a time. Backtest 0.01: 2026 +$1,198, 2025 +$225.      |
+//| Sells mirror everything. Needs an MT5 test.                      |
+//+------------------------------------------------------------------+
+#define CAP5   4096
+#define I5(i)  ((i) & (CAP5 - 1))
+double M5O[CAP5], M5H[CAP5], M5L[CAP5], M5C[CAP5], M5R[CAP5], M5M[CAP5];
+int    M5N = 0;
+datetime m5_blk = 0; bool m5_open = false; double m5o, m5h, m5l, m5c;
+double m5_au = 0, m5_ad = 0, m5_sum = 0;
+bool   m5_new = false;                      // a new M5 bar was finished on this M1 bar
+void M5Close()
+  {
+   int k = M5N, x = I5(k);
+   M5O[x] = m5o; M5H[x] = m5h; M5L[x] = m5l; M5C[x] = m5c;
+   if(k == 0) M5R[x] = 50;
+   else
+     {
+      double d = m5c - M5C[I5(k - 1)], up = d > 0 ? d : 0, dn = d < 0 ? -d : 0;
+      if(k <= 14) { m5_au += up; m5_ad += dn; M5R[x] = 50; if(k == 14) { m5_au /= 14.0; m5_ad /= 14.0; } }
+      else
+        {
+         m5_au = (m5_au * 13.0 + up) / 14.0; m5_ad = (m5_ad * 13.0 + dn) / 14.0;
+         M5R[x] = m5_ad == 0 ? 100.0 : 100.0 - 100.0 / (1.0 + m5_au / m5_ad);
+        }
+     }
+   m5_sum += m5c; if(k >= 10) m5_sum -= M5C[I5(k - 10)];
+   M5M[x] = k >= 9 ? m5_sum / 10.0 : EMPTY_VALUE;
+   M5N++; m5_open = false; m5_new = true;
+  }
+void M5Step(int t)
+  {
+   m5_new = false;
+   datetime blk = (datetime)(((long)Tt(t) / 300) * 300);
+   if(m5_open && blk != m5_blk) M5Close();                         // block ended without its 4th minute
+   if(!m5_open) { m5_open = true; m5_blk = blk; m5o = Oo(t); m5h = Hh(t); m5l = Ll(t); m5c = Cc(t); }
+   else { m5h = MathMax(m5h, Hh(t)); m5l = MathMin(m5l, Ll(t)); m5c = Cc(t); }
+   if(Tt(t) - blk >= 240) M5Close();
+  }
+// 3 green rising M5 candles closing above SMA 10 completed at M5 bar k (mirror for sells); Z = pattern low (high)
+bool Green3(int k, int d, double &Z)
+  {
+   if(k < 12) return false;
+   double ma = M5M[I5(k)]; if(ma == EMPTY_VALUE) return false;
+   for(int i = k - 2; i <= k; i++)
+     {
+      double o = M5O[I5(i)], c = M5C[I5(i)], m = M5M[I5(i)];
+      if(m == EMPTY_VALUE) return false;
+      if(d == 1 && !(c > o && c > m)) return false;
+      if(d == -1 && !(c < o && c < m)) return false;
+     }
+   double c0 = M5C[I5(k - 2)], c1 = M5C[I5(k - 1)], c2 = M5C[I5(k)];
+   if(d == 1 && !(c1 > c0 && c2 > c1)) return false;
+   if(d == -1 && !(c1 < c0 && c2 < c1)) return false;
+   Z = d == 1 ? MathMin(M5L[I5(k)], MathMin(M5L[I5(k - 1)], M5L[I5(k - 2)])) : MathMax(M5H[I5(k)], MathMax(M5H[I5(k - 1)], M5H[I5(k - 2)]));
+   return true;
+  }
+bool FilterOk(int t, int d)                 // the bot's filters, as for the other trades (next bar's hour)
+  {
+   double r = Rr(t);
+   if(d == 1 && r < 50) return false;
+   if(d == -1 && r > 50) return false;
+   MqlDateTime dt; TimeToStruct(RefTime(Tt(t) + 60), dt);
+   if(dt.hour == 15 || dt.hour == 23) return false;
+   if(InpQuality && dt.hour >= 8 && dt.hour <= 13) return false;
+   double rr = RangeRatio(t);
+   if(rr != EMPTY_VALUE && rr < 0.6) return false;
+   double ad = ADXB[IX(t)];
+   if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return false;
+   return true;
+  }
+struct Trk5
+  {
+   int    eng, d, st;                       // eng 2 = 3-green, 3 = chain; st 0 pattern, 1 sweep, 2 G-H-I, 3 trade, 9 done
+   int    j5, s1, e1; double Z; bool hot;
+   int    end; bool hasG, hasH, I; double G, H; int Gi;
+   double cap, rr; int re;
+   bool   armed; double lvl; bool placed; ulong ticket;
+  };
+Trk5   g5[];
+CTrade g3Trade, chTrade;
+double m5_prevR = EMPTY_VALUE;
+bool   Live1(int t) { return Tt(t) >= iTime(_Symbol, PERIOD_M1, 1); }   // the bar that just closed
+bool   EngOn(int eng)
+  {
+   if(!g_live || !InpTrade || g_dayStop || g_hardStop) return false;
+   return eng == 2 ? (InpG3 && Stage() >= 3) : (InpChain && Stage() >= 4);
+  }
+void StartGhi(Trk5 &x, int from, int len, double cap, double rr)
+  { x.st = 2; x.end = from + len; x.hasG = false; x.hasH = false; x.I = false; x.cap = cap; x.rr = rr; x.armed = false; x.placed = false; x.ticket = 0; }
+bool PosOf(ulong ticket)
+  {
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     { ulong tk = PositionGetTicket(i); if((ulong)PositionGetInteger(POSITION_IDENTIFIER) == ticket) return true; }
+   return false;
+  }
+// 1 = closed (pnl set), 0 = still open, -1 = never filled
+int Outcome(ulong ticket, double &pnl)
+  {
+   pnl = 0;
+   if(PosOf(ticket)) return 0;
+   if(!HistorySelectByPosition((long)ticket)) return -1;
+   bool in = false, out = false;
+   for(int i = 0; i < HistoryDealsTotal(); i++)
+     {
+      ulong tk = HistoryDealGetTicket(i);
+      long en = HistoryDealGetInteger(tk, DEAL_ENTRY);
+      if(en == DEAL_ENTRY_IN) in = true;
+      if(en == DEAL_ENTRY_OUT || en == DEAL_ENTRY_OUT_BY) out = true;
+      pnl += HistoryDealGetDouble(tk, DEAL_PROFIT) + HistoryDealGetDouble(tk, DEAL_SWAP) + HistoryDealGetDouble(tk, DEAL_COMMISSION);
+     }
+   return out ? 1 : (in ? 0 : -1);
+  }
+void Unplace(Trk5 &x)
+  {
+   if(x.placed && x.ticket > 0 && OrderSelect(x.ticket)) { CTrade *tr = x.eng == 2 ? GetPointer(g3Trade) : GetPointer(chTrade); tr.OrderDelete(x.ticket); }
+   x.placed = false; x.ticket = 0;
+  }
+bool SameLevelTaken(int me, int eng, int d, double lvl)   // one trade per entry (backtest: one per entry bar)
+  {
+   for(int i = 0; i < ArraySize(g5); i++)
+      if(i != me && g5[i].eng == eng && g5[i].d == d && g5[i].placed && MathAbs(g5[i].lvl - lvl) < 0.05) return true;
+   return false;
+  }
+// one bar of G-H-I (research/m5_chain.find_entry) + order upkeep. Returns false when the tracker ends.
+bool GhiBar(int me, Trk5 &x, int t)
+  {
+   int d = x.d;
+   if(x.placed && x.ticket > 0 && !OrderSelect(x.ticket))            // our stop order is gone: filled?
+     {
+      double pnl; int oc = Outcome(x.ticket, pnl);
+      if(oc >= 0) { x.st = 3; x.placed = false; return true; }
+      x.placed = false; x.ticket = 0;
+     }
+   if(x.armed && !x.placed && ((d == 1 && Hh(t) > x.lvl) || (d == -1 && Ll(t) < x.lvl))) return false;   // broke without us: setup over
+   double ext = d == 1 ? Ll(t) : Hh(t);
+   if(!x.hasG || (d == 1 && ext < x.G) || (d == -1 && ext > x.G)) { x.G = ext; x.Gi = t; x.hasG = true; x.hasH = false; x.I = false; }
+   int p = t - 3;
+   if(p > x.Gi && p >= 3)
+     {
+      bool ph = true, pl = true;
+      for(int j = p - 3; j <= p + 3; j++) { if(Hh(j) > Hh(p)) ph = false; if(Ll(j) < Ll(p)) pl = false; }
+      bool top = d == 1 ? ph : pl, bot = d == 1 ? pl : ph;
+      double tp_ = d == 1 ? Hh(p) : Ll(p), bp_ = d == 1 ? Ll(p) : Hh(p);
+      if(top) { x.H = tp_; x.hasH = true; x.I = false; }
+      if(bot && x.hasH && ((d == 1 && bp_ > x.G) || (d == -1 && bp_ < x.G))) x.I = true;
+     }
+   if(t >= x.end) { Unplace(x); return false; }
+   x.armed = x.hasH && x.I;
+   if(!x.armed) { Unplace(x); return true; }
+   x.lvl = x.H;
+   if(!Live1(t) || !EngOn(x.eng)) { Unplace(x); return true; }
+   double spr = SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double entry = x.H + (d == 1 ? spr : 0);
+   double risk = MathMax(MathAbs(entry - x.G) + 1.0, RISK_MIN);
+   if((x.cap > 0 && risk > x.cap) || !FilterOk(t, d) || SameLevelTaken(me, x.eng, d, x.lvl)) { Unplace(x); return true; }
+   int dg = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double sl = NormalizeDouble(entry - d * risk, dg), tp = NormalizeDouble(entry + d * x.rr * risk, dg), px = NormalizeDouble(entry, dg);
+   CTrade *tr = x.eng == 2 ? GetPointer(g3Trade) : GetPointer(chTrade);
+   string tag = x.eng == 2 ? "CFX G3" : "CFX CH";
+   double lot = LotNow();
+   double now = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   if((now - px) * d >= 0)                                            // already past the level: market if close enough
+     {
+      Unplace(x);
+      if((now - px) * d > MKT_MAX_SLIP * risk || !MarginOk(d, lot, now)) return true;
+      sl = NormalizeDouble(now - d * risk, dg); tp = NormalizeDouble(now + d * x.rr * risk, dg);
+      bool ok = d == 1 ? tr.Buy(lot, _Symbol, 0, sl, tp, tag) : tr.Sell(lot, _Symbol, 0, sl, tp, tag);
+      if(ok) { x.ticket = tr.ResultOrder(); x.placed = false; x.st = 3; }
+      if(InpLog) PrintFormat("%s %s market lot %.2f stop $%.1f target %.0fR %s", tag, d == 1 ? "BUY" : "SELL", lot, risk, x.rr, ok ? "sent" : "FAILED");
+      return true;
+     }
+   if(x.placed && OrderSelect(x.ticket))
+     {
+      if(MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - px) > _Point || MathAbs(OrderGetDouble(ORDER_SL) - sl) > _Point || MathAbs(OrderGetDouble(ORDER_TP) - tp) > _Point)
+         tr.OrderModify(x.ticket, px, sl, tp, ORDER_TIME_GTC, 0);
+      return true;
+     }
+   if(!MarginOk(d, lot, px)) return true;
+   bool ok = d == 1 ? tr.BuyStop(lot, px, _Symbol, sl, tp, ORDER_TIME_GTC, 0, tag) : tr.SellStop(lot, px, _Symbol, sl, tp, ORDER_TIME_GTC, 0, tag);
+   if(ok) { x.ticket = tr.ResultOrder(); x.placed = true; }
+   if(InpLog) PrintFormat("%s %s stop at %.2f lot %.2f stop $%.1f target %.0fR %s", tag, d == 1 ? "BUY" : "SELL", px, lot, risk, x.rr, ok ? "placed" : "FAILED");
+   return true;
+  }
+bool ChainBusy()
+  {
+   for(int i = 0; i < ArraySize(g5); i++) if(g5[i].eng == 3 && g5[i].st == 3) return true;
+   return false;
+  }
+void EnginesStep(int t)
+  {
+   M5Step(t);
+   if(!g_live) { if(m5_new && M5N > 0) m5_prevR = M5R[I5(M5N - 1)]; return; }
+   // new events from a freshly finished M5 bar
+   if(m5_new && M5N > 1)
+     {
+      int k = M5N - 1; double r = M5R[I5(k)], pr = m5_prevR == EMPTY_VALUE ? M5R[I5(k - 1)] : m5_prevR;
+      for(int d = 1; d >= -1; d -= 2)
+        {
+         if(InpG3 && ((d == 1 && r <= 30 && pr > 30) || (d == -1 && r >= 70 && pr < 70)))
+           { Trk5 x; ZeroMemory(x); x.eng = 2; x.d = d; x.st = 0; x.j5 = k; int n = ArraySize(g5); ArrayResize(g5, n + 1, 50); g5[n] = x; }
+         if(InpChain && !ChainBusy() && ((d == 1 && r <= 32 && pr > 32) || (d == -1 && r >= 68 && pr < 68)))
+           { Trk5 x; ZeroMemory(x); x.eng = 3; x.d = d; x.re = 0; StartGhi(x, t, 480, 15, 3); x.st = 2; int n = ArraySize(g5); ArrayResize(g5, n + 1, 50); g5[n] = x; }
+        }
+      m5_prevR = r;
+     }
+   for(int i = 0; i < ArraySize(g5); i++)
+     {
+      int d = g5[i].d;
+      if(g5[i].st == 0)
+        {
+         if(!m5_new) continue;
+         int k = M5N - 1; double Z;
+         if(k > g5[i].j5 + 96) { g5[i].st = 9; continue; }
+         if(k > g5[i].j5 && Green3(k, d, Z)) { g5[i].st = 1; g5[i].Z = Z; g5[i].s1 = t + 1; g5[i].e1 = t + 1 + 1440; g5[i].hot = false; }
+         continue;
+        }
+      if(g5[i].st == 1)
+        {
+         if(t < g5[i].s1) continue;
+         if(t >= g5[i].e1) { g5[i].st = 9; continue; }
+         if((d == 1 && Ll(t) < g5[i].Z) || (d == -1 && Hh(t) > g5[i].Z))
+           {
+            if(!g5[i].hot) { g5[i].st = 9; continue; }
+            StartGhi(g5[i], t, 480, 0, 5); g5[i].re = 0;              // sweep: G-H-I from this bar, no stop cap, 5R
+           }
+         else
+           {
+            if((d == 1 && Rr(t) >= 68) || (d == -1 && Rr(t) <= 32)) g5[i].hot = true;
+            continue;
+           }
+        }
+      if(g5[i].st == 2)
+        {
+         if(!GhiBar(i, g5[i], t)) { g5[i].st = 9; continue; }
+         if(g5[i].st == 3 && g5[i].eng == 3)                          // a chain trade filled: drop the other chain searches
+            for(int j = 0; j < ArraySize(g5); j++) if(j != i && g5[j].eng == 3 && g5[j].st == 2) { Unplace(g5[j]); g5[j].st = 9; }
+         continue;
+        }
+      if(g5[i].st == 3)
+        {
+         double pnl; int oc = Outcome(g5[i].ticket, pnl);
+         if(oc == 0) continue;
+         if(oc < 0 || pnl >= 0) { g5[i].st = 9; continue; }
+         int reMax = g5[i].eng == 2 ? 1 : 3;
+         if(g5[i].re >= reMax) { g5[i].st = 9; continue; }
+         g5[i].re++;
+         if(g5[i].eng == 2) StartGhi(g5[i], t + 1, 480, 0, 5); else StartGhi(g5[i], t + 1, 480, 15, 8);
+         if(InpLog) PrintFormat("%s stopped: re-entry %d of %d armed", g5[i].eng == 2 ? "CFX G3" : "CFX CH", g5[i].re, reMax);
+        }
+     }
+   int w = 0;
+   for(int i = 0; i < ArraySize(g5); i++) if(g5[i].st != 9) g5[w++] = g5[i];
+   ArrayResize(g5, w, 50);
+  }
+
 void ProcessBar(int t)
   {
    UpdIndicators(t);
@@ -1094,6 +1378,7 @@ void ProcessBar(int t)
    AddPivot5(t);
    Pivots3(t);
    LegStep(t);
+   EnginesStep(t);
    // main
    MainSignal sig; MainTriggers(t, sig);
    nNewA = 0;
@@ -1244,15 +1529,16 @@ bool MarginOk(int d, double lot, double price)
    return m <= AccountInfoDouble(ACCOUNT_MARGIN_FREE);
   }
 
+void DeleteAllPendings();
 void CloseAll(string why)
   {
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
       ulong tk = PositionGetTicket(i);
       long mg = PositionGetInteger(POSITION_MAGIC);
-      if((mg == InpMagic || mg == InpMagic + 1) && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
+      if(mg >= InpMagic && mg <= InpMagic + 3 && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
      }
-   DeletePendings("");
+   DeleteAllPendings();
    Print("CFX: closed everything - ", why);
   }
 
@@ -1305,7 +1591,7 @@ void DayRule()
      }
   }
 
-bool CanTrade() { return InpTrade && g_live && !g_dayStop && !g_hardStop && !g_dayDone; }
+bool CanTrade() { return InpTrade && g_live && !g_dayStop && !g_hardStop && !g_dayDone && Stage() >= 1; }   // v1.25: Robust+ from $200
 
 //+------------------------------------------------------------------+
 //| orders                                                            |
@@ -1333,6 +1619,16 @@ void AddWant(string key, int d, int type, double price, double sl, double tp, do
    want[n].armed = armed; want[n].key = key; want[n].d = d; want[n].type = type; want[n].price = price; want[n].sl = sl; want[n].tp = tp; want[n].risk = risk;
   }
 
+void DeleteAllPendings()                     // v1.25: main + M5 engine pending orders (full clean-up)
+  {
+   for(int i = OrdersTotal() - 1; i >= 0; i--)
+     {
+      ulong tk = OrderGetTicket(i);
+      long mg = OrderGetInteger(ORDER_MAGIC);
+      if(mg >= InpMagic && mg <= InpMagic + 3 && OrderGetString(ORDER_SYMBOL) == _Symbol) trade.OrderDelete(tk);
+     }
+   ArrayResize(g5, 0);
+  }
 void DeletePendings(string keepPrefix)
   {
    for(int i = OrdersTotal() - 1; i >= 0; i--)
@@ -1600,7 +1896,7 @@ bool Warm()
    if(got < 2000) { Print("CFX: waiting for M1 history (open an M1 chart once to download it)"); return false; }
    for(int i = 0; i < got; i++) AddBar(rates[i]);
    g_live = true;
-   DeletePendings("");
+   DeleteAllPendings();
    PrintFormat("CFX: broker clock %+.1f h from UTC -> time rules on HF time%s", BrokerOffsetSec(TimeCurrent()) / 3600.0,
                (MQLInfoInteger(MQL_TESTER) && InpBrokerUTC == -99) ? " (TESTER: set InpBrokerUTC for your broker, e.g. Exness 0)" : "");
    PrintFormat("CFX: replayed %d M1 bars (%s to %s), %d zones active, trend %s. Live.", got,
@@ -1613,6 +1909,9 @@ bool Warm()
 string SmallInfo()
   {
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
+   string st[5] = {"<$200 small legs", "$200 +Robust+", "$300 +legs", "$400 +3-green", "all modes"};
+   string s = InpLadder && InpAccount != CFX_PROP ? " | ladder: " + st[Stage()] : "";
+   if(s != "") return s;                                          // the ladder protects small balances itself
    return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";
   }
 
@@ -1621,6 +1920,8 @@ int OnInit()
    trade.SetExpertMagicNumber(InpMagic);
    legTrade.SetExpertMagicNumber(InpMagic + 1);
    legTrade.SetTypeFillingBySymbol(_Symbol);
+   g3Trade.SetExpertMagicNumber(InpMagic + 2); g3Trade.SetTypeFillingBySymbol(_Symbol);
+   chTrade.SetExpertMagicNumber(InpMagic + 3); chTrade.SetTypeFillingBySymbol(_Symbol);
    trade.SetTypeFillingBySymbol(_Symbol);
    if(StringFind(_Symbol, "XAU") < 0 && StringFind(_Symbol, "GOLD") < 0)
       Print("CFX: warning - this bot was built and tested on gold (XAUUSD)");
@@ -1630,6 +1931,7 @@ int OnInit()
 
 void OnDeinit(const int reason)
   {
+   DeleteAllPendings();
    for(int i = 0; i < ArraySize(zones); i++) delete zones[i];
    ArrayResize(zones, 0);
    Comment("");
