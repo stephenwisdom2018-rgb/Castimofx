@@ -2111,3 +2111,5 @@ From $160: $2,015 / $3,550 / $3,554 (all 26/26 and 47/47).
 | BOTH (v1.27) | $13,548 | $565 | $2,363 | $357 |
 Legs alone: normal $1,381 / $348, small $2,064 / $358, both $3,445 / $706 (drop $292 / $363).
 Ladder from $100 ('both300': small legs always, ALL from $300): 2026 46/47, 2025 22/26 survive; 2025 $100 -> $2,371 (v1.26 $2,016).
+- $100 at FIXED 0.01 (`research/legs_mix_100.py`), ALL from $300: separate legs (v1.26) 2026 $10,185 / 2025 $1,331; mixed (v1.27)
+  2026 $12,958 / 2025 $1,464. Drop $579 -> $565 (2026), $299 -> $369 (2025). Survival same (46/47, 22/26). Lowest $100 / $92.
