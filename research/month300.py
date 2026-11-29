@@ -24,6 +24,7 @@ def run(start, t0, t1, rule):
     b = start; pend = []; low = b; dayp = {}; weekp = {}; low_mode = False
     X = float(rule[3:]) if rule.startswith('day') else (float(rule[4:]) if rule.startswith('week') else (float(rule[3:]) if rule.startswith('pct') else 0))
     dstart = {}
+    if rule.startswith('two'): X = 0
     for e, x, p, k in LD.TR:
         if e < t0: continue
         if e >= t1: break
@@ -35,6 +36,9 @@ def run(start, t0, t1, rule):
             if b < 3: return 0.0, low
         dstart.setdefault(e.date(), b)
         if rule.startswith('pct') and dayp.get(e.date(), 0) <= -X / 100 * dstart[e.date()]: continue
+        if rule.startswith('two'):                       # 'twoA_B': -A% a day while the day started below $1,000, -B% above
+            A_, B_ = (float(v) for v in rule[3:].split('_')); lim = A_ if dstart[e.date()] < 1000 else B_
+            if dayp.get(e.date(), 0) <= -lim / 100 * dstart[e.date()]: continue
         if rule.startswith('day') and b < 1000 and dayp.get(e.date(), 0) <= -X: continue
         if rule.startswith('week') and b < 1000 and weekp.get(e.isocalendar()[:2], 0) <= -X: continue
         if not ok(rule, b, k, low_mode): continue

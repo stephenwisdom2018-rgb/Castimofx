@@ -2226,3 +2226,6 @@ wipe $300, $500, $1,000 and $2,000 alike -> needs an ACCOUNT-WIDE day stop in %.
 | -10% day | +$9,820 | $113 | +$852 | $133 | 9/11, 5/6 |
 | -20% day | +$19,170 | $67 | +$825 | $78 | 9/11, 3/6 |
 | -$30 day (<$1k) | +$12,386 | $73 | +$967 | $97 | 9/11, 5/6 |
+Two-level day stop ('twoA_B' = -A% below $1,000 day start, -B% above): 10/20 2026 +$10,888 (lowest $113) / 2025 +$852;
+15/30 +$16,454 (one month to $37) / +$1,176; 20/40 +$18,937 (lowest $67) / +$825. Looser limits above $1k barely help:
+the profit is lost while the account is small (the stop blocks the days that start the big compounding months).
