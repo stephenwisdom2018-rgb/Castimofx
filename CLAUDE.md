@@ -31,6 +31,7 @@
 - REJECTED (29 Nov 2026): lock/trail profit per trade (`research/lock_profit.py`): 2026 loses $1,400-$4,300 on Chosen/+Both/Robust (best lock 40/25 still -$1,800).
 - REJECTED (29 Nov 2026): close all when open profit >= X% of balance (`research/equity_close.py`): 2026 -$550 to -$5,100 at 3-20%.
 - ON HOLD (29 Nov 2026): owner's APOSTLE AI EA on H1 as own engine (`research/apostle.py`): 2026 +$1,605 (Chosen $8,593 min $785 / +Both $8,953 min $1,019), 2025 -$55. As a filter: rejected.
+- REJECTED (29 Nov 2026): owner's MA+RSI WONDER grid EA (`research/wonder.py`): 2026 -$5,398 / 2025 -$4,818 at 0.01.
 - OWNER RULE (29 Nov 2026, from now on): advertise $100, but the bot must take trades at ANY balance the broker allows (margin for 0.01, e.g. $10 at max leverage). EA v1.25 has no minimum balance: below $200 small legs only; MarginOk is the only limit. Never add a minimum-balance block.
 - OWNER DECISION (29 Nov 2026): smallest account = $100 (ladder from $100: 2026 46/47 starts survive, 2025 22/26; $160 = 47/47 + 26/26). Do not argue again; just state the numbers once when relevant.
 - BEST PYTHON (28 Nov 2026, `research/all_engines.py`): Robust+ + legs + M5 3-green v2 + M5 chain = 2026 $11,483 / 2025 $2,004 at 0.01, closed drop $579 / $294. Not in the EA yet (3-green + chain).
