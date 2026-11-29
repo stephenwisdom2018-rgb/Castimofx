@@ -2135,3 +2135,9 @@ blocks NEW trades here; the EA's prop mode also closes everything at -3% equity,
   day loss capped at -3%): 0 failed starts at 4/6/8/10% in 2026 (47) and 2025 (26). $100k at 10% (0.20): 2026 +209%,
   2025 +47%, worst day -3.0%, biggest drop from the peak 11.3% (trailing-drawdown firms: use 6-8%, peak drop 8.9% / 9.8%).
   -> EA v1.30: InpPropShare 10 with the owner lot plan on it (100k 0.20, 25k 0.05, 10k 0.02).
+
+## Lock profit per trade (29 Nov 2026, `research/lock_profit.py`) - REJECTED
+Owner: a trade shows +$800 and comes back. Once a trade is +$A, move its stop to +$K (lock) or $G behind the best price (trail).
+0.01, day rule, true data. 2026 Chosen / +Both / Robust: normal $6,988 / $7,347 / $6,870; lock 20/10 $2,673 / $3,058 / $3,390;
+lock 30/15 $3,986 / $4,443 / $3,960; lock 40/25 $4,930 / $5,545 / $4,639; trail 30/20 $3,331 / $4,096 / $3,222.
+2025: within about -$300 to +$120 of normal. Every rule loses $1,400-$5,000 in 2026; the big winners pull back before the target.
