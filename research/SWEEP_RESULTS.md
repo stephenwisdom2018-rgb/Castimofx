@@ -2234,3 +2234,7 @@ Day stop 20/30/40 (year = one $300 account Jan->end; months = separate $300 star
 -40% $778k / $23,330 / $24; 20 small + 40 above $1k $879k / $18,938 / $67; 30/40 $862k / $22,352 / $25.
 2025: now $3,512 / $1,361 / $27; -20% $4,024 / $825 / $78; -30% $3,524 / $1,355 / $56; -40% $3,524 / $1,366 / $32;
 20/40 $3,438 / $825 / $78; 20/30 $171 (!) / $825 / $78. 30% and 40% do NOT protect (worst low $24-$56); 20% is where it starts.
+FROM $100 (29 Nov): no stop 2026 $846k (low $87), Monday starts blown 6/47; 2025 Feb start ends $172 (low $14), blown 8/26.
+With 20/40 day stop: 2026 $801k, blown 14/47 (WORSE); 2025 Feb start BLOWN by 28 Mar, blown 1/26 of Monday starts.
+At $100 the stop blocks the recovery trades while trades already open keep losing -> it does not stop the slide.
+'5 losing days to blow up' is not true: the 2025 Feb account fell $100 -> $30 in 4 weeks with the stop on.

@@ -21,7 +21,7 @@ def ok(rule, b, k, low_mode):
     return LD.allowed('stepsboth', b, k)
 
 def run(start, t0, t1, rule):
-    b = start; pend = []; low = b; dayp = {}; weekp = {}; low_mode = False
+    b = start; pend = []; low = b; dayp = {}; weekp = {}; low_mode = False; daily = {}; run.daily = daily
     X = float(rule[3:]) if rule.startswith('day') else (float(rule[4:]) if rule.startswith('week') else (float(rule[3:]) if rule.startswith('pct') else 0))
     dstart = {}
     if rule.startswith('two'): X = 0
@@ -30,7 +30,7 @@ def run(start, t0, t1, rule):
         if e >= t1: break
         while pend and pend[0][0] <= e:
             xx, pp = heapq.heappop(pend); b += pp; low = min(low, b)
-            dayp[xx.date()] = dayp.get(xx.date(), 0) + pp; wk = xx.isocalendar()[:2]; weekp[wk] = weekp.get(wk, 0) + pp
+            daily[xx.date()] = b; dayp[xx.date()] = dayp.get(xx.date(), 0) + pp; wk = xx.isocalendar()[:2]; weekp[wk] = weekp.get(wk, 0) + pp
             if b < 250: low_mode = True
             if b >= 300: low_mode = False
             if b < 3: return 0.0, low
