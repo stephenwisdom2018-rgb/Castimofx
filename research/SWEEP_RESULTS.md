@@ -2146,3 +2146,6 @@ lock 30/15 $3,986 / $4,443 / $3,960; lock 40/25 $4,930 / $5,545 / $4,639; trail 
 Close every open trade when their combined open profit reaches X% of the balance ($1,000 start + closed profit). 0.01, day rule.
 2026 Chosen / +Both / Robust: normal $6,988 / $7,347 / $6,870; 5% $3,389 / $3,368 / $3,682; 10% $4,558 / $4,955 / $5,424;
 20% $6,440 / $6,495 / $6,293. 2025: 10% $131 / $1,105 / $1,442 vs normal $554 / $1,632 / $1,275. Min balance not lower.
+Per trade (each=True: close one trade when its own open profit >= X% of equity), 2026 Chosen / +Both / Robust:
+1% $3,198 / $3,184 / $2,295; 2% $4,606 / $4,854 / $4,632; 5% $6,608 / $6,656 / $5,879; 10% $6,758 / $7,051 / $6,349.
+2025 best +$128 (Chosen 2%). REJECTED too.
