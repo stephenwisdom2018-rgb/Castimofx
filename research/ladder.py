@@ -24,6 +24,8 @@ def allowed(lad, b, k):
         act = set(order[:on])
         if 'L' not in act: act.add('S')            # small legs until the normal legs come in
         return k in act
+    if lad == 'both300':                  # v1.27: small legs always, ALL modes (normal legs too) from $300
+        return k == 'S' or b >= 300
     if lad == 'r200 all300':                   # owner 29 Nov: small < $200, + Robust+ at $200, ALL modes at $300
         if b < 200: return k == 'S'
         if b < 300: return k in 'SR'
@@ -56,7 +58,7 @@ def run(lad, start, t0, per=500.0, ruin=3.0, maxu=100):
 
 if __name__ == '__main__':
     mons = pd.date_range(DS.S, DS.E, freq='W-MON')
-    lads = sys.argv[2:] if False else ['jump 300', 'r200 all300', 'one RLGC 100']
+    lads = ['jump 300', 'both300']
     for lad in lads:
         for start in (100, 160):
             r = run(lad, start, pd.Timestamp(DS.S))
