@@ -40,7 +40,7 @@ def indicators(b):
 
 clamp = lambda v, a, b: min(max(v, a), b)
 
-def run(m1=None, use_ai=True, htf=True):
+def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55):
     m1 = load() if m1 is None else m1
     b = m1.resample(f'{TF}min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last', sp='first')).dropna()
     I = indicators(b); o, h, l, c, em, fa, at = I['o'], I['h'], I['l'], I['c'], I['ema'], I['fast'], I['atr']
@@ -104,11 +104,11 @@ def run(m1=None, use_ai=True, htf=True):
         # exit on flip, then trail (at the bar open)
         keep = []
         for p in open_:
-            if p['d'] * tr[s] < 0: close(p, start_m1[i], bid if p['d'] > 0 else ask); continue
-            if p['d'] > 0 and bid - p['e'] >= 3 * a:
+            if flip and p['d'] * tr[s] < 0: close(p, start_m1[i], bid if p['d'] > 0 else ask); continue
+            if trail and p['d'] > 0 and bid - p['e'] >= 3 * a:
                 ns = bid - 3.5 * a
                 if ns > p['sl'] + 0.1 * a: p['sl'] = ns
-            if p['d'] < 0 and p['e'] - ask >= 3 * a:
+            if trail and p['d'] < 0 and p['e'] - ask >= 3 * a:
                 ns = ask + 3.5 * a
                 if ns < p['sl'] - 0.1 * a: p['sl'] = ns
             keep.append(p)
@@ -118,23 +118,26 @@ def run(m1=None, use_ai=True, htf=True):
         if d != 0 and S <= str(t[i]) < E:
             stg = strength(d, s); start = tr[s - 1] != d; pull = (not start) and pullsig(d, s)
             x = feats(d, pull, stg, s); pr = 1 / (1 + np.exp(-clamp(float(w @ x), -20, 20)))
-            c1 = stg >= 55 and I['adx'][s] >= 20; c3 = start or pull
+            c1 = stg >= minstr and I['adx'][s] >= 20; c3 = start or pull
             if c1 and c3:
                 ti = 0 if start else 1; pavg[ti] = pr if pavg[ti] <= 0 else 0.98 * pavg[ti] + 0.02 * pr
             c4 = (not use_ai) or aiN < 20 or pr >= pavg[0 if start else 1] * 0.95
-            hr = t[i].hour; c5 = 7 <= hr < 20 and ((not htf) or hd[i] == d)
+            hr = t[i].hour; c5 = hours[0] <= hr < hours[1] and (skip is None or not (skip[0] <= hr < skip[1])) and ((not htf) or hd[i] == d)
             cnt = sum(1 for p in open_ if p['d'] == d); px = ask if d > 0 else bid
             gap = cnt == 0 or abs(px - last_px[d]) >= a
             cool = i - last_entry[d] >= 6
             c6 = cnt < 3 and gap and (start or cool)
             if c1 and c3 and c4 and c5 and c6:
-                sl = px - d * 3 * a
-                open_.append(dict(t=t[i], d=d, e=px, sl=sl, x=x)); last_entry[d] = i; last_px[d] = px
+                open_.append(dict(t=t[i], d=d, e=px, sl=px - d * sl * a, x=x, tp=(px + d * tp * a) if tp > 0 else None)); last_entry[d] = i; last_px[d] = px
         # stops inside bar i on M1 (until the next bar open)
         a0, a1 = start_m1[i], start_m1[i + 1]; keep = []
         for p in open_:
             seg = (ml[a0:a1] <= p['sl']) if p['d'] > 0 else (mh[a0:a1] + ms[a0:a1] >= p['sl'])
-            if seg.any(): close(p, a0 + int(np.argmax(seg)), p['sl']); continue
+            tg = np.zeros(a1 - a0, bool)
+            if p['tp'] is not None: tg = (mh[a0:a1] >= p['tp']) if p['d'] > 0 else (ml[a0:a1] + ms[a0:a1] <= p['tp'])
+            ks = int(np.argmax(seg)) if seg.any() else 10**9; kt = int(np.argmax(tg)) if tg.any() else 10**9
+            if ks < 10**9 and ks <= kt: close(p, a0 + ks, p['sl']); continue
+            if kt < 10**9: close(p, a0 + kt, p['tp']); continue
             keep.append(p)
         open_ = keep
     return sorted((pd.Timestamp(a), pd.Timestamp(b_), float(p)) for a, b_, p in out if S <= str(a) < E)

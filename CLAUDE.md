@@ -30,7 +30,7 @@
 - MT5 TEST (29 Nov 2026, Sep 2026 only, $1,000, InpVersion=3 Robust, lot plan): -$766, 685 trades, 23.5% win, PF 0.72, drop 88%. Red flag; re-run with InpVersion=4 + fixed 0.01 to compare with Python.
 - REJECTED (29 Nov 2026): lock/trail profit per trade (`research/lock_profit.py`): 2026 loses $1,400-$4,300 on Chosen/+Both/Robust (best lock 40/25 still -$1,800).
 - REJECTED (29 Nov 2026): close all when open profit >= X% of balance (`research/equity_close.py`): 2026 -$550 to -$5,100 at 3-20%.
-- ON HOLD (29 Nov 2026): owner's APOSTLE AI EA on H1 as own engine (`research/apostle.py`): 2026 +$1,605 (Chosen $8,593 min $785 / +Both $8,953 min $1,019), 2025 -$55. As a filter: rejected.
+- CANDIDATE (29 Nov 2026): owner's APOSTLE AI EA on H1 WITHOUT its H1 EMA50/200 filter, as own engine (`research/apostle.py` run(htf=False)): adds 2026 +$1,733 / 2025 +$348 (Chosen $8,721 min $839 / +Both $9,080 min $1,089). Passes the $600 rule; not in our EA yet. WONDER single-trade version: too small, rejected.
 - REJECTED (29 Nov 2026): owner's MA+RSI WONDER grid EA (`research/wonder.py`): 2026 -$5,398 / 2025 -$4,818 at 0.01.
 - OWNER RULE (29 Nov 2026, from now on): advertise $100, but the bot must take trades at ANY balance the broker allows (margin for 0.01, e.g. $10 at max leverage). EA v1.25 has no minimum balance: below $200 small legs only; MarginOk is the only limit. Never add a minimum-balance block.
 - OWNER DECISION (29 Nov 2026): smallest account = $100 (ladder from $100: 2026 46/47 starts survive, 2025 22/26; $160 = 47/47 + 26/26). Do not argue again; just state the numbers once when relevant.

@@ -25,7 +25,7 @@ def stats(X):
 
 m1 = A.load()
 A.TF = 15; AP15 = A.run(m1)
-A.TF = 60; AP60 = A.run(m1)
+A.TF = 60; AP60 = A.run(m1); AP60n = A.run(m1, htf=False)
 b = m1.resample('15min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last')).dropna()
 I = A.indicators(b); tr = np.zeros(len(b), int); st = 0
 for i in range(len(b)):
@@ -42,5 +42,6 @@ for v in ('Chosen', '+Both'):
     print(Y, v, 'now', stats(base), flush=True)
     print(Y, v, '+ APOSTLE M15', stats(base + AP15), flush=True)
     print(Y, v, '+ APOSTLE H1', stats(base + AP60), flush=True)
+    print(Y, v, '+ APOSTLE H1 no HTF', stats(base + AP60n), flush=True)
     print(Y, v, 'filter ribbon M15', stats(ours(X, lambda x: look(rib, x[0]) == x[1])), flush=True)
     print(Y, v, 'filter H1 EMA50/200', stats(ours(X, lambda x: look(hdir, x[0]) == x[1])), flush=True)
