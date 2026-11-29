@@ -33,6 +33,8 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.26 LADDER changed (owner): below $300 small legs only, from  |
+//|         $300 ALL modes at once.                                  |
 //|   v1.25 LADDER (owner, $100 accounts): modes switch on one by one |
 //|         with the balance: < $200 small legs only ($3 stop),      |
 //|         $200 + Robust+, $300 normal legs, $400 + M5 3-green,     |
@@ -52,7 +54,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.25"
+#property version   "1.26"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -80,7 +82,7 @@ input bool             InpDayRule   = true;          // Day rule: stop new trade
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot step (500: 0.01 below $500, 0.02 $500-$1,499, 0.03 at $1,500, 0.04 at $2,000 ...)
-input bool             InpLadder    = true;          // v1.25 ladder: <$200 small legs, $200 +Robust+, $300 legs, $400 +3-green, $500 +chain
+input bool             InpLadder    = true;          // v1.26 ladder: below $300 small legs only ($3 stop), from $300 ALL modes
 input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
@@ -1037,12 +1039,11 @@ int Last() { return N - 1; }
 //+------------------------------------------------------------------+
 #define LEG_TP    10.0
 #define LEG_MAXSL 10.0
-// v1.25 ladder (research/ladder.py 'one RLGC 100'): stage by the closed balance
+// v1.26 ladder (owner 29 Nov, research/ladder.py 'jump 300'): below $300 small legs only, from $300 ALL modes
 int Stage()
   {
    if(!InpLadder || InpAccount == CFX_PROP) return 4;
-   double b = AccountInfoDouble(ACCOUNT_BALANCE);
-   return b < 200 ? 0 : b < 300 ? 1 : b < 400 ? 2 : b < 500 ? 3 : 4;
+   return AccountInfoDouble(ACCOUNT_BALANCE) < 300 ? 0 : 4;
   }
 double LegMaxSL() { return Stage() < 2 ? 3.0 : LEG_MAXSL; }   // small legs: stop $3 (research/small_mode.py)
 int    lg_k[3]; double lg_p[3]; int lg_n = 0;
@@ -1909,7 +1910,7 @@ bool Warm()
 string SmallInfo()
   {
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
-   string st[5] = {"<$200 small legs", "$200 +Robust+", "$300 +legs", "$400 +3-green", "all modes"};
+   string st[5] = {"below $300: small legs", "", "", "", "all modes"};
    string s = InpLadder && InpAccount != CFX_PROP ? " | ladder: " + st[Stage()] : "";
    if(s != "") return s;                                          // the ladder protects small balances itself
    return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";

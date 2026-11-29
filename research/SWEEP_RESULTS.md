@@ -2094,3 +2094,11 @@ $200 + Robust+ (day rule); $300 normal legs (stop up to $10); $400 + M5 3-green 
 setups may overlap); $500 + M5 chain (research/m5_chain.py, magic +3, cap $15, 3R then up to 3 re-entries at 8R).
 M5 bars built from M1 inside the EA (known at minute 4). Lot plan v2 (0.01 < $500, 0.02 to $1,499, then +0.01 per $500).
 Python expectation from $100: 2026 survives 46/47 starts, 2025 22/26. Needs the MT5 test.
+
+## EA v1.26 (29 Nov 2026): owner "all in at $300" - small legs below $300, ALL modes from $300 ('jump 300')
+| From $100 | 2026 survive | 2025 survive | 2025 end | 2025 median end (all starts) |
+|---|---|---|---|---|
+| ALL at $300 (v1.26) | 46/47 | 22/26 | $2,016 | $248 |
+| Robust+ $200, ALL $300 | 46/47 | 22/26 | $431 | $166 |
+| one by one, ALL $500 (v1.25) | 46/47 | 22/26 | $162 | $162 |
+From $160: $2,015 / $3,550 / $3,554 (all 26/26 and 47/47).
