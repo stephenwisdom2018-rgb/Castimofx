@@ -33,6 +33,8 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.28 any broker: pending orders and stops respect the broker's |
+//|         minimum distance (stops level); profile mt5/*.set.       |
 //|   v1.27 small legs ($3 stop, magic +4) run ALWAYS; normal legs   |
 //|         (magic +1) join from $300 (both together: more profit).  |
 //|   v1.26 LADDER changed (owner): below $300 small legs only, from  |
@@ -56,7 +58,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.27"
+#property version   "1.28"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -1084,6 +1086,7 @@ void LegTry(int t, int d, double ext)
       if(LegOpen(mg)) continue;
       double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
       double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), kind == 0 ? 3.0 : LEG_MAXSL);
+      if(risk <= SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point) continue;   // v1.28: broker minimum stop distance
       double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
       double lot = LotNow();
       if(!MarginOk(d, lot, e)) continue;
@@ -1298,6 +1301,8 @@ bool GhiBar(int me, Trk5 &x, int t)
       if(InpLog) PrintFormat("%s %s market lot %.2f stop $%.1f target %.0fR %s", tag, d == 1 ? "BUY" : "SELL", lot, risk, x.rr, ok ? "sent" : "FAILED");
       return true;
      }
+   double minD = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL), SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL)) * _Point;
+   if((px - now) * d < minD) return true;                            // v1.28: too close for this broker: keep / wait a bar
    if(x.placed && OrderSelect(x.ticket))
      {
       if(MathAbs(OrderGetDouble(ORDER_PRICE_OPEN) - px) > _Point || MathAbs(OrderGetDouble(ORDER_SL) - sl) > _Point || MathAbs(OrderGetDouble(ORDER_TP) - tp) > _Point)

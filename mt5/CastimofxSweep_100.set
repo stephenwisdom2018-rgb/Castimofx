@@ -1,0 +1,24 @@
+; Castimofx Sweep EA v1.28 - owner profile ($100 accounts and up, any broker)
+; Load in MT5: EA properties -> Inputs -> Load -> this file. Strategy Tester: Inputs tab -> right click -> Load.
+InpAccount=0
+InpVersion=4
+InpQuality=true
+InpDayRule=true
+InpDayTarget=20.0
+InpLegs=true
+InpLotPer=500.0
+InpLadder=true
+InpG3=true
+InpChain=true
+InpSafeLot=false
+InpBrokerUTC=-99
+InpBrokerDST=true
+InpPropStart=100000.0
+InpPropShare=4.0
+InpPropDailyStop=3.0
+InpPropMaxStop=8.0
+InpMagic=26112601
+InpWarmDays=31
+InpTrade=true
+InpLog=true
+InpFixedLot=0.0
