@@ -12,14 +12,19 @@ import research.ladder as LD, research.day_stop as DS
 def lot_units(tb, per=500.0):
     k = int(max(tb, 0) // per); return 1 if k < 1 else (2 if k < 3 else k)
 
-def run(start, share, t0, day_stop=3.0, max_stop=8.0, grow=True):
+def run(start, share, t0, day_stop=3.0, max_stop=8.0, grow=True, eqstop=False):
+    """eqstop: like the EA's prop mode - at -day_stop % for the day EVERYTHING is closed (day loss capped at -3%, the open
+    trades of that moment are dropped) and the bot pauses until the next day. Approximation from closed trades."""
     b = start; pend = []; day = None; dstart = b; dclosed = 0; stopped = False; dead = False
     worst_day = 0; peak = b; dd = 0; fail = None; days_stopped = 0
     def close_until(e):
-        nonlocal b, dclosed, peak, dd, fail
+        nonlocal b, dclosed, peak, dd, fail, stopped
         while pend and pend[0][0] <= e:
             xx, pp, dy = heapq.heappop(pend); b += pp
-            if dy == day: dclosed += pp
+            dclosed += pp
+            if eqstop and not stopped and dclosed <= -day_stop / 100 * start:
+                b -= dclosed + day_stop / 100 * start; dclosed = -day_stop / 100 * start
+                pend.clear(); stopped = True                      # close everything, pause for the day
             peak = max(peak, b); dd = max(dd, peak - b)
             if fail is None and b <= start * 0.90: fail = ('max 10%', str(xx.date()))
     for e, x, p, k in LD.TR:
@@ -31,7 +36,7 @@ def run(start, share, t0, day_stop=3.0, max_stop=8.0, grow=True):
             day = e.date(); dclosed = 0; stopped = False
         if b <= start * (1 - max_stop / 100): dead = True
         if dead: continue
-        if dclosed <= -day_stop / 100 * start:
+        if dclosed <= -day_stop / 100 * start or stopped:
             if not stopped: days_stopped += 1
             stopped = True
         if stopped: continue
@@ -45,10 +50,11 @@ def run(start, share, t0, day_stop=3.0, max_stop=8.0, grow=True):
 if __name__ == '__main__':
     mons = pd.date_range(DS.S, DS.E, freq='W-MON')
     grow = '--grow' in open('/proc/self/cmdline').read()       # default: CONSTANT lot (as the EA's prop mode)
+    eq = '--eq' in open('/proc/self/cmdline').read()
     for start in (10000, 25000, 50000, 100000):
-        for share in (2, 3, 4, 6, 8, 10):
-            r = run(start, share, pd.Timestamp(DS.S), grow=grow)
-            al = [run(start, share, m, grow=grow) for m in mons]
+        for share in (4, 6, 8, 10):
+            r = run(start, share, pd.Timestamp(DS.S), grow=grow, eqstop=eq)
+            al = [run(start, share, m, grow=grow, eqstop=eq) for m in mons]
             nf = sum(a['fail'] is not None for a in al)
             print(DS.Y, start, f'share{share}', 'JAN', r, 'STARTS FAILED', f'{nf}/{len(al)}',
                   'MEDIAN_PROFIT%', round(float(np.median([a['profit_pct'] for a in al])), 1), flush=True)

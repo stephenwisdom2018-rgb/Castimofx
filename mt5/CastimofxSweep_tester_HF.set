@@ -1,4 +1,4 @@
-; Castimofx Sweep EA v1.29 - STRATEGY TESTER profile for HF Markets (XAUUSDb, M15, 1 minute OHLC, deposit $100)
+; Castimofx Sweep EA v1.30 - STRATEGY TESTER profile for HF Markets (XAUUSDb, M15, 1 minute OHLC, deposit $100)
 ; Load in MT5: EA properties -> Inputs -> Load -> this file. Strategy Tester: Inputs tab -> right click -> Load.
 InpAccount=0
 InpVersion=4
@@ -15,7 +15,7 @@ InpSafeLot=false
 InpBrokerUTC=2
 InpBrokerDST=true
 InpPropStart=100000.0
-InpPropShare=4.0
+InpPropShare=10.0
 InpPropDailyStop=3.0
 InpPropMaxStop=8.0
 InpMagic=26112601

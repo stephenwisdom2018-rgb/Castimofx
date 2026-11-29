@@ -33,6 +33,10 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.30 PROP (owner): tradable balance = 10% of the funded start, |
+//|         owner lot plan on it, constant (100k -> 0.20, 25k ->      |
+//|         0.05, 10k -> 0.02); -3% equity in a day closes all and    |
+//|         pauses to the next day; -8% stops.                       |
 //|   v1.29 LADDER one by one (owner): small legs always, $200 +      |
 //|         Robust+, $300 +normal legs, $400 +3-green, $500 +chain.  |
 //|         InpAllAt300 = true gives the v1.28 way.                  |
@@ -61,7 +65,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.29"
+#property version   "1.30"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -101,7 +105,7 @@ input bool             InpBrokerDST = true;          // Broker moves its clock +
 
 input group "Prop firm protection"
 input double           InpPropStart      = 100000;       // Prop: starting balance of the funded account
-input double           InpPropShare      = 4.0;          // Prop: the bot sizes on this % of it, CONSTANT (4% of 100k = $4,000 -> 0.08)
+input double           InpPropShare      = 10.0;         // Prop: tradable balance = this % of the start, CONSTANT lot (10% of 100k = $10,000 -> 0.20; 10k -> 0.02)
 input double           InpPropDailyStop  = 3.0;          // Prop: stop for the day at this % loss
 input double           InpPropMaxStop    = 8.0;          // Prop: stop trading at this % drawdown
 
@@ -1520,7 +1524,10 @@ double LotNow()
   {
    if(InpFixedLot > 0) return NormLot(InpFixedLot);
    if(InpAccount == CFX_PROP)   // funded: constant lot = 0.01 per InpLotPer of InpPropShare % of the start (never grows)
-      return NormLot(MathMax(1.0, MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9)) * 0.01);
+     {                         // v1.30: owner lot plan on the tradable balance (InpPropShare % of the start), constant
+      double k = MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9);
+      return NormLot((k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) * 0.01);
+     }
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
    // v1.24 owner plan (InpLotPer 500): 0.01 below $500, 0.02 from $500 up to $1,499, 0.03 at $1,500, +0.01 per $500
    double k = InpLotPer > 0 ? MathFloor(bal / InpLotPer + 1e-9) : 0;
