@@ -2117,3 +2117,6 @@ Ladder from $100 ('both300': small legs always, ALL from $300): 2026 46/47, 2025
   FIXED 0.01: 2026 $13,536 vs $12,958 ($1,000 on 3 Feb vs 11 Feb), 2025 $1,281 vs $1,464; median end of all starts 2026 $4,108 vs
   $4,196, 2025 $166 vs $244; drop $565 / $369 both. LOT PLAN: 2025 $163 vs $2,371 (one by one May $644 -> Jun $160), median $162 vs
   $244. Survival the same (46/47, 22/26). -> keep ALL at $300 (EA v1.28).
+- EA v1.29 weekly from $100 (`research/weekly_v129.py`): flat 0.01 2026 $13,536 (42 green / 6 red weeks, worst week -$321, best
+  +$1,213), 2025 $1,258 (19/7, worst -$208). Lot plan: 2025 $163 (May 30 $644 -> Jun 6 $272 at 0.02; 17/9 weeks, worst -$373);
+  2026 compounds to unrealistic sizes after Feb ($1,600 on 13 Feb, $8,730 on 27 Feb).
