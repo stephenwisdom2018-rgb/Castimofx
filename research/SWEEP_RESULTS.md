@@ -2053,3 +2053,8 @@ Best legs tp $10 stop $3: 2026 +$2,064 (5,247 trades, 27% win) but a $10 start s
 3-green stop $5: survives 43/47 in 2026 but only 9 trades (+$34) and 2/26 in 2025. -> $10 at 0.01 is NOT possible.
 Smallest balance that survives from ANY start: legs tp10 stop $3 = $123 (2026) / $157 (2025); legs tp10 stop $2 = $115 / $166;
 EA legs now (tp10 stop cap 10) = $206 / $222. CANDIDATE small-account mode: legs only, target $10, stop $3, one at a time.
+
+## Small mode over time (29 Nov 2026, `research/small_mode.py`): legs only, target $10, stop $3, one at a time
+Fixed 0.01: 2026 +$2,064 (drop $120; months 179, 292, 343, 207, 69, 111, 278, 237, -23, 190, 181), 2025 Feb-Jul +$358 (drop $154).
+Growing lot 0.01 per $500 (owner plan, EA InpSafeLot now OFF), closed trades: 2026 $160 -> $6,852, $500 -> $11,851,
+$1,000 -> $34,233 (drop up to $4,369 at the end lots); 2025 (6 months) $160 -> $518, $500 -> $858, $1,000 -> $1,487.

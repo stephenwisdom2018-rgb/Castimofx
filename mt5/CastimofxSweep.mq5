@@ -75,7 +75,7 @@ input bool             InpDayRule   = true;          // Day rule: stop new trade
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
 input double           InpLotPer    = 500;           // Lot: 0.01 per this much balance (0 = old plan 0.01 per $2,000)
-input bool             InpSafeLot   = true;          // v1.24: never a bigger lot than the balance can safely hold (0.01 per 640)
+input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
 input int              InpBrokerUTC = -99;           // Broker server hours from UTC in winter (-99 = auto live; HF/IC = 2, Exness = 0)
