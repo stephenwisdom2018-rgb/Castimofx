@@ -2238,3 +2238,9 @@ FROM $100 (29 Nov): no stop 2026 $846k (low $87), Monday starts blown 6/47; 2025
 With 20/40 day stop: 2026 $801k, blown 14/47 (WORSE); 2025 Feb start BLOWN by 28 Mar, blown 1/26 of Monday starts.
 At $100 the stop blocks the recovery trades while trades already open keep losing -> it does not stop the slide.
 '5 losing days to blow up' is not true: the 2025 Feb account fell $100 -> $30 in 4 weeks with the stop on.
+$200 vs $300 (29 Nov), blown = Monday starts that reach $0 by the end of the data:
+2026: $200 no stop end $847k, blown 2/47, month ends [178,477,105,336,509,165,9050,2981,189,617,120];
+      $200 20/40 stop end $862k, blown 8/47, March start wiped; $300 no stop blown 1/47; $300 20/40 stop blown 4/47.
+2025: $200 no stop end $171 (low $57), blown 0/26; with stop $338 (low $46), 0/26; $300 $3,512 / $3,438, 0/26 both.
+=> The 20/40 day stop (closed-trade sim) INCREASES blown Monday starts in 2026 (1 -> 4 at $300, 2 -> 8 at $200).
+   It is NOT a clear improvement; do not build it without an equity-based (open trades) test in MT5.
