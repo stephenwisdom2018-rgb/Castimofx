@@ -2255,3 +2255,6 @@ E8 40% consistency (funded phase, 0.01, day stop 3%, starts every Monday 2026, `
 after 14 days: 43 starts, 2 failed DD, 4 in loss, best day <= 40%: 8, best day > 40%: 29 (hard).
 after 30 days: 43 starts, 4 failed DD (Oct starts), 0 in loss, best day <= 40%: 35, > 40%: 4 (Jan 5, Aug 10, Aug 24, Aug 31).
 -> Ask for a payout after ~30 days, not after 1-2 weeks. Typical 30-day profit ~$1,000-$2,600 on $10K at 0.01.
+E8 $10K funded, 0.01 vs 0.02 (accounts LOST = $600 dynamic DD or $400 day): 30 days 2026: 0.01 lost 4/43, median +$1,320;
+0.02 lost 38/43 (!), survivors median +$2,449. 2025: 0.01 lost 3/22 (median +$282); 0.02 lost 11/22. 7 days: 0.01 median
++$240 (2026), 0.02 +$492 but the 40% rule holds only 2/43 times. -> 0.02 on E8 $10K = lost account most months.
