@@ -12,8 +12,9 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 3. Lines stay in memory as long as needed (weeks). The line that matters is the one at the level price comes back to,
    however old (e.g. line 4068.59 from 29 Oct 03:20 used on 4 Nov).
 4. Price leaves the line, comes back and must react: reversal or continuation.
-5. Confirmation at the line: 3 GREEN candles -> BUY, 3 RED candles -> SELL; the first candle at the line;
-   candles through / with the MA10 (exact MA rule still to confirm).
+5. Confirmation at the line: 3 GREEN candles -> BUY, 3 RED candles -> SELL; the first candles that form AT the line.
+   MA10 rule (confirmed 30 Nov): BUY candles THROUGH or ABOVE the MA; SELL candles THROUGH or BELOW the MA.
+   A signal away from any swing line is NOT a trade (wait until price reaches the swing line).
 6. Look on M5 first; if no signal on M5, flip to M15 (same M5 line; RSI levels do not matter on M15).
    Whatever comes first is taken.
 7. Entry at the close of the 3rd candle.
@@ -30,10 +31,10 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 19 Nov | 3693.45 | NO TRADE: swing not complete (RSI did not hook to 68-70 after the low), candles red |
 | 20 Nov ~22:00 M15 | 3514.24 | BUY on M15 (M5 gave nothing). Line from 20 Nov ~07:30 low (RSI <=30 ~05:00, hook to 68 ~10-13h) |
 | 23 Nov ~02:50 M5 | 3594.92 | BUY at the 3rd green candle |
-| 4 Nov 10:10 - 5 Nov 03:10 | 4068.59 | NO TRADE (candles at the line mixed). Line = 29 Oct 03:20 high (RSI 71) |
+| 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
+| 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA (to confirm) |
 | 20 Nov | - | there is NO sell on 20 Nov (my early list was wrong) |
 
 ## Open questions for the owner
 - 5 Nov ~02:00: green candles broke up through 4068.59 - why no buy?
 - 20 Nov 20:35-20:50 M5: my count saw 3 red candles at 3514 - owner says M5 had nothing. What is on M5?
-- Exact MA10 rule (candles touching the MA, or closing on the right side of it).
