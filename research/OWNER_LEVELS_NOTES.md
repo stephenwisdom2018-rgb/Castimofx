@@ -147,3 +147,6 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - Owner clarified: same direction as the running trend -> take a signal at once. REVERSAL against the trend (especially
   after a trending move) -> test the level more than once: 2 M5 signals (enter on the 2nd) or 1 M15 signal.
   E.g. 29 Oct 11:10 M5 BUY vs the running 09:45 SELL = a 1st M5 reversal signal only -> not taken yet (to confirm).
+- 29 Oct 12:05 M5 BUY at 4028.12 line: NOT valid. Price had already reached the 4025 line (11:30 low 4024.28) before it,
+  so 4025 is the most recent point of interest and it invalidates 4028 (owner). Confirming: active line = the line price
+  touched last, among close lines?
