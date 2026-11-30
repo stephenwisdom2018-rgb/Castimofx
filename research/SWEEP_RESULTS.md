@@ -2294,3 +2294,11 @@ Quiet box of N bars (height <= q x ATR, $2-$15) -> buy stop above / sell stop be
 target rr x risk. 160 random settings; robust to the inside-minute order (wide stops: 'worst' = 'path'). Best:
 M15, box 6 bars, q 3, $2-$15, stop box, 5R, orders live 12 bars: 2026 +$1,991 (382 trades, 23% win, min bal $249),
 2025 Feb-Jul +$520. Only 6 of 160 settings made > $1,000 in 2026. Real edge but ~12x below the $24,000 rule.
+
+## APOSTLE M5 4 trades, critical look (30 Nov 2026)
+Alone (0.01): cost per trade $0 / $0.30 / $0.60 -> 2026 $7,154 / $6,518 / $5,881, 2025 Feb-Jul $2,360 / $2,002 / $1,643.
+2,123 trades in 2026 (~9/day), 22% win, avg win $63, avg loss -$13.7, median hold 2.7 h, max 6 red weeks in a row,
+2026 months ($0.30 cost): 1314, 1157, 721, -47, 218, 1789, -31, 943, 37, -902, 1318.
+With our full bot (Robust+ + legs + 3-green + chain, AP cost $0.30): 2026 ours $12,224 (min $747) + AP -> $18,741 (min $1,142,
+worst week -$740); 2025 ours $1,872 (min $773) -> $3,874 (min $901). Weekly correlation ~0 (0.05 / -0.07); APOSTLE was green
+in 5 of our 9 red weeks (2026) and 5 of 7 (2025). It diversifies: combined min balance far below the sum.
