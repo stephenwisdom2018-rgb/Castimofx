@@ -32,8 +32,14 @@ def make_lines(b5, near=10.0):
     return out
 
 def active_lines(lines, at, near=10.0, days=60):
-    """lines ready at time `at`, newest wins inside +-near"""
+    """lines ready at time `at`, newest wins inside +-near; lines BETWEEN the most recent swing high and the most
+    recent swing low are forgotten (owner, 30 Nov); lines outside that range stay (points of interest)."""
     live = [x for x in lines if x[3] <= at and x[3] > at - pd.Timedelta(days=days)]
+    hi = max((x for x in live if x[0] == 'high'), key=lambda x: x[3], default=None)
+    lo = max((x for x in live if x[0] == 'low'), key=lambda x: x[3], default=None)
+    if hi is not None and lo is not None:
+        top, bot = max(hi[1], lo[1]), min(hi[1], lo[1])
+        live = [x for x in live if x is hi or x is lo or not (bot < x[1] < top)]
     live.sort(key=lambda x: x[3], reverse=True); keep = []
     for x in live:
         if all(abs(x[1] - y[1]) > near for y in keep): keep.append(x)
