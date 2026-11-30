@@ -198,3 +198,7 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
   A (same side as the dominant direction, after the switch): TP20 +$76 (135 tr, min $223), TP30 +$139, TP40 +$180 (min $195).
   B (BUY only at old swing-HIGH lines, SELL only at swing-LOW lines = breakout): TP20 +$114, TP30 +$238, TP40 +$260
   (98 trades, 26% win, min $234). Better than reversal + switch (+$68), still far below the $24k/yr bar.
+- Owner CONFIRMED: continuation = BREAKOUT through the line (reading B). Full 2026 (5 Jan - 25 Nov, `owner_breakout_year.py`,
+  stop $10): TP20 -$464 (1,243 tr, min $1,092) | TP30 -$355 | TP40 -$184 (939 tr, 20% win, min $1,155).
+  TP40 months: Jan +26, Feb -392, Mar -474, Apr -100, May +38, Jun +133, Jul -29, Aug +243, Sep +111, Oct -156, Nov +416.
+  Only November (the month we tuned on) is strong; Feb-Mar lose big.
