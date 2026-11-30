@@ -19,6 +19,8 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
    Candles 2 and 3 may also touch the MA (optional). 3 red candles under the MA that do not start at line + MA = no sell.
 6. Look on M5 first; if no signal on M5, flip to M15 (same M5 line; RSI levels do not matter on M15).
    CONFIRMED 30 Nov: M5 if it gives a signal (even if M15 finished earlier); M15 only when M5 gives nothing.
+   If M5 and M15 give nothing -> M30, then H1. A signal there is a STRONG trade (bullish or bearish), but price may
+   already be far gone, so traders often take the PULLBACK there (entry rule for M30/H1 still to define).
 7. Entry at the close of the 3rd candle.
 8. Owner's claim to test first: ~80% of line visits give a trade (a move our way).
 
@@ -50,6 +52,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
+- 4 Nov: owner has NO line at 3937.66 (my 2 Nov 22:30 low). Is a line dead once price has crossed back and forth through it?
 
 ## Run 2 (30 Nov): 1st candle touches MA10, any of the 3 touches the line (`research/owner_nov_signals_v2.csv`)
 Nov 1-25: 150 signals (M5 + M15, 60-day line memory, new signal each visit). In the next 4 h: reached +$10 61%, +$20 38%,
