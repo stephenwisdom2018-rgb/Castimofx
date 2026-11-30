@@ -41,6 +41,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 24 Nov 15:45 M15 SELL | 3637.20 | VALID, 'beautiful sell' (price went up, RSI hooked, came back to the kept point) |
 | 24 Nov 16:40 M5 BUY | 3619.68 | NOT taken: M5 'almost' gave a buy but the M15 sell was already confirmed (reason to confirm) |
 | 24 Nov ~16:30-17:10 M5 SELL | 3619.68 | VALID sell at the point of interest just below |
+| 25 Nov 04:00-04:10 M5 BUY (#27) | 3546.71 | VALID (came first): +$15 then -$44. Take it even if it hits the stop |
 | 16 Nov 04:15 M5 BUY ~3884 (line 3867.21) and 08:40 M5 SELL ~3840 (line 3852.35) | - | BOTH VALID, both went against us (owner). The recent point holds (no newer swing): price came back to it and gave a BUY that worked after the two stop-outs |
 | 4 Nov 04:50-05:05 M5 | 3937.66 | VALID SELL (M5, entry 3930.38; M15 also had one at 04:45) - price then rose ~$99 (losing) |
 | 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
@@ -63,6 +64,12 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
     STRONGER than the lines inside the range we are living in. It becomes the immediate level when price reaches it.
     If the far line gives NO signal and price comes back inside the range, we look at the recent (inside) lines again
     (owner, 30 Nov; exact handling to confirm).
+13. TRADE WHAT COMES FIRST (owner, 30 Nov): at a visit the FIRST signal is the trade (e.g. M5 buy first -> take the
+    buy even if M15 later shows a sell; keep it even if it hits the stop). No other signal at that point until price
+    COMES BACK.
+14. WHEN PRICE "COMES BACK": price must leave the line and the M5 RSI must FINISH a swing (reach 68 or 32, either
+    direction: against us or in our favour), then return to the line. Only then can the line give a new signal.
+    (Replaces my "$5 away" visit rule.)
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
