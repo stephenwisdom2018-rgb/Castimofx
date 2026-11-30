@@ -32,7 +32,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 3 Nov ~04:30 M15 | 3937.49 | SELL on M15 |
 | 19 Nov | 3693.45 | NO TRADE: swing not complete (RSI did not hook to 68-70 after the low), candles red |
 | 20 Nov ~22:00 M15 | 3514.24 | BUY on M15 (M5 gave nothing). Line from 20 Nov ~07:30 low (RSI <=30 ~05:00, hook to 68 ~10-13h) |
-| 23 Nov ~02:50 M5 | 3594.92 | BUY at the 3rd green candle |
+| 23 Nov ~02:50 M5 | 3594.92 | owner first said BUY; on re-check (30 Nov): NO BUY on 23 Nov (1st green does not touch the line) |
 | 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
 | 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA |
 | 5 Nov 02:15-02:25 M5 | 4068.59 | BUY (owner): the SAME line can give a NEW signal on a later visit. 1st candle 02:15 touches line + MA, 3 green, entry 02:25 close |
