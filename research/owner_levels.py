@@ -2,7 +2,7 @@
 LINES (M5 only): RSI14 <= 32 starts a low swing -> line = lowest low until RSI >= 68 (the hook; line ready, a high swing
 starts); RSI >= 68 starts a high swing -> line = highest high until RSI <= 32. A new line removes older lines within
 $`near` of it (the most recent line is used). Lines are kept `days` days.
-SIGNAL at a visit (price was >= $5 away, then touches the line): 3 same-colour candles, the 1st touches BOTH the MA10 and
+SIGNAL at a visit (price touches the line; a new visit only after the M5 RSI reached 68 or 32 since the last one): 3 same-colour candles, the 1st touches BOTH the MA10 and
 the line; BUY candles through/above the MA, SELL through/below. M5 first; M15 only if M5 gave nothing in the visit window.
 Entry = close of the 3rd candle.
 TRADES: one direction at a time; a same-direction signal continues; a valid opposite signal closes and reverses."""
@@ -61,14 +61,21 @@ def signal(B, line, t0, t1):
 def run(m1, S, E, near=10.0, days=60, window_h=3):
     B = {5: bars(m1, 5), 15: bars(m1, 15)}; b5 = B[5]; lines = make_lines(b5, near)
     S, E = pd.Timestamp(S), pd.Timestamp(E); sigs = []
-    seg = b5.loc[S:E]; away = {}
+    rsi = pd.Series(W.rsi(b5.c.to_numpy()), index=b5.index)
+    seg = b5.loc[S:E]; armed = {}
     for tt, row in seg.iterrows():
+        r = rsi.loc[tt]
         for kind, p, et, ready in active_lines(lines, tt, near, days):
             key = (round(p, 2), et)
-            if not away.get(key, False):
-                away[key] = row.l > p + 5 or row.h < p - 5; continue
-            if row.l <= p <= row.h:
-                away[key] = False
+            if key not in armed: armed[key] = [True, True]  # a ready line is armed (its RSI swing is finished)
+            touch = row.l <= p <= row.h
+            st = armed[key]
+            if not (st[0] and st[1]):                       # rule 14: RSI finished a swing AND price left the line
+                if r >= 68 or r <= 32: st[0] = True
+                if not touch: st[1] = True
+                continue
+            if touch:
+                armed[key] = [False, False]                 # rule 13: one visit = one (first) signal
                 s = signal(B, p, tt, tt + pd.Timedelta(hours=window_h))
                 if s: sigs.append(dict(time=s[0], tf=s[1], side='BUY' if s[2] == 1 else 'SELL', d=s[2], entry=round(s[3], 2),
                                        line=round(p, 2), line_type=kind, line_made=et, first=s[4]))

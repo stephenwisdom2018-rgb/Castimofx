@@ -101,3 +101,9 @@ Worst hours: 11 (38%), 17 (42%), 18 (38%), 21 (40%), 05 (42%), 09 (44%), 13 (44%
 ## Run 5 (30 Nov): + forget lines between the recent swing high and low (`research/owner_nov_signals_v5.csv`)
 Nov 1-25: 29 signals (was 60). +$10 within 4 h: 72% (was 60%), +$20: 48% (was 37%).
 Stop-and-reverse (no TP/SL yet): 14 trades, +$298 at 0.01 (biggest: 17-21 Nov sell +$320, 9-12 Nov sell +$237).
+
+## Run 6 (30 Nov): + rules 13/14 (one first signal per visit; new visit only after RSI 68/32 AND price left the line)
+22 signals; +$10 64%, +$20 41% (worse than run 5: 72% / 48%). It LOST owner-confirmed signals: 5 Nov 02:15 BUY,
+24 Nov 02:45 M15 BUY, 24 Nov 15:45 M15 SELL, 24 Nov 17:10 SELL; and KEPT 24 Nov 16:40 M5 BUY (owner: not taken).
+Example 5 Nov: after the 4 Nov ~19:30 visit at 4068.59, M5 RSI stayed 40-65 until 02:15 (never 32/68) and price stayed
+$0-15 below the line - yet the owner calls 02:15 a new BUY. => rule 14 as coded is wrong; ask the owner.
