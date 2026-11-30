@@ -2306,3 +2306,9 @@ APOSTLE 4 trades by hour/day/type (2026, $0.30 cost): losing hours 11 (-$323), 1
 (+$1,322), 15h (+$1,100), 3h (+$727), 5h (+$704). Mondays -$3,133 in 2026 (but +$877 in 2025). Pullback entries $4,499, trend-start
 $1,916; 1st-4th stacked trade all positive. Skip hours 11,17,19 (blockhours): 2026 $6,947 (min $1,447, worst week -$430)
 vs now $6,518 (min $1,581, -$530); 2025 $2,100 vs $2,002.
+
+## Owner's fresh idea: KEY LEVEL SWEEP + RECLAIM (30 Nov 2026, `research/level_sweep.py`) - below the $24,000 bar
+Swing-level line (pivot k bars), price sweeps past it with RSI <= 32 (>= 68), then a candle closes back across the line AND
+the SMA -> enter next bar; stop $1 beyond the sweep (min $5, cap $20); target rr x risk or the next level. 288 settings, 2026:
+best M5, k 6, RSI 32, window 12, SMA 20, 5R: +$1,578 (292 trades, 23% win, min bal $509). Most good settings +$950-$1,070.
+M15 weaker. Real but small edge (it is close to the bot's own main sweep/reclaim logic) -> ~15x below the $24,000 rule.
