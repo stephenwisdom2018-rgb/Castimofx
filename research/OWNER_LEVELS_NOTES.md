@@ -153,3 +153,6 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - CONFIRMED: among close lines, the line PRICE TOUCHED LAST counts (it invalidates the others nearby).
 - RULE: a line that has already given a signal cannot give the OPPOSITE signal; the first confirmed signal at a line is
   dominant. 29 Oct 12:15 M15 BUY at 4025 = NOT taken (owner: 4025 had already given a sell). Asked: time of that 4025 sell.
+- RULE (owner, final): REVERSAL at a NOT-RECENT point (not the most recent swing high/low) -> test it TWICE (2 signals,
+  enter on the 2nd), M5 or M15 ("15 may not work, test it twice"). With-trend signals: take at once.
+- Owner's 29 Oct sells at 4025 = ours: M5 14:40-14:50 red, entry 4018.91 at 14:55; M15 17:45-18:15 red, entry 4014.14 at 18:30.
