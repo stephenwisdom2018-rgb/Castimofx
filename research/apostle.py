@@ -40,7 +40,7 @@ def indicators(b, line=100, fastp=21):
 
 clamp = lambda v, a, b: min(max(v, a), b)
 
-def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55, line=100, band=1.0, maxside=3, tstart=3.0, tdist=3.5, minadx=20, pull_on=True, start_on=True, cooldown=6, maxrisk=0.0, riskmode='skip', dayloss=0.0, lossrun=0):
+def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7, 20), sl=3.0, skip=None, minstr=55, line=100, band=1.0, maxside=3, tstart=3.0, tdist=3.5, minadx=20, pull_on=True, start_on=True, cooldown=6, maxrisk=0.0, riskmode='skip', dayloss=0.0, lossrun=0, blockhours=()):
     m1 = load() if m1 is None else m1
     b = m1.resample(f'{TF}min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last', sp='first')).dropna()
     I = indicators(b, line); o, h, l, c, em, fa, at = I['o'], I['h'], I['l'], I['c'], I['ema'], I['fast'], I['atr']
@@ -58,7 +58,7 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
     mh, ml, ms = m1['h'].to_numpy(), m1['l'].to_numpy(), m1['sp'].to_numpy(); mt = m1.index
     start_m1 = np.searchsorted(mt.values, t.values)
     w = np.array([0.0, 0.9, 0.4, -0.2, 0.2, 0.3, 0.1, 0.3]); aiN = 0; pavg = [0.0, 0.0]
-    eqpk = [0.0, 0.0]; run.open_dd = eqpk; dayp = {}; streak = [0]
+    eqpk = [0.0, 0.0]; run.open_dd = eqpk; meta = []; run.meta = meta; dayp = {}; streak = [0]
     lastloss_day = lambda: out[-1][1].date() if out else None
     open_ = []; out = []; last_entry = {1: -10**9, -1: -10**9}; last_px = {1: 0.0, -1: 0.0}
 
@@ -94,7 +94,7 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
     def close(p, i_m1, px):
         nonlocal w, aiN
         pnl = (px - p['e']) * p['d'] - 0.0
-        out.append((p['t'], mt[min(i_m1, len(mt) - 1)], pnl)); dk = mt[min(i_m1, len(mt) - 1)].date(); dayp[dk] = dayp.get(dk, 0.0) + pnl
+        out.append((p['t'], mt[min(i_m1, len(mt) - 1)], pnl)); meta.append((p['t'], p.get('d'), p.get('kind'), p.get('k'), pnl)); dk = mt[min(i_m1, len(mt) - 1)].date(); dayp[dk] = dayp.get(dk, 0.0) + pnl
         streak[0] = streak[0] + 1 if pnl <= 0 else 0
         z = clamp(float(w @ p['x']), -20, 20); pr = 1 / (1 + np.exp(-z)); y = 1.0 if pnl > 0 else 0.0
         w = np.clip(w + 0.05 * (y - pr) * p['x'], -3, 3); aiN += 1
@@ -126,7 +126,7 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
             if c1 and c3:
                 ti = 0 if start else 1; pavg[ti] = pr if pavg[ti] <= 0 else 0.98 * pavg[ti] + 0.02 * pr
             c4 = (not use_ai) or aiN < 20 or pr >= pavg[0 if start else 1] * 0.95
-            hr = t[i].hour; c5 = hours[0] <= hr < hours[1] and (skip is None or not (skip[0] <= hr < skip[1])) and ((not htf) or hd[i] == d)
+            hr = t[i].hour; c5 = hours[0] <= hr < hours[1] and (skip is None or not (skip[0] <= hr < skip[1])) and hr not in blockhours and ((not htf) or hd[i] == d)
             cnt = sum(1 for p in open_ if p['d'] == d); px = ask if d > 0 else bid
             gap = cnt == 0 or abs(px - last_px[d]) >= a
             cool = i - last_entry[d] >= cooldown
@@ -136,7 +136,7 @@ def run(m1=None, use_ai=True, htf=True, tp=0.0, trail=True, flip=True, hours=(7,
                 if maxrisk > 0 and rk > maxrisk:
                     if riskmode == 'skip': go = False
                     rk = maxrisk
-                if go: open_.append(dict(t=t[i], d=d, e=px, sl=px - d * rk, x=x, tp=(px + d * tp * a) if tp > 0 else None)); last_entry[d] = i; last_px[d] = px
+                if go: open_.append(dict(t=t[i], d=d, kind='start' if start else 'pull', k=cnt + 1, e=px, sl=px - d * rk, x=x, tp=(px + d * tp * a) if tp > 0 else None)); last_entry[d] = i; last_px[d] = px
         # stops inside bar i on M1 (until the next bar open)
         a0, a1 = start_m1[i], start_m1[i + 1]; keep = []
         for p in open_:
