@@ -68,3 +68,9 @@ Nov 1-25: 60 signals; +$10 within 4 h 60%, +$20 37%. Stop-and-reverse (no TP/SL 
 +$320 (17-21 Nov sell), +$169 (10-12 Nov sell), many small reversals lose). Problem dates sent to the owner:
 4 Nov 04:50-05:05 M5 SELL at 3937.66 (price then ran up $99); 23 Nov 04:00-04:45 M15 SELL at 3594.96 (owner had a BUY at
 ~03:00 that my strict rule does not find: 1st green 03:00 high 3587.55 does not touch the line).
+
+## Full 2026 with the owner's rules (30 Nov, `research/owner_2026_signals_firsthit.csv`)
+1,333 signals (Jan-25 Nov). First to happen: +$10 before -$10 = 48% win / 50% lose; +$20 before -$20 = 36% / 40%.
+Best hours (HFM): 00-02 (62-70% win at $10, few signals: 68), 12 (58%), 14 (56%), 16 (54%), 23 (58%).
+Worst hours: 11 (38%), 17 (42%), 18 (38%), 21 (40%), 05 (42%), 09 (44%), 13 (44%). M15 52% vs M5 47%; SELL 53% vs BUY 44%.
+=> Overall about a coin flip; the 80% is not there yet. Hours help a little.
