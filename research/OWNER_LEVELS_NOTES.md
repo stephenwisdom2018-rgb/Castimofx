@@ -36,6 +36,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 20 Nov ~22:00 M15 | 3514.24 | BUY on M15 (M5 gave nothing). Line from 20 Nov ~07:30 low (RSI <=30 ~05:00, hook to 68 ~10-13h) |
 | 23 Nov ~02:50 M5 | 3594.92 | owner first said BUY; on re-check (30 Nov): NO BUY on 23 Nov (1st green does not touch the line) |
 | 23 Nov 04:00-04:45 M15 | 3594.92 | VALID SELL (owner) - it went against us (a real losing signal) |
+| 16 Nov 04:15 M5 BUY ~3884 (line 3867.21) and 08:40 M5 SELL ~3840 (line 3852.35) | - | BOTH VALID, both went against us (owner). The line stays valid: price comes back later and gives a signal there |
 | 4 Nov 04:50-05:05 M5 | 3937.66 | VALID SELL (M5, entry 3930.38; M15 also had one at 04:45) - price then rose ~$99 (losing) |
 | 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
 | 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA |
