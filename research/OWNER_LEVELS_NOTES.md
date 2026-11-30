@@ -224,3 +224,6 @@ Lists: owner_sweep_back_low.csv / owner_sweep_back_entry.csv. Asked owner which 
   4072.76) at 14:10-14:20 -> next green 14:25 -> BUY ~4062.29 (owner's circle). My code missed it: it needed the 1st candle
   to touch the MA. Owner here: the MA only has to be inside the 3 candles. Asked: is the swept point the start (open) of
   the 3 green candles?
+- Owner confirmed: MA inside the 3 candles; swept point = start (open) of the 3 candles. Code (key='start', ma='any',
+  `owner_sweep_back_run2.py`) now finds the 22 Oct BUY exactly (4062.29 at 14:30). 2026 Jan-Nov: 112 setups (~10/month),
+  +$10 before -$10 50%, +$20/-$20 50%, +$30/-$30 46% = no better than chance (baseline 49-51%).
