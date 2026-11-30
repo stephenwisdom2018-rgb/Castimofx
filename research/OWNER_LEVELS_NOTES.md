@@ -34,9 +34,11 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 20 Nov ~22:00 M15 | 3514.24 | BUY on M15 (M5 gave nothing). Line from 20 Nov ~07:30 low (RSI <=30 ~05:00, hook to 68 ~10-13h) |
 | 23 Nov ~02:50 M5 | 3594.92 | BUY at the 3rd green candle |
 | 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
-| 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA (to confirm) |
+| 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA |
+| 5 Nov 02:15-02:25 M5 | 4068.59 | BUY (owner): the SAME line can give a NEW signal on a later visit. 1st candle 02:15 touches line + MA, 3 green, entry 02:25 close |
 | 20 Nov | - | there is NO sell on 20 Nov (my early list was wrong) |
 | 20 Nov 20:35-21:00 M5 | 3514.19 | NO SELL: 3 red under the MA, but the 1st candle did not touch MA AND line together; next group mixed -> then M15 BUY ~22:00 |
 
+9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
+
 ## Open questions for the owner
-- 5 Nov ~02:00: green candles broke up through 4068.59 - why no buy?
