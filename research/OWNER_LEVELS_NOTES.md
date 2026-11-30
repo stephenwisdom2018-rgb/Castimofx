@@ -227,3 +227,7 @@ Lists: owner_sweep_back_low.csv / owner_sweep_back_entry.csv. Asked owner which 
 - Owner confirmed: MA inside the 3 candles; swept point = start (open) of the 3 candles. Code (key='start', ma='any',
   `owner_sweep_back_run2.py`) now finds the 22 Oct BUY exactly (4062.29 at 14:30). 2026 Jan-Nov: 112 setups (~10/month),
   +$10 before -$10 50%, +$20/-$20 50%, +$30/-$30 46% = no better than chance (baseline 49-51%).
+- Owner: the return to the zone counts only after price FINISHED its own RSI (>= 70 for a buy setup) first
+  (`owner_sweep_back_run3.py`, finish=70). 2026: run $20 only 112 setups 50/50/46% | RSI 70 only 55 setups 44/40/38% |
+  RSI 70 + $20: 54 setups 44/41/37% | RSI 68: 67 setups 46/45/46%. Worse than chance. 22 Oct example: RSI only 63 before
+  the return -> not taken under this rule.

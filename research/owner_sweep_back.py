@@ -8,9 +8,11 @@ sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.wonder as W, research.owner_levels as O
 
-def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low', ma='first'):
+def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low', ma='first', finish=None):
     """ma='first': the 1st candle touches the MA; ma='any': the MA is inside the 3 candles (owner 30 Nov, 22 Oct example).
-    key='start' = the open of the 1st candle is the swept point and the run is measured from it."""
+    key='start' = the open of the 1st candle is the swept point and the run is measured from it.
+    finish=70: before the return, the RSI must first finish its swing (>= 70 for a buy setup, <= 30 for a sell; owner
+    30 Nov); with finish set, run=0 means no $ run is needed."""
     b = O.bars(m1, 5); r = W.rsi(b.c.to_numpy())
     o, h, l, c, m = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'ma')); ix = b.index; n = len(b)
     out = []; i = 20; S, E = pd.Timestamp(S), pd.Timestamp(E); wb = wait_days * 288
@@ -31,10 +33,13 @@ def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low', ma=
         ext = l[i:s3 + 1].min() if d == 1 else h[i:s3 + 1].max()
         X = ext if key == 'low' else (o[a] if key == 'start' else P)
         if key == 'start': P = o[a]
-        k = s3 + 1; ran = False; ent = None
+        k = s3 + 1; ran = False; ent = None; got_run = got_rsi = False
         while k < min(s3 + wb, n):
             if not ran:
-                if (h[k] - P) * d >= run if d == 1 else (P - l[k]) >= run: ran = True
+                ok_run = ((h[k] - P) >= run) if d == 1 else ((P - l[k]) >= run)
+                ok_rsi = finish is None or (r[k] >= finish if d == 1 else r[k] <= 100 - finish)
+                got_run |= ok_run; got_rsi |= ok_rsi
+                if got_run and got_rsi: ran = True
                 if (d == 1 and l[k] < ext) or (d == -1 and h[k] > ext): break      # broke the swing before the run
             else:
                 if (d == 1 and l[k] < X) or (d == -1 and h[k] > X):               # sweep
