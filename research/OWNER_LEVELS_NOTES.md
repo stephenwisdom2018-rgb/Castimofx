@@ -42,10 +42,12 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 10. While a trade is running, a VALID opposite signal SWITCHES the trade (close the buy, sell). On 4 Nov 22:35 there
     was NO valid sell (wrong line: the owner uses only the 29 Oct line 4068.59 there), so the buy kept running.
     Same-direction signals continue the trade.
+11. Several lines close together: use the MOST RECENT line (owner, 30 Nov; 4 Nov used the 29 Oct line, not 28 Oct / 7 Oct).
+    If price passes that line and reaches ANOTHER line (e.g. sell at 4068, price goes against to a line at 4071) and that
+    line gives a valid opposite signal on M5 or M15 -> close the sell and buy. Rare.
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
-- Several lines close together: use only the most recent one? (4 Nov: 29 Oct line used, not 28 Oct / 7 Oct)
 
 ## Run 2 (30 Nov): 1st candle touches MA10, any of the 3 touches the line (`research/owner_nov_signals_v2.csv`)
 Nov 1-25: 150 signals (M5 + M15, 60-day line memory, new signal each visit). In the next 4 h: reached +$10 61%, +$20 38%,
