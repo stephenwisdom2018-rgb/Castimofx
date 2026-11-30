@@ -190,3 +190,7 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
   lost (-$295, Oct 1-19), then a SELL from 19 Oct 21:35 at 4144.32 never got a valid BUY -> still open on 25 Nov at
   3447 = +$697 open (worst against it -$11). Total +$402, min balance ~$310. The "lines the trade's move passed give no
   opposite signal" rule blocks almost every buy once price trends far; needs the owner's check.
+- GRID (`research/owner_grid.py`, run `owner_grid_run.py`): direction = no-stop switches; 10 levels x $4 ($40 range),
+  each 0.01 with its own target, re-opens; opposite signal closes all. 1 Oct - 25 Nov:
+  TP 20: 171 orders, 54% win, +$393, min balance $595 | TP 30: +$313, $525 | TP 40: +$25, $561.
+  Almost all orders in October (long SELL from 19 Oct never came back up to its levels). Not better than no grid (+$402, ~$310).
