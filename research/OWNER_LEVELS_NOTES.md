@@ -18,7 +18,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
    FIRST CANDLE RULE (confirmed 30 Nov): the 1st of the 3 candles must touch BOTH the MA10 and the swing line.
    Candles 2 and 3 may also touch the MA (optional). 3 red candles under the MA that do not start at line + MA = no sell.
 6. Look on M5 first; if no signal on M5, flip to M15 (same M5 line; RSI levels do not matter on M15).
-   Whatever comes first is taken.
+   CONFIRMED 30 Nov: M5 if it gives a signal (even if M15 finished earlier); M15 only when M5 gives nothing.
 7. Entry at the close of the 3rd candle.
 8. Owner's claim to test first: ~80% of line visits give a trade (a move our way).
 
@@ -34,6 +34,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 20 Nov ~22:00 M15 | 3514.24 | BUY on M15 (M5 gave nothing). Line from 20 Nov ~07:30 low (RSI <=30 ~05:00, hook to 68 ~10-13h) |
 | 23 Nov ~02:50 M5 | 3594.92 | owner first said BUY; on re-check (30 Nov): NO BUY on 23 Nov (1st green does not touch the line) |
 | 23 Nov 04:00-04:45 M15 | 3594.92 | VALID SELL (owner) - it went against us (a real losing signal) |
+| 4 Nov 04:50-05:05 M5 | 3937.66 | VALID SELL (M5, entry 3930.38; M15 also had one at 04:45) - price then rose ~$99 (losing) |
 | 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
 | 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA |
 | 5 Nov 02:15-02:25 M5 | 4068.59 | BUY (owner): the SAME line can give a NEW signal on a later visit. 1st candle 02:15 touches line + MA, 3 green, entry 02:25 close |
