@@ -49,10 +49,13 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 11. Several lines close together: use the MOST RECENT line (owner, 30 Nov; 4 Nov used the 29 Oct line, not 28 Oct / 7 Oct).
     If price passes that line and reaches ANOTHER line (e.g. sell at 4068, price goes against to a line at 4071) and that
     line gives a valid opposite signal on M5 or M15 -> close the sell and buy. Rare.
+12. LINES IN BETWEEN ARE FORGOTTEN (owner, 30 Nov): take the most recent swing high and the most recent swing low.
+    Older lines BETWEEN them are forgotten (e.g. 4 Nov: 3937.66 from 2 Nov lies between the 3 Nov high 3971 and the
+    3 Nov low 3917 -> no line). Lines OUTSIDE that range (above the recent high / below the recent low) stay: they are the
+    most reachable, our points of interest.
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
-- 4 Nov: owner has NO line at 3937.66 (my 2 Nov 22:30 low). Is a line dead once price has crossed back and forth through it?
 
 ## Run 2 (30 Nov): 1st candle touches MA10, any of the 3 touches the line (`research/owner_nov_signals_v2.csv`)
 Nov 1-25: 150 signals (M5 + M15, 60-day line memory, new signal each visit). In the next 4 h: reached +$10 61%, +$20 38%,
