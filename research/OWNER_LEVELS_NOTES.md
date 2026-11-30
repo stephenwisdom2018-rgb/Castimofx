@@ -42,3 +42,9 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
+
+## Run 2 (30 Nov): 1st candle touches MA10, any of the 3 touches the line (`research/owner_nov_signals_v2.csv`)
+Nov 1-25: 150 signals (M5 + M15, 60-day line memory, new signal each visit). In the next 4 h: reached +$10 61%, +$20 38%,
++$30 24%; went -$10 against 61%, -$20 36%. Owner's examples: 5 Nov 02:20 BUY +$73 (ok), 21 Nov 00:00 M15 BUY +$92 (ok),
+4 Nov 19:35 BUY +$2 / -$14, 23 Nov 03:15 BUY +$12 / -$43. 20 Nov 21:30 and 22:15 M5 SELLs still appear (owner: no sell).
+=> the rule as coded still differs from the owner's eye. To discuss.
