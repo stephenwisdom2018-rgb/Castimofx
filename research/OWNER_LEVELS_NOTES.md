@@ -53,6 +53,8 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
     Older lines BETWEEN them are forgotten (e.g. 4 Nov: 3937.66 from 2 Nov lies between the 3 Nov high 3971 and the
     3 Nov low 3917 -> no line). Lines OUTSIDE that range (above the recent high / below the recent low) stay: they are the
     most reachable, our points of interest.
+    WHY (owner): a far M5 swing that price has not come back to was also a swing on M15, H1 and even H4, so it is
+    STRONGER than the lines inside the range we are living in. It becomes the immediate level when price reaches it.
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
