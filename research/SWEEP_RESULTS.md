@@ -2258,3 +2258,6 @@ after 30 days: 43 starts, 4 failed DD (Oct starts), 0 in loss, best day <= 40%: 
 E8 $10K funded, 0.01 vs 0.02 (accounts LOST = $600 dynamic DD or $400 day): 30 days 2026: 0.01 lost 4/43, median +$1,320;
 0.02 lost 38/43 (!), survivors median +$2,449. 2025: 0.01 lost 3/22 (median +$282); 0.02 lost 11/22. 7 days: 0.01 median
 +$240 (2026), 0.02 +$492 but the 40% rule holds only 2/43 times. -> 0.02 on E8 $10K = lost account most months.
+E8 $50K funded at 0.05 (trail $3,000, day $2,000, 30 days, day stop 3%): 2026 lost 4/43 (October starts), median +$6,600
+(avg $6,990, min $505, max $13,045), 40% rule OK 35/39. 2025 lost 3/22 (mid May-early Jun starts), median +$1,412 (avg $1,994,
+one -$1,425), rule OK 7/19. Same % results as $10K at 0.01, x5.
