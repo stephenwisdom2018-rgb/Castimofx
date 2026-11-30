@@ -141,3 +141,6 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
   signal forms at ANOTHER line in the opposite direction (however close the lines are). If no signal forms, the previous
   (dominant) signal stays. A new same-side signal while a trade runs = no new entry.
 - Asked: (1) "touches the line and the RSI" = MA10? (2) candles 2-3 fully above MA (buy) / below (sell), not touching?
+- Owner (30 Nov): "how do you expect buys in an already falling (sell) market without it forming other strong zones?"
+  DOUBTFUL (older) levels: M5 must give the signal TWICE (enter on the 2nd M5 signal); ONE M15 signal is enough.
+  (asked: which levels count as doubtful/older)
