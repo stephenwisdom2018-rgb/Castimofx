@@ -9,7 +9,7 @@
 - ALL tests (Python and MT5) are done at a fixed 0.01 lot before any lot sizing (EA: InpFixedLot=0.01).
 - Always include the minimum account balance at 0.01 (biggest $ drop with open trades; safe = 1.5x) when reporting a version. Owner goal: safe at $100.
 - Keep replies to the user short and simple.
-- OWNER RULE (28 Nov 2026): an idea is kept only if it adds at least $600 a year at 0.01 (full year 2026); otherwise drop it.
+- OWNER RULE (30 Nov 2026, replaces the $600 rule): a NEW engine/code is added to the bot only if it adds at least $24,000 a year (~$2,000 a month) at 0.01 (full year 2026); otherwise it only makes the bot heavy -> drop it. Report honestly how far below the bar it is.
 - Owner understands best this format: a long narrow table (e.g. every week: Week | Chosen | +Both), then a small Totals table (incl. min balance + safe), then 2-3 short "What it shows" bullets.
 - Every new test must be run on BOTH versions: "Chosen" and "+Both" (chosen + F-E zone + double bottom $2, normal stops; `research/combo_hold.py`), and shown side by side in a narrow table (owner reads on a phone).
 
