@@ -59,3 +59,10 @@ Nov 1-25: 150 signals (M5 + M15, 60-day line memory, new signal each visit). In 
 114 signals in Nov 1-25; +$10 63%, +$20 37%, +$30 23% within 4 h. Owner's examples: 20 Nov M5 sells gone (ok), 20 Nov M15
 BUY 23:45 3538.27 found (+$92, ok), 5 Nov 02:15 BUY found (+$67, ok). Extra signals still come from many old lines close
 together (e.g. 4 Nov: lines 4066.66 from 7 Oct, 4060.09 from 28 Oct next to the owner's 4068.59) -> ask which lines to keep.
+
+## Run 4 (30 Nov): all rules so far (`research/owner_levels.py`, `research/owner_nov_signals_v4.csv`)
+Most recent line within $10, strict 1st candle (MA AND line), M5 first, M15 only if M5 nothing, switch on opposite.
+Nov 1-25: 60 signals; +$10 within 4 h 60%, +$20 37%. Stop-and-reverse (no TP/SL yet): 34 trades, -$129 (big wins
++$320 (17-21 Nov sell), +$169 (10-12 Nov sell), many small reversals lose). Problem dates sent to the owner:
+4 Nov 04:50-05:05 M5 SELL at 3937.66 (price then ran up $99); 23 Nov 04:00-04:45 M15 SELL at 3594.96 (owner had a BUY at
+~03:00 that my strict rule does not find: 1st green 03:00 high 3587.55 does not touch the line).
