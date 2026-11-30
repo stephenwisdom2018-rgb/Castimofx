@@ -39,6 +39,8 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 20 Nov | - | there is NO sell on 20 Nov (my early list was wrong) |
 | 20 Nov 20:35-21:00 M5 | 3514.19 | NO SELL: 3 red under the MA, but the 1st candle did not touch MA AND line together; next group mixed -> then M15 BUY ~22:00 |
 
+10. While a trade is RUNNING (not at its take profit yet), opposite signals are IGNORED; same-direction
+    signals continue the trade (owner, 4 Nov: the buy was running, so the 22:35 red candles are not a sell).
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
