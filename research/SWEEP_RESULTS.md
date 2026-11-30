@@ -2263,3 +2263,5 @@ E8 $50K funded at 0.05 (trail $3,000, day $2,000, 30 days, day stop 3%): 2026 lo
 one -$1,425), rule OK 7/19. Same % results as $10K at 0.01, x5.
 E8 $50K challenge (target $4,500, trail $3,000, day $2,000): 0.05 -> 2026 pass 39/47 avg 19 days, 2025 9/26 avg 56;
 0.10 -> 2026 pass 28/47 avg 7 days, 2025 11/26 avg 25. Identical % to $10K at 0.01 / 0.02.
+E8 $100K: challenge 0.10 pass 39/47 avg 19 days (2025 9/26, 56 d); 0.20 pass 28/47 avg 7 days (2025 11/26, 25 d).
+Funded 0.10, 30 days: 2026 lost 4/43, median +$13,199; 2025 lost 3/22, median +$2,824. Same % as $10K / $50K.
