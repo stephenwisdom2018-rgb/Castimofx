@@ -212,3 +212,10 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
 - M1 breakout SL20/TP7 over all 2026 (`research/owner_m1_year.py`): 4,171 trades, 75% win, +$214, min balance $735.
   Months: Jan +37, Feb -123, Mar -22, Apr +153, May -61, Jun +139, Jul -134, Aug -128, Sep -162, Oct +347, Nov +166.
   Jan-Sep (not used to pick the setting) = -$301. Far below the $24k/yr bar.
+
+## New owner idea (30 Nov): RSI-30 reversal, run $20, sweep back, enter next candle (`research/owner_sweep_back.py`)
+Zone validity only (no SL/TP), 2026 Jan-Nov, M5, mirrors for sells (RSI >= 70, 3 red):
+- sweep of the swing LOW: 59 setups, +$10 before -$10 61%, +$20/-$20 51%, +$30/-$30 53%.
+- sweep of the 3-candle ENTRY price: 107 setups, 58% / 59% / 53%.
+- baseline (any candle close): 51% / 50% / 49%. Slightly better than chance, but few setups (5-10 a month).
+Lists: owner_sweep_back_low.csv / owner_sweep_back_entry.csv. Asked owner which swept price he means + check 22 Oct BUY.

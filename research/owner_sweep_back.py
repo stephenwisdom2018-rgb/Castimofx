@@ -1,0 +1,48 @@
+"""Owner idea (30 Nov 2026), ZONE VALIDITY ONLY (no stop/target yet). M5, BUY side (SELL mirrors):
+1) RSI14 <= 30; 2) then 3 green candles at the MA10 (1st touches the MA, 2nd/3rd through or above it), within `win` bars;
+3) price rises at least `run` $ above the 3rd candle close; 4) price comes back and SWEEPS a price (key 'low' = the lowest
+low from the RSI<=30 bar to the signal, key 'entry' = the 3rd candle close); 5) BUY at the close of the next green candle.
+Check: from that entry, does +X come before -X (M1)? Baseline = every green (red) M5 candle close in the same period."""
+import sys
+sys.path.insert(0, '.')
+import numpy as np, pandas as pd
+import research.wonder as W, research.owner_levels as O
+
+def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low'):
+    b = O.bars(m1, 5); r = W.rsi(b.c.to_numpy())
+    o, h, l, c, m = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'ma')); ix = b.index; n = len(b)
+    out = []; i = 20; S, E = pd.Timestamp(S), pd.Timestamp(E); wb = wait_days * 288
+    while i < n - 3:
+        d = 1 if r[i] <= lo else (-1 if r[i] >= hi else 0)
+        if d == 0 or not (S <= ix[i] < E): i += 1; continue
+        found = None
+        for a in range(i, min(i + win, n - 3)):
+            if np.isnan(m[a]) or not (l[a] <= m[a] <= h[a]): continue
+            if not all((c[j] - o[j]) * d > 0 for j in range(a, a + 3)): continue
+            if not all((l[j] <= m[j] <= h[j]) or ((l[j] > m[j]) if d == 1 else (h[j] < m[j])) for j in (a + 1, a + 2)): continue
+            found = a; break
+        if found is None: i += 1; continue
+        a = found; s3 = a + 2; P = c[s3]
+        ext = l[i:s3 + 1].min() if d == 1 else h[i:s3 + 1].max()
+        X = ext if key == 'low' else P
+        k = s3 + 1; ran = False; ent = None
+        while k < min(s3 + wb, n):
+            if not ran:
+                if (h[k] - P) * d >= run if d == 1 else (P - l[k]) >= run: ran = True
+                if (d == 1 and l[k] < ext) or (d == -1 and h[k] > ext): break      # broke the swing before the run
+            else:
+                if (d == 1 and l[k] < X) or (d == -1 and h[k] > X):               # sweep
+                    for q in range(k, min(k + 12, n)):                            # next candle of our colour
+                        if (c[q] - o[q]) * d > 0: ent = q; break
+                    break
+            k += 1
+        if ent is not None:
+            out.append(dict(rsi_t=ix[i], sig_t=ix[s3], sweep=X, entry_t=ix[ent] + pd.Timedelta(minutes=5), entry=c[ent], d=d))
+        i = (ent if ent is not None else k) + 1
+    return out
+
+def first_hit(m1, t, e, d, X):
+    mh, ml, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.index
+    j = mt.searchsorted(t); up = (mh[j:] - e) if d == 1 else (e - ml[j:]); dn = (e - ml[j:]) if d == 1 else (mh[j:] - e)
+    a = np.argmax(up >= X) if (up >= X).any() else 10**9; b = np.argmax(dn >= X) if (dn >= X).any() else 10**9
+    return None if a == b == 10**9 else a < b
