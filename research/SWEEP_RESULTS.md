@@ -2265,3 +2265,12 @@ E8 $50K challenge (target $4,500, trail $3,000, day $2,000): 0.05 -> 2026 pass 3
 0.10 -> 2026 pass 28/47 avg 7 days, 2025 11/26 avg 25. Identical % to $10K at 0.01 / 0.02.
 E8 $100K: challenge 0.10 pass 39/47 avg 19 days (2025 9/26, 56 d); 0.20 pass 28/47 avg 7 days (2025 11/26, 25 d).
 Funded 0.10, 30 days: 2026 lost 4/43, median +$13,199; 2025 lost 3/22, median +$2,824. Same % as $10K / $50K.
+
+## APOSTLE M5 in between (30 Nov 2026): max trades per side 2-6, day loss brake 0/$40/$60 (0.01)
+| max | 2026 | min bal | red weeks | worst week | 2025 (Feb-Jul) | min bal |
+| 2 | $3,903 | $1,233 | 20/48 | -$441 | $1,287 | $523 |
+| 3 | $5,148 | $1,313 | 22/48 | -$495 | $1,821 | $702 |
+| 4 | $7,154 | $1,489 | 22/48 | -$512 | $2,360 | $810 |
+| 5 | $8,733 | $1,685 | 21/48 | -$646 | $2,890 | $779 |
+| 6 | $10,122 | $1,923 | 21/48 | -$711 | $3,363 | $740 |
+Day brakes cut 2026 profit a lot and do not lower the min balance -> no brake. Best middle = 4 (profit / drop 4.8).
