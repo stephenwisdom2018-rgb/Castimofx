@@ -176,3 +176,13 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
   4064.00 vs MA 4065.68, $1.68 short). Owner's XAUUSDr likely touches both -> may need a small tolerance. Asked which candle.
 - Owner: after a stop loss the next signal comes; on that re-entry use a bigger take profit (x2, x3 or x4, Claude may
   choose by testing) to recover.
+
+## v2 code (`research/owner_levels2.py`, run `owner_levels2_run.py`), 1 Oct - 25 Nov 2026, stop $10, 0.01
+All lines kept (rule 11 dropped: 28 Oct the 4028 line between newest low/high traded), any touching candle + 2 more,
+same side ignored, opposite at the open trade's line / lines its move passed = blocked, reversal at a not-recent line = 2 signals.
+| target (after a stop) | trades | win | net | min balance |
+| 20 (20) | 181 | 35% | +$68 | $259 |
+| 20 (30) | 154 | 27% | -$104 | $307 |
+| 20 (40) | 134 | 23% | -$8 | $269 |
+Weeks (TP 20): Oct 1-4 -51, Oct 5 +17, Oct 12 -127, Oct 19 +8, Oct 26 +58, Nov 2 +8, Nov 9 +128, Nov 16 +28, Nov 23-25 -1.
+Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 21:15 BUY stopped 2 min later by $0.48.
