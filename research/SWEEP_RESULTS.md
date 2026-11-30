@@ -2320,3 +2320,6 @@ M5 -$441 to -$1,180 (all lose); M15 best +$467 (175 trades); M30 best +$199; H1 
 3-candle line v2 (owner B/S examples): MA rule touch / close on the right side / either / none, first candle touches or
 BREAKS through the line, target 2R/3R/5R or next line. 48 settings 2026: best M15, no MA rule, touch, 3R +$925 (624 trades,
 min bal $855); M5 breakout (cross) + MA side/any, 5R +$572-$749; M5 without the MA rule loses up to -$1,168. Still no real edge.
+3-candle line v3 (owner: "if not on M5, flip to M15", one trade at a time, M5 first): best = break through the line, MA
+either rule, 5R: 2026 +$1,067 (643 trades, 19% win, min bal $574); months -123, -112, 320, 27, -210, 84, 154, 289, 122, 100, 416.
+Touch versions and 3R lose when combined. Still ~22x below the $24,000 rule.
