@@ -2333,3 +2333,10 @@ what if the OPPOSITE signal comes later on the same line), `three_line.run_level
 first signal per line only: 20 d +$881 (min $986) / 60 d +$754; + later opposite: 20 d +$755 / 60 d +$1,003 (min $610);
 every signal: 20 d +$77 / 60 d -$224. The later OPPOSITE trades: 140-141 trades, +$227 (60 d) / -$224 (20 d) = ~break-even.
 Repeats in the same direction on a used line lose (-$51 to -$730). Touch (not break) + 3R loses up to -$1,229.
+
+## Zone validity test (30 Nov 2026, `research/zone_valid.py`): do the M5 RSI swing lines react more than random prices?
+2026, every approach to a line (support from above / resistance from below), first of bounce +$X or break -$Y (4 h):
+REAL lines 43,075 approaches vs FAKE lines (same lines moved +-$5 / +-$10) 169,319 approaches: IDENTICAL odds in every
+X/Y (e.g. 5/5: 55% / 45% both; 10/10: 51% / 47% both; 20/10: 29% / 62% both; median bounce $17.7 vs $17.8).
+Strong lines (2+ hits): also identical to their fakes. 3-candle signals (M5 then M15, break, 5R) at real lines +$1,067
+vs fake lines -$398 / +$107 / +$1,266 / -$344. => Price always reacts by $5-$20 after ANY price; the lines add no edge here.
