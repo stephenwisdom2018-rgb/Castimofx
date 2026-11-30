@@ -144,3 +144,6 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - Owner (30 Nov): "how do you expect buys in an already falling (sell) market without it forming other strong zones?"
   DOUBTFUL (older) levels: M5 must give the signal TWICE (enter on the 2nd M5 signal); ONE M15 signal is enough.
   (asked: which levels count as doubtful/older)
+- Owner clarified: same direction as the running trend -> take a signal at once. REVERSAL against the trend (especially
+  after a trending move) -> test the level more than once: 2 M5 signals (enter on the 2nd) or 1 M15 signal.
+  E.g. 29 Oct 11:10 M5 BUY vs the running 09:45 SELL = a 1st M5 reversal signal only -> not taken yet (to confirm).
