@@ -112,3 +112,6 @@ $0-15 below the line - yet the owner calls 02:15 a new BUY. => rule 14 as coded 
 Run 5 signals: 28 trades, 13 wins / 15 losses (46%), net +$107, biggest drop -$61 (safe ~$91). 8 losses in a row
 12-17 Nov. Run 6 signals: 21 trades, 7 / 14, net -$2. Note run 5 still misses owner-valid 24 Nov 02:45 BUY and
 24 Nov 15:45 SELL (dropped by the in-between rule).
+SL/TP grid on run 5 (Nov 1-25, 0.01, `research/owner_levels_sltp_grid.py`): best SL $10 / TP $60 +$367 (26 trades, 35% win,
+drop $61); SL $5 / TP $60 +$322 (drop $41); SL $15 / TP $30 +$208 (52% win); SL $10 / TP $20 +$107. Only 1 month / ~26 trades:
+treat as a first look, not proof. Owner says many of the losses "are not true" -> check them on charts.
