@@ -107,3 +107,8 @@ Stop-and-reverse (no TP/SL yet): 14 trades, +$298 at 0.01 (biggest: 17-21 Nov se
 24 Nov 02:45 M15 BUY, 24 Nov 15:45 M15 SELL, 24 Nov 17:10 SELL; and KEPT 24 Nov 16:40 M5 BUY (owner: not taken).
 Example 5 Nov: after the 4 Nov ~19:30 visit at 4068.59, M5 RSI stayed 40-65 until 02:15 (never 32/68) and price stayed
 $0-15 below the line - yet the owner calls 02:15 a new BUY. => rule 14 as coded is wrong; ask the owner.
+
+## First stop / target test (owner: stop $10, target $20), Nov 1-25, 0.01, one trade at a time (`research/owner_levels_sltp.py`)
+Run 5 signals: 28 trades, 13 wins / 15 losses (46%), net +$107, biggest drop -$61 (safe ~$91). 8 losses in a row
+12-17 Nov. Run 6 signals: 21 trades, 7 / 14, net -$2. Note run 5 still misses owner-valid 24 Nov 02:45 BUY and
+24 Nov 15:45 SELL (dropped by the in-between rule).
