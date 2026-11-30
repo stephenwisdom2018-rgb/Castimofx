@@ -55,6 +55,8 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
     most reachable, our points of interest.
     WHY (owner): a far M5 swing that price has not come back to was also a swing on M15, H1 and even H4, so it is
     STRONGER than the lines inside the range we are living in. It becomes the immediate level when price reaches it.
+    If the far line gives NO signal and price comes back inside the range, we look at the recent (inside) lines again
+    (owner, 30 Nov; exact handling to confirm).
 9. A line is NOT used up: each new visit of price to the line can give a new signal (owner, 5 Nov).
 
 ## Open questions for the owner
