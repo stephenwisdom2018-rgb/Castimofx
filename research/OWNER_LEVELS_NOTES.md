@@ -209,3 +209,6 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
   SL15 +$163 | SL20 +$265 (345 tr, 70% win, min $337) | SL30 -$176. Oct loses, Nov wins.
 - M1 breakout SL/TP grid (1 Oct - 25 Nov): best SL20/TP7 +$493 (451 tr, 78% win, min $234); SL5/TP30 +$406 (min $196);
   SL30/TP25 +$352; SL10/TP30 +$344; SL5/TP20 +$318 (min $173). Worst SL10/TP3 -$613. Neighbours jump a lot (noisy, overfit risk).
+- M1 breakout SL20/TP7 over all 2026 (`research/owner_m1_year.py`): 4,171 trades, 75% win, +$214, min balance $735.
+  Months: Jan +37, Feb -123, Mar -22, Apr +153, May -61, Jun +139, Jul -134, Aug -128, Sep -162, Oct +347, Nov +166.
+  Jan-Sep (not used to pick the setting) = -$301. Far below the $24k/yr bar.
