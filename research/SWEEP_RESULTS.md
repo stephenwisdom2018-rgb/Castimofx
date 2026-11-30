@@ -2279,3 +2279,12 @@ Day brakes cut 2026 profit a lot and do not lower the min balance -> no brake. B
 No trend (M15 ADX < 18/22/25) -> M5 Bollinger (20, 2/2.5) + RSI 30/25 mean reversion, stop $3/$5/$8, target middle band /
 $3 / $5, one at a time, 0.01, $0.10 commission. 72 settings: best 2026 +$169 (2025 -$60); best 2025 +$44 (2026 -$105).
 No setting makes money in both years beyond ~$70. Far below the $600 rule: quiet gold has no edge after spread.
+
+## Owner's SHEGEE COPY v1.02 C (30 Nov 2026, `research/shegee.py`) - REJECTED (needs real ticks to judge)
+Straddle $1.50 each side, stop $2.50, target $15, break-even at +$5, trail $3 after +$8, 1 trade, up to 200/day. M1 bars:
+| inside-minute order | 2026 | trades | win | min bal | 2025 (Feb-Jul) |
+| candle path (O-L-H-C / O-H-L-C) | +$16,010 | 41,986 (180/day) | 35% | $931 | +$174 |
+| stop first (worst) | -$3,859 | 46,600 | 29% | $8,269 | -$764 |
+2026 'path' months: 4405, 6116, 4876, 414, 649, 246, -363, 413, -363, -179, -205 (all profit in Jan-Mar, red since Jul).
+The result swings by $20k on the unknown tick order inside each minute -> no reliable edge; even the optimistic case is
+below the $24,000 rule and loses from July. Only an MT5 'every tick based on real ticks' test can settle it.
