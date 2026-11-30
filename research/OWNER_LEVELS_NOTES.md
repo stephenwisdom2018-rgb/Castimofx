@@ -128,3 +128,12 @@ SL12/TP24 +$105 -> +$93; SL15/TP30 +$208 -> +$147 (3 doubles, 0 won); SL15/TP45 
 SL10/TP20 months: Jan -24, Feb +12, Mar -218, Apr -55, May -126, Jun +155, Jul -6, Aug -175, Sep -66, Oct +34, Nov +107.
 => November (the month we tuned on) is the best; the other months are mostly negative. The rules as coded do not yet
 capture the owner's eye outside November. Next: check a losing month (e.g. March or August) by eye with the owner.
+
+## 29 Oct 2026 check (owner, 30 Nov)
+- Owner lines 4036.27 / 4028.07 / 4024.99 = ours 4036.38 (29 Oct 02:55 low) / 4028.12 (28 Oct 09:00 low) / 4025.03 (28 Oct 20:30 low).
+  Owner KEEPS lines only $3 apart -> the "$10 newest wins" rule is wrong (code deleted 4028.12).
+- M15 SELL 09:00-09:30 red, entry 4028.13 at 09:45 = ours. Went +$12.47 (10:45), spike 13:10 to 4039.34 (-$11.21, $10 stop hit),
+  then 4005.48 at 20:32 (+$22.65). Owner: "a winner". => $10 stop too tight here.
+- Yearly SL/TP test had a FAULT: it did not switch on a valid opposite signal (rule 9); an open trade blocked new ones.
+- M5 BUY 08:45 (green 08:30-08:40, 1st touched 4025.03 + MA): owner says NOT valid - the candles ran into another line
+  (4028.07) close above, "which invalidates the other one". Exact rule being confirmed.
