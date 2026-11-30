@@ -2328,3 +2328,8 @@ Touch versions and 3R lose when combined. Still ~22x below the $24,000 rule.
 3-candle line v5 (owner: strong lines tested several times): only lines with >= 2 / 3 RSI swing points within $1-$3,
 M5 then M15, 72 settings 2026: best 2+ hits within $2, 5-day lines, break, 5R: +$1,233 (435 trades, min bal $435);
 3+ hits: +$1,198 (280 trades, min bal $248). A bit better and safer than all lines (+$1,067, min $574), still ~20x below $24,000.
+3-candle line v6 (owner: M5 swing lines in long memory, only the NEAREST line below/above price, M5 or M15 whichever first;
+what if the OPPOSITE signal comes later on the same line), `three_line.run_levels`, 2026, 0.01, break + 5R:
+first signal per line only: 20 d +$881 (min $986) / 60 d +$754; + later opposite: 20 d +$755 / 60 d +$1,003 (min $610);
+every signal: 20 d +$77 / 60 d -$224. The later OPPOSITE trades: 140-141 trades, +$227 (60 d) / -$224 (20 d) = ~break-even.
+Repeats in the same direction on a used line lose (-$51 to -$730). Touch (not break) + 3R loses up to -$1,229.
