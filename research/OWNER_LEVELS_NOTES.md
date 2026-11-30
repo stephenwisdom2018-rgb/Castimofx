@@ -157,3 +157,20 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
   enter on the 2nd), M5 or M15 ("15 may not work, test it twice"). With-trend signals: take at once.
 - Owner's 29 Oct sells at 4025 = ours: M5 14:40-14:50 red, entry 4018.91 at 14:55; M15 17:45-18:15 red, entry 4014.14 at 18:30.
 - "Tested twice" = 2 signals at the SAME point (same line); timeframe can differ.
+- RULE: once a line has CONFIRMED the trend (the running trade's move went through it = continuation), we do NOT look
+  for signals at that line again. 29 Oct: the 09:45 SELL went down through 4028 and 4025 -> the 11:10 / 12:15 BUYs at
+  those lines are ignored; the SELL keeps running.
+
+## 28 Oct 2026 check (owner chart, M5 19:30-00:35)
+- Owner lines 4070.82 / 4060.26 / 4028.07 = ours 4070.85 (28 Oct 02:10 high) / 4060.09 (28 Oct 14:25 high) / 4028.12.
+- BUY 1: M5 20:30-20:40 green (1st touches 4028 + MA), entry 4054.87 at 20:45 -> stop hit. Code had it.
+- BUY 2: M5 21:00-21:10 green (21:00 low 4027.38 touches 4028.12 + MA), entry 4051.04 at 21:15. Code MISSED it (the $10
+  "newest line wins" rule had deleted 4028.12) -> fixed by keeping all lines. Owner: after a stop, the 2nd buy can be
+  bigger (double / +more) to recover.
+- 21:55 BUY at 4060 = same side while buying -> ignored. 4070.82 (old zone): no sell signal, not tested twice -> no trade.
+- SELL at 4060.26 (line still valid because the old zone gave nothing): ours M15 00:15-00:45 red, entry 4052.01 at 01:00.
+  (M5 00:15 touched the line but not the MA.) Asked owner: M5 or M15.
+- RULE (owner, 28 Oct M5 sell): a run can have many same-colour candles (even 7). Signal = ANY candle in the run that
+  touches BOTH the line and the MA, followed by 2 more candles of the same colour. (Not only the first of the run.)
+  28 Oct 00:00-00:30 M5 reds at 4060: in our data 00:10 touches MA (low 4062.66, line not), 00:15 touches line (high
+  4064.00 vs MA 4065.68, $1.68 short). Owner's XAUUSDr likely touches both -> may need a small tolerance. Asked which candle.
