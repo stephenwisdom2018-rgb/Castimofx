@@ -2323,3 +2323,5 @@ min bal $855); M5 breakout (cross) + MA side/any, 5R +$572-$749; M5 without the 
 3-candle line v3 (owner: "if not on M5, flip to M15", one trade at a time, M5 first): best = break through the line, MA
 either rule, 5R: 2026 +$1,067 (643 trades, 19% win, min bal $574); months -123, -112, 320, 27, -210, 84, 154, 289, 122, 100, 416.
 Touch versions and 3R lose when combined. Still ~22x below the $24,000 rule.
+3-candle line v4 (owner: keep a memory of the levels): line life 5 / 10 / 20 / 40 / 90 days, M5 then M15. Best per life
+(2026): 5 d +$1,067 (break, 5R) / 10 d +$89 / 20 d +$144 / 40 d -$72 / 90 d -$35. Older lines make it WORSE (more weak signals).
