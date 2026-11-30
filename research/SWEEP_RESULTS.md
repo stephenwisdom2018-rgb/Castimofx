@@ -2288,3 +2288,9 @@ Straddle $1.50 each side, stop $2.50, target $15, break-even at +$5, trail $3 af
 2026 'path' months: 4405, 6116, 4876, 414, 649, 246, -363, 413, -363, -179, -205 (all profit in Jan-Mar, red since Jul).
 The result swings by $20k on the unknown tick order inside each minute -> no reliable edge; even the optimistic case is
 below the $24,000 rule and loses from July. Only an MT5 'every tick based on real ticks' test can settle it.
+
+## New engine: SQUEEZE BREAKOUT (30 Nov 2026, `research/squeeze.py`, from the SHEGEE straddle idea) - below the bar
+Quiet box of N bars (height <= q x ATR, $2-$15) -> buy stop above / sell stop below (OCO), stop = other side of the box,
+target rr x risk. 160 random settings; robust to the inside-minute order (wide stops: 'worst' = 'path'). Best:
+M15, box 6 bars, q 3, $2-$15, stop box, 5R, orders live 12 bars: 2026 +$1,991 (382 trades, 23% win, min bal $249),
+2025 Feb-Jul +$520. Only 6 of 160 settings made > $1,000 in 2026. Real edge but ~12x below the $24,000 rule.
