@@ -85,3 +85,27 @@ def report(tr):
     eq = tr.pnl.cumsum().to_numpy(); peak = np.maximum.accumulate(np.r_[0, eq])[:-1]
     open_dd = (peak - (np.r_[0, eq][:-1] + tr.worst.to_numpy())).max()   # drop incl. the open trade's worst point
     return dict(trades=len(tr), win=round(100 * (tr.pnl > 0).mean()), net=round(tr.pnl.sum()), min_bal=round(open_dd))
+
+def signals_tf(B, lines, S, E, tfs=(1, 5), days=60):
+    """Same signal rule on any timeframes (owner 30 Nov: lines from M1, signals M1 then M5). Fast line lookup.
+    Returns dicts with the line kind (for the breakout reading)."""
+    rt = np.array([x[3] for x in lines], dtype='datetime64[ns]'); lp = np.array([x[1] for x in lines])
+    lk = np.array([x[0] == 'high' for x in lines]); order = np.argsort(rt); rt, lp, lk = rt[order], lp[order], lk[order]
+    out = []; S, E = pd.Timestamp(S), pd.Timestamp(E); life = np.timedelta64(days, 'D')
+    for tf in tfs:
+        b = B[tf].loc[S - pd.Timedelta(hours=2):E]
+        o, h, l, c, m = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'ma')); ix = b.index.values
+        for a in range(len(b) - 2):
+            if np.isnan(m[a]) or not (l[a] <= m[a] <= h[a]): continue
+            t_end = pd.Timestamp(ix[a + 2]) + pd.Timedelta(minutes=tf)
+            if not (S <= t_end < E): continue
+            for d in (1, -1):
+                if not all((c[j] - o[j]) * d > 0 for j in range(a, a + 3)): continue
+                if not all((l[j] <= m[j] <= h[j]) or ((l[j] > m[j]) if d == 1 else (h[j] < m[j])) for j in (a + 1, a + 2)): continue
+                i1 = np.searchsorted(rt, ix[a], side='right'); i0 = np.searchsorted(rt, ix[a] - life, side='right')
+                sel = (lp[i0:i1] >= l[a]) & (lp[i0:i1] <= h[a])
+                for p, hk in zip(lp[i0:i1][sel], lk[i0:i1][sel]):
+                    out.append(dict(time=t_end, touch=pd.Timestamp(ix[a]), tf=tf, d=d, entry=c[a + 2], line=round(p, 2),
+                                    kind='high' if hk else 'low'))
+    out.sort(key=lambda s: (s['time'], s['tf']))
+    return out
