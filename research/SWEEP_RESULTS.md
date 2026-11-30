@@ -2244,3 +2244,10 @@ $200 vs $300 (29 Nov), blown = Monday starts that reach $0 by the end of the dat
 2025: $200 no stop end $171 (low $57), blown 0/26; with stop $338 (low $46), 0/26; $300 $3,512 / $3,438, 0/26 both.
 => The 20/40 day stop (closed-trade sim) INCREASES blown Monday starts in 2026 (1 -> 4 at $300, 2 -> 8 at $200).
    It is NOT a clear improvement; do not build it without an equity-based (open trades) test in MT5.
+
+## Owner's E8 One $10K (30 Nov 2026, `research/e8_one.py`): target +$900, dynamic -$600, day -$400, challenge every Monday
+| setting | 2026 pass / fail / open (47) | days to pass | 2025 pass / fail / open (26) | days |
+| 0.01, day stop 3% | 39 / 4 / 4 | 17 | 9 / 13 / 4 | 59 |
+| 0.01, day stop 2% | 39 / 4 / 4 | 18 | 10 / 12 / 4 | 56 |
+| 0.02, day stop 3% | 28 / 18 / 1 | 8 | 11 / 12 / 3 | 28 |
+All fails are the $600 dynamic drawdown (never the day limit). Use 0.01 (InpPropShare 6 -> $600 -> 0.01). Consistency 40% not modelled.
