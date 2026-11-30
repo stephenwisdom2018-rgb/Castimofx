@@ -174,3 +174,5 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
   touches BOTH the line and the MA, followed by 2 more candles of the same colour. (Not only the first of the run.)
   28 Oct 00:00-00:30 M5 reds at 4060: in our data 00:10 touches MA (low 4062.66, line not), 00:15 touches line (high
   4064.00 vs MA 4065.68, $1.68 short). Owner's XAUUSDr likely touches both -> may need a small tolerance. Asked which candle.
+- Owner: after a stop loss the next signal comes; on that re-entry use a bigger take profit (x2, x3 or x4, Claude may
+  choose by testing) to recover.
