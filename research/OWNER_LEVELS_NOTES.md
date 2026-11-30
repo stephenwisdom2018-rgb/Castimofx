@@ -156,3 +156,4 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - RULE (owner, final): REVERSAL at a NOT-RECENT point (not the most recent swing high/low) -> test it TWICE (2 signals,
   enter on the 2nd), M5 or M15 ("15 may not work, test it twice"). With-trend signals: take at once.
 - Owner's 29 Oct sells at 4025 = ours: M5 14:40-14:50 red, entry 4018.91 at 14:55; M15 17:45-18:15 red, entry 4014.14 at 18:30.
+- "Tested twice" = 2 signals at the SAME point (same line); timeframe can differ.
