@@ -219,3 +219,11 @@ Zone validity only (no SL/TP), 2026 Jan-Nov, M5, mirrors for sells (RSI >= 70, 3
 - sweep of the 3-candle ENTRY price: 107 setups, 58% / 59% / 53%.
 - baseline (any candle close): 51% / 50% / 49%. Slightly better than chance, but few setups (5-10 a month).
 Lists: owner_sweep_back_low.csv / owner_sweep_back_entry.csv. Asked owner which swept price he means + check 22 Oct BUY.
+- 22 Oct owner chart (sweep-back idea): RSI <= 30 at 08:40-08:45 (low 4066.76), 3 green 08:50 / 08:55 / 09:00 (08:50 is
+  BELOW the MA, 08:55 goes THROUGH it, 09:00 above) -> up to 4102.65 (+$29) -> back down, sweeps the point (owner line
+  4072.76) at 14:10-14:20 -> next green 14:25 -> BUY ~4062.29 (owner's circle). My code missed it: it needed the 1st candle
+  to touch the MA. Owner here: the MA only has to be inside the 3 candles. Asked: is the swept point the start (open) of
+  the 3 green candles?
+- Owner confirmed: MA inside the 3 candles; swept point = start (open) of the 3 candles. Code (key='start', ma='any',
+  `owner_sweep_back_run2.py`) now finds the 22 Oct BUY exactly (4062.29 at 14:30). 2026 Jan-Nov: 112 setups (~10/month),
+  +$10 before -$10 50%, +$20/-$20 50%, +$30/-$30 46% = no better than chance (baseline 49-51%).

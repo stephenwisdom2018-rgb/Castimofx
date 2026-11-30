@@ -8,7 +8,9 @@ sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.wonder as W, research.owner_levels as O
 
-def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low'):
+def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low', ma='first'):
+    """ma='first': the 1st candle touches the MA; ma='any': the MA is inside the 3 candles (owner 30 Nov, 22 Oct example).
+    key='start' = the open of the 1st candle is the swept point and the run is measured from it."""
     b = O.bars(m1, 5); r = W.rsi(b.c.to_numpy())
     o, h, l, c, m = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'ma')); ix = b.index; n = len(b)
     out = []; i = 20; S, E = pd.Timestamp(S), pd.Timestamp(E); wb = wait_days * 288
@@ -17,14 +19,18 @@ def setups(m1, S, E, lo=30, hi=70, win=24, run=20.0, wait_days=5, key='low'):
         if d == 0 or not (S <= ix[i] < E): i += 1; continue
         found = None
         for a in range(i, min(i + win, n - 3)):
-            if np.isnan(m[a]) or not (l[a] <= m[a] <= h[a]): continue
+            if np.isnan(m[a]): continue
             if not all((c[j] - o[j]) * d > 0 for j in range(a, a + 3)): continue
-            if not all((l[j] <= m[j] <= h[j]) or ((l[j] > m[j]) if d == 1 else (h[j] < m[j])) for j in (a + 1, a + 2)): continue
+            if ma == 'first':
+                if not (l[a] <= m[a] <= h[a]): continue
+                if not all((l[j] <= m[j] <= h[j]) or ((l[j] > m[j]) if d == 1 else (h[j] < m[j])) for j in (a + 1, a + 2)): continue
+            elif not any(l[j] <= m[j] <= h[j] for j in range(a, a + 3)): continue
             found = a; break
         if found is None: i += 1; continue
         a = found; s3 = a + 2; P = c[s3]
         ext = l[i:s3 + 1].min() if d == 1 else h[i:s3 + 1].max()
-        X = ext if key == 'low' else P
+        X = ext if key == 'low' else (o[a] if key == 'start' else P)
+        if key == 'start': P = o[a]
         k = s3 + 1; ran = False; ent = None
         while k < min(s3 + wb, n):
             if not ran:
