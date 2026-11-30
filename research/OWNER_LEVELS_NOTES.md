@@ -48,3 +48,8 @@ Nov 1-25: 150 signals (M5 + M15, 60-day line memory, new signal each visit). In 
 +$30 24%; went -$10 against 61%, -$20 36%. Owner's examples: 5 Nov 02:20 BUY +$73 (ok), 21 Nov 00:00 M15 BUY +$92 (ok),
 4 Nov 19:35 BUY +$2 / -$14, 23 Nov 03:15 BUY +$12 / -$43. 20 Nov 21:30 and 22:15 M5 SELLs still appear (owner: no sell).
 => the rule as coded still differs from the owner's eye. To discuss.
+
+## Run 3 (30 Nov): STRICT 1st candle (touches MA AND line), M5 first, M15 only if M5 gave nothing (`owner_nov_signals_v3.csv`)
+114 signals in Nov 1-25; +$10 63%, +$20 37%, +$30 23% within 4 h. Owner's examples: 20 Nov M5 sells gone (ok), 20 Nov M15
+BUY 23:45 3538.27 found (+$92, ok), 5 Nov 02:15 BUY found (+$67, ok). Extra signals still come from many old lines close
+together (e.g. 4 Nov: lines 4066.66 from 7 Oct, 4060.09 from 28 Oct next to the owner's 4068.59) -> ask which lines to keep.
