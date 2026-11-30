@@ -207,3 +207,5 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
   SL10 -$176 (91% win). Other: SL5/TP5 +$37, SL10/TP20 +$34. Every week negative at TP $1 / SL $5 except 2.
 - Owner: "10 pips" = $10. M1 breakout TP $10, 1 Oct - 25 Nov: SL5 +$194 (865 tr, 35% win, min $163) | SL10 -$209 |
   SL15 +$163 | SL20 +$265 (345 tr, 70% win, min $337) | SL30 -$176. Oct loses, Nov wins.
+- M1 breakout SL/TP grid (1 Oct - 25 Nov): best SL20/TP7 +$493 (451 tr, 78% win, min $234); SL5/TP30 +$406 (min $196);
+  SL30/TP25 +$352; SL10/TP30 +$344; SL5/TP20 +$318 (min $173). Worst SL10/TP3 -$613. Neighbours jump a lot (noisy, overfit risk).
