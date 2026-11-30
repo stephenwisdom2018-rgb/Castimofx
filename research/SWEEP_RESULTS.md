@@ -2274,3 +2274,8 @@ Funded 0.10, 30 days: 2026 lost 4/43, median +$13,199; 2025 lost 3/22, median +$
 | 5 | $8,733 | $1,685 | 21/48 | -$646 | $2,890 | $779 |
 | 6 | $10,122 | $1,923 | 21/48 | -$711 | $3,363 | $740 |
 Day brakes cut 2026 profit a lot and do not lower the min balance -> no brake. Best middle = 4 (profit / drop 4.8).
+
+## Quiet-market engine (30 Nov 2026, `research/range_engine.py`) - REJECTED
+No trend (M15 ADX < 18/22/25) -> M5 Bollinger (20, 2/2.5) + RSI 30/25 mean reversion, stop $3/$5/$8, target middle band /
+$3 / $5, one at a time, 0.01, $0.10 commission. 72 settings: best 2026 +$169 (2025 -$60); best 2025 +$44 (2026 -$105).
+No setting makes money in both years beyond ~$70. Far below the $600 rule: quiet gold has no edge after spread.
