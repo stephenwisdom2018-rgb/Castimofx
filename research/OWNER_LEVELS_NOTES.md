@@ -194,3 +194,7 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
   each 0.01 with its own target, re-opens; opposite signal closes all. 1 Oct - 25 Nov:
   TP 20: 171 orders, 54% win, +$393, min balance $595 | TP 30: +$313, $525 | TP 40: +$25, $561.
   Almost all orders in October (long SELL from 19 Oct never came back up to its levels). Not better than no grid (+$402, ~$310).
+- CONTINUATION ONLY (`research/owner_continue.py`, stop $10), 1 Oct - 25 Nov:
+  A (same side as the dominant direction, after the switch): TP20 +$76 (135 tr, min $223), TP30 +$139, TP40 +$180 (min $195).
+  B (BUY only at old swing-HIGH lines, SELL only at swing-LOW lines = breakout): TP20 +$114, TP30 +$238, TP40 +$260
+  (98 trades, 26% win, min $234). Better than reversal + switch (+$68), still far below the $24k/yr bar.
