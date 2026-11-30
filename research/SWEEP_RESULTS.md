@@ -2317,3 +2317,6 @@ M15 weaker. Real but small edge (it is close to the bot's own main sweep/reclaim
 Lines = M5 RSI <= 32 swing lows / >= 70 swing highs. 3 same-colour candles, the first touching a line, all 3 through SMA 10;
 entry next bar or a limit back at the line; stop beyond the pattern (min $5, cap $25); 2R/3R/5R. 48 settings, 2026, 0.01:
 M5 -$441 to -$1,180 (all lose); M15 best +$467 (175 trades); M30 best +$199; H1 best +$439 (24 trades). No edge.
+3-candle line v2 (owner B/S examples): MA rule touch / close on the right side / either / none, first candle touches or
+BREAKS through the line, target 2R/3R/5R or next line. 48 settings 2026: best M15, no MA rule, touch, 3R +$925 (624 trades,
+min bal $855); M5 breakout (cross) + MA side/any, 5R +$572-$749; M5 without the MA rule loses up to -$1,168. Still no real edge.

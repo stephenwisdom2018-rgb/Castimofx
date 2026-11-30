@@ -27,7 +27,7 @@ def lines_m5(m1, hi=70, lo=32, life_days=5):
             else: out.append((t[i], ext)); st = 0
     return out, pd.Timedelta(days=life_days)
 
-def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0, life_days=5, comm=0.10, sides=(1, -1)):
+def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0, life_days=5, comm=0.10, sides=(1, -1), mamode='touch', first='touch', tgt='rr'):
     LN, life = lines_m5(m1, hi=hi, life_days=life_days)
     b = m1.resample(f'{tf}min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last', sp='first')).dropna()
     O, H, L, C, SP = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'sp')); tb = b.index; n = len(O)
@@ -42,8 +42,12 @@ def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0,
         if not known.any(): continue
         for d in sides:
             col = (C[a:i + 1] > O[a:i + 1]).all() if d == 1 else (C[a:i + 1] < O[a:i + 1]).all()
-            if not col or not all(L[j] <= M[j] <= H[j] for j in range(a, i + 1)): continue
-            touch = lp[known][(L[a] - tol <= lp[known]) & (lp[known] <= H[a] + tol)]
+            if not col: continue
+            if mamode == 'touch' and not all(L[j] <= M[j] <= H[j] for j in range(a, i + 1)): continue
+            if mamode == 'side' and not all((C[j] - M[j]) * d > 0 for j in range(a, i + 1)): continue
+            if mamode == 'any' and not (all((C[j] - M[j]) * d > 0 for j in range(a, i + 1)) or all(L[j] <= M[j] <= H[j] for j in range(a, i + 1))): continue
+            if first == 'cross': touch = lp[known][((O[a] - lp[known]) * d < 0) & ((C[a] - lp[known]) * d > 0)]
+            else: touch = lp[known][(L[a] - tol <= lp[known]) & (lp[known] <= H[a] + tol)]
             if len(touch) == 0: continue
             line = touch.min() if d == 1 else touch.max()
             ext = min(L[a:i + 1].min(), line) if d == 1 else max(H[a:i + 1].max(), line)
@@ -59,10 +63,13 @@ def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0,
             risk = max(abs(e - ext) + 1.0, 5.0)
             if risk > cap: continue
             stop, T = e - d * risk, e + d * rr * risk
+            if tgt == 'line':
+                nxt = lp[known][(lp[known] - e) * d > risk]
+                if len(nxt): T = nxt.min() if d == 1 else nxt.max()
             hs = (ml[j0:] <= stop) if d == 1 else (mh[j0:] + ms[j0:] >= stop)
             ht = (mh[j0:] >= T) if d == 1 else (ml[j0:] + ms[j0:] <= T)
             ks = int(np.argmax(hs)) if hs.any() else 10**9; kt = int(np.argmax(ht)) if ht.any() else 10**9
             if ks == kt == 10**9: continue
             if ks <= kt: out.append((mt[j0], mt[j0 + ks], -risk - comm)); busy = j0 + ks
-            else: out.append((mt[j0], mt[j0 + kt], rr * risk - comm)); busy = j0 + kt
+            else: out.append((mt[j0], mt[j0 + kt], abs(T - e) - comm)); busy = j0 + kt
     return [(pd.Timestamp(x), pd.Timestamp(y), float(p)) for x, y, p in out]
