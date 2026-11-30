@@ -150,3 +150,4 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - 29 Oct 12:05 M5 BUY at 4028.12 line: NOT valid. Price had already reached the 4025 line (11:30 low 4024.28) before it,
   so 4025 is the most recent point of interest and it invalidates 4028 (owner). Confirming: active line = the line price
   touched last, among close lines?
+- CONFIRMED: among close lines, the line PRICE TOUCHED LAST counts (it invalidates the others nearby).
