@@ -205,3 +205,5 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
 - M1 VERSION (owner: lines from M1 RSI, signals M1 then M5, breakout, TP 10 pips = $1; `research/owner_m1_breakout.py`),
   1 Oct - 25 Nov: TP $1 loses with every stop: SL1 -$548 (44% win), SL2 -$420, SL3 -$286, SL5 -$176 (84% win, min $224),
   SL10 -$176 (91% win). Other: SL5/TP5 +$37, SL10/TP20 +$34. Every week negative at TP $1 / SL $5 except 2.
+- Owner: "10 pips" = $10. M1 breakout TP $10, 1 Oct - 25 Nov: SL5 +$194 (865 tr, 35% win, min $163) | SL10 -$209 |
+  SL15 +$163 | SL20 +$265 (345 tr, 70% win, min $337) | SL30 -$176. Oct loses, Nov wins.
