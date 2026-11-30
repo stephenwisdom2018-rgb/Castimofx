@@ -2302,3 +2302,7 @@ Alone (0.01): cost per trade $0 / $0.30 / $0.60 -> 2026 $7,154 / $6,518 / $5,881
 With our full bot (Robust+ + legs + 3-green + chain, AP cost $0.30): 2026 ours $12,224 (min $747) + AP -> $18,741 (min $1,142,
 worst week -$740); 2025 ours $1,872 (min $773) -> $3,874 (min $901). Weekly correlation ~0 (0.05 / -0.07); APOSTLE was green
 in 5 of our 9 red weeks (2026) and 5 of 7 (2025). It diversifies: combined min balance far below the sum.
+APOSTLE 4 trades by hour/day/type (2026, $0.30 cost): losing hours 11 (-$323), 17 (-$740), 19 (-$427), 23 (-$192); best 22h
+(+$1,322), 15h (+$1,100), 3h (+$727), 5h (+$704). Mondays -$3,133 in 2026 (but +$877 in 2025). Pullback entries $4,499, trend-start
+$1,916; 1st-4th stacked trade all positive. Skip hours 11,17,19 (blockhours): 2026 $6,947 (min $1,447, worst week -$430)
+vs now $6,518 (min $1,581, -$530); 2025 $2,100 vs $2,002.
