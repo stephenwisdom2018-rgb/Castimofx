@@ -186,3 +186,7 @@ same side ignored, opposite at the open trade's line / lines its move passed = b
 | 20 (40) | 134 | 23% | -$8 | $269 |
 Weeks (TP 20): Oct 1-4 -51, Oct 5 +17, Oct 12 -127, Oct 19 +8, Oct 26 +58, Nov 2 +8, Nov 9 +128, Nov 16 +28, Nov 23-25 -1.
 Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 21:15 BUY stopped 2 min later by $0.48.
+- NO STOP / NO TARGET, only the opposite signal closes (simulate(sl=1e6, tp=1e6)): 1 Oct - 25 Nov: 13 closed trades ALL
+  lost (-$295, Oct 1-19), then a SELL from 19 Oct 21:35 at 4144.32 never got a valid BUY -> still open on 25 Nov at
+  3447 = +$697 open (worst against it -$11). Total +$402, min balance ~$310. The "lines the trade's move passed give no
+  opposite signal" rule blocks almost every buy once price trends far; needs the owner's check.
