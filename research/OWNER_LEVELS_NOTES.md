@@ -157,3 +157,6 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
   enter on the 2nd), M5 or M15 ("15 may not work, test it twice"). With-trend signals: take at once.
 - Owner's 29 Oct sells at 4025 = ours: M5 14:40-14:50 red, entry 4018.91 at 14:55; M15 17:45-18:15 red, entry 4014.14 at 18:30.
 - "Tested twice" = 2 signals at the SAME point (same line); timeframe can differ.
+- RULE: once a line has CONFIRMED the trend (the running trade's move went through it = continuation), we do NOT look
+  for signals at that line again. 29 Oct: the 09:45 SELL went down through 4028 and 4025 -> the 11:10 / 12:15 BUYs at
+  those lines are ignored; the SELL keeps running.
