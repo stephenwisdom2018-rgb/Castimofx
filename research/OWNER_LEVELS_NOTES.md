@@ -137,3 +137,7 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - Yearly SL/TP test had a FAULT: it did not switch on a valid opposite signal (rule 9); an open trade blocked new ones.
 - M5 BUY 08:45 (green 08:30-08:40, 1st touched 4025.03 + MA): owner says NOT valid - the candles ran into another line
   (4028.07) close above, "which invalidates the other one". Exact rule being confirmed.
+- Owner (30 Nov, after 29 Oct check): KEEP ALL LINES (none die; check each on M5 and M15). A trade ends only when a valid
+  signal forms at ANOTHER line in the opposite direction (however close the lines are). If no signal forms, the previous
+  (dominant) signal stays. A new same-side signal while a trade runs = no new entry.
+- Asked: (1) "touches the line and the RSI" = MA10? (2) candles 2-3 fully above MA (buy) / below (sell), not touching?
