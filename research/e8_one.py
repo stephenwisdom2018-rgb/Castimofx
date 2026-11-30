@@ -38,3 +38,27 @@ if __name__ == '__main__':
         print(DS.Y, f'lot 0.0{units} daystop {ds}%', 'PASS', len(ps), 'FAIL trail', sum(s == 'FAIL trail' for s, _ in R),
               'FAIL day', sum(s == 'FAIL day' for s, _ in R), 'open', sum(s == 'open' for s, _ in R), '/', len(R),
               'median days to pass', np.median(ps) if ps else None, 'average', round(float(np.mean(ps)), 1) if ps else None, 'min', min(ps) if ps else None, 'max', max(ps) if ps else None, flush=True)
+
+def consistency(t0, units=1, days=30, daystop=3.0, start=10000.0, trail=600.0, dmax=400.0):
+    """Funded (performance) phase from t0 for `days` calendar days: daily closed profit, fail rules as above.
+    Returns total profit, best day, best-day share of the total (E8: must be <= 40%), or the fail."""
+    b = start; peak = b; pend = []; day = None; dcl = 0.0; stopped = False; daily = {}; t1 = t0 + pd.Timedelta(days=days)
+    def close_until(e):
+        nonlocal b, peak, dcl, stopped
+        while pend and pend[0][0] <= e:
+            xx, pp = heapq.heappop(pend); b += pp; dcl += pp; daily[xx.date()] = daily.get(xx.date(), 0) + pp
+            if not stopped and dcl <= -daystop / 100 * start:
+                cut = dcl + daystop / 100 * start; b -= cut; daily[xx.date()] -= cut; dcl = -daystop / 100 * start; pend.clear(); stopped = True
+            if b <= peak - trail or dcl <= -dmax: return 'FAIL'
+            peak = max(peak, b)
+        return None
+    for e, x, p, k in LD.TR:
+        if e < t0: continue
+        if e >= t1: break
+        if close_until(e): return dict(fail=True)
+        if e.date() != day: day = e.date(); dcl = 0.0; stopped = False
+        if stopped: continue
+        heapq.heappush(pend, (x, p * units))
+    if close_until(t1): return dict(fail=True)
+    tot = b - start; best = max(daily.values()) if daily else 0
+    return dict(fail=False, total=round(tot), best=round(best), share=round(100 * best / tot) if tot > 0 else None)

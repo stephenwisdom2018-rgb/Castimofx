@@ -2251,3 +2251,7 @@ $200 vs $300 (29 Nov), blown = Monday starts that reach $0 by the end of the dat
 | 0.01, day stop 2% | 39 / 4 / 4 | 18 | 10 / 12 / 4 | 56 |
 | 0.02, day stop 3% | 28 / 18 / 1 | 8 | 11 / 12 / 3 | 28 |
 All fails are the $600 dynamic drawdown (never the day limit). Use 0.01 (InpPropShare 6 -> $600 -> 0.01). Consistency 40% not modelled.
+E8 40% consistency (funded phase, 0.01, day stop 3%, starts every Monday 2026, `e8_one.consistency`):
+after 14 days: 43 starts, 2 failed DD, 4 in loss, best day <= 40%: 8, best day > 40%: 29 (hard).
+after 30 days: 43 starts, 4 failed DD (Oct starts), 0 in loss, best day <= 40%: 35, > 40%: 4 (Jan 5, Aug 10, Aug 24, Aug 31).
+-> Ask for a payout after ~30 days, not after 1-2 weeks. Typical 30-day profit ~$1,000-$2,600 on $10K at 0.01.
