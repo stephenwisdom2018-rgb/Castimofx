@@ -2312,3 +2312,8 @@ Swing-level line (pivot k bars), price sweeps past it with RSI <= 32 (>= 68), th
 the SMA -> enter next bar; stop $1 beyond the sweep (min $5, cap $20); target rr x risk or the next level. 288 settings, 2026:
 best M5, k 6, RSI 32, window 12, SMA 20, 5R: +$1,578 (292 trades, 23% win, min bal $509). Most good settings +$950-$1,070.
 M15 weaker. Real but small edge (it is close to the bot's own main sweep/reclaim logic) -> ~15x below the $24,000 rule.
+
+## Owner's idea: 3 CANDLES ON A RSI SWING LINE (30 Nov 2026, `research/three_line.py`) - REJECTED
+Lines = M5 RSI <= 32 swing lows / >= 70 swing highs. 3 same-colour candles, the first touching a line, all 3 through SMA 10;
+entry next bar or a limit back at the line; stop beyond the pattern (min $5, cap $25); 2R/3R/5R. 48 settings, 2026, 0.01:
+M5 -$441 to -$1,180 (all lose); M15 best +$467 (175 trades); M30 best +$199; H1 best +$439 (24 trades). No edge.
