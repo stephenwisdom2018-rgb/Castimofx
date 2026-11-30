@@ -37,4 +37,4 @@ if __name__ == '__main__':
         ps = [d for s, d in R if s == 'PASS']
         print(DS.Y, f'lot 0.0{units} daystop {ds}%', 'PASS', len(ps), 'FAIL trail', sum(s == 'FAIL trail' for s, _ in R),
               'FAIL day', sum(s == 'FAIL day' for s, _ in R), 'open', sum(s == 'open' for s, _ in R), '/', len(R),
-              'median days to pass', np.median(ps) if ps else None, flush=True)
+              'median days to pass', np.median(ps) if ps else None, 'average', round(float(np.mean(ps)), 1) if ps else None, 'min', min(ps) if ps else None, 'max', max(ps) if ps else None, flush=True)
