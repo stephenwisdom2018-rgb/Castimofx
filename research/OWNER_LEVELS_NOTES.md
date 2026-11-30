@@ -202,3 +202,6 @@ Differences vs owner on 28 Oct: extra 20:40 BUY at an old line he did not draw; 
   stop $10): TP20 -$464 (1,243 tr, min $1,092) | TP30 -$355 | TP40 -$184 (939 tr, 20% win, min $1,155).
   TP40 months: Jan +26, Feb -392, Mar -474, Apr -100, May +38, Jun +133, Jul -29, Aug +243, Sep +111, Oct -156, Nov +416.
   Only November (the month we tuned on) is strong; Feb-Mar lose big.
+- M1 VERSION (owner: lines from M1 RSI, signals M1 then M5, breakout, TP 10 pips = $1; `research/owner_m1_breakout.py`),
+  1 Oct - 25 Nov: TP $1 loses with every stop: SL1 -$548 (44% win), SL2 -$420, SL3 -$286, SL5 -$176 (84% win, min $224),
+  SL10 -$176 (91% win). Other: SL5/TP5 +$37, SL10/TP20 +$34. Every week negative at TP $1 / SL $5 except 2.
