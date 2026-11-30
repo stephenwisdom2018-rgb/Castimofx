@@ -2261,3 +2261,5 @@ E8 $10K funded, 0.01 vs 0.02 (accounts LOST = $600 dynamic DD or $400 day): 30 d
 E8 $50K funded at 0.05 (trail $3,000, day $2,000, 30 days, day stop 3%): 2026 lost 4/43 (October starts), median +$6,600
 (avg $6,990, min $505, max $13,045), 40% rule OK 35/39. 2025 lost 3/22 (mid May-early Jun starts), median +$1,412 (avg $1,994,
 one -$1,425), rule OK 7/19. Same % results as $10K at 0.01, x5.
+E8 $50K challenge (target $4,500, trail $3,000, day $2,000): 0.05 -> 2026 pass 39/47 avg 19 days, 2025 9/26 avg 56;
+0.10 -> 2026 pass 28/47 avg 7 days, 2025 11/26 avg 25. Identical % to $10K at 0.01 / 0.02.
