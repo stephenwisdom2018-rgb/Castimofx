@@ -58,7 +58,7 @@ def signal(B, line, t0, t1):
                 if ok: return (ix[a + 2] + pd.Timedelta(minutes=tf), tf, d, c[a + 2], ix[a])
     return None
 
-def run(m1, S, E, near=10.0, days=60, window_h=3):
+def run(m1, S, E, near=10.0, days=60, window_h=3, visit='away5'):
     B = {5: bars(m1, 5), 15: bars(m1, 15)}; b5 = B[5]; lines = make_lines(b5, near)
     S, E = pd.Timestamp(S), pd.Timestamp(E); sigs = []
     rsi = pd.Series(W.rsi(b5.c.to_numpy()), index=b5.index)
@@ -67,13 +67,20 @@ def run(m1, S, E, near=10.0, days=60, window_h=3):
         r = rsi.loc[tt]
         for kind, p, et, ready in active_lines(lines, tt, near, days):
             key = (round(p, 2), et)
-            if key not in armed: armed[key] = [True, True]  # a ready line is armed (its RSI swing is finished)
             touch = row.l <= p <= row.h
-            st = armed[key]
-            if not (st[0] and st[1]):                       # rule 14: RSI finished a swing AND price left the line
-                if r >= 68 or r <= 32: st[0] = True
-                if not touch: st[1] = True
-                continue
+            if visit == 'away5':                            # run 5 way: a new visit after price was >= $5 away
+                if key not in armed: armed[key] = [False, True]
+                st = armed[key]
+                if not st[0]:
+                    st[0] = row.l > p + 5 or row.h < p - 5; st[1] = True
+                    continue
+            else:                                           # rule 14 way: RSI finished a swing AND price left the line
+                if key not in armed: armed[key] = [True, True]
+                st = armed[key]
+                if not (st[0] and st[1]):
+                    if r >= 68 or r <= 32: st[0] = True
+                    if not touch: st[1] = True
+                    continue
             if touch:
                 armed[key] = [False, False]                 # rule 13: one visit = one (first) signal
                 s = signal(B, p, tt, tt + pd.Timedelta(hours=window_h))
