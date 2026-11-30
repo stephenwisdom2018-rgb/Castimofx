@@ -15,6 +15,8 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 5. Confirmation at the line: 3 GREEN candles -> BUY, 3 RED candles -> SELL; the first candles that form AT the line.
    MA10 rule (confirmed 30 Nov): BUY candles THROUGH or ABOVE the MA; SELL candles THROUGH or BELOW the MA.
    A signal away from any swing line is NOT a trade (wait until price reaches the swing line).
+   FIRST CANDLE RULE (confirmed 30 Nov): the 1st of the 3 candles must touch BOTH the MA10 and the swing line.
+   Candles 2 and 3 may also touch the MA (optional). 3 red candles under the MA that do not start at line + MA = no sell.
 6. Look on M5 first; if no signal on M5, flip to M15 (same M5 line; RSI levels do not matter on M15).
    Whatever comes first is taken.
 7. Entry at the close of the 3rd candle.
@@ -34,7 +36,7 @@ Prices: owner uses HFM XAUUSDr (MT4 / mobile); our data is HFM XAUUSDb (about $1
 | 4 Nov ~09:45-10:30 and 18:55 (my signals) | - | NO TRADE: no swing line there; wait for price to reach the 29 Oct swing high 4068.59 |
 | 4 Nov ~19:10-19:30 M5 | 4068.59 | BUY (owner's blue 'Buy'): first candles at the line green, through/above MA (to confirm) |
 | 20 Nov | - | there is NO sell on 20 Nov (my early list was wrong) |
+| 20 Nov 20:35-21:00 M5 | 3514.19 | NO SELL: 3 red under the MA, but the 1st candle did not touch MA AND line together; next group mixed -> then M15 BUY ~22:00 |
 
 ## Open questions for the owner
 - 5 Nov ~02:00: green candles broke up through 4068.59 - why no buy?
-- 20 Nov 20:35-20:50 M5: my count saw 3 red candles at 3514 - owner says M5 had nothing. What is on M5?
