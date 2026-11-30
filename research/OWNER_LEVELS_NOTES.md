@@ -118,3 +118,13 @@ treat as a first look, not proof. Owner says many of the losses "are not true" -
 Double-lot M15 re-entry after an M5 loss (owner, `research/owner_levels_double.py`, Nov 1-25, 0.01 base):
 SL10/TP20 +$107 -> +$177 (5 doubles, 3 won, drop $61 -> $81); SL10/TP60 +$367 -> +$387 (6 doubles, 2 won);
 SL12/TP24 +$105 -> +$93; SL15/TP30 +$208 -> +$147 (3 doubles, 0 won); SL15/TP45 +$298 -> +$237. Mixed, only 3-6 trades.
+
+## All data (Jan - 25 Nov 2026), run 5 rules, stop $10 (`research/owner_levels_year.py`, `owner_2026_signals_run5.csv`)
+| target | trades | win % | net | biggest drop |
+| $20 | 615 | 32% | -$362 | -$594 |
+| $30 | 586 | 24% | -$279 | -$717 |
+| $40 | 563 | 21% | +$114 | -$528 |
+| $60 | 530 | 15% | +$37 | -$716 |
+SL10/TP20 months: Jan -24, Feb +12, Mar -218, Apr -55, May -126, Jun +155, Jul -6, Aug -175, Sep -66, Oct +34, Nov +107.
+=> November (the month we tuned on) is the best; the other months are mostly negative. The rules as coded do not yet
+capture the owner's eye outside November. Next: check a losing month (e.g. March or August) by eye with the owner.
