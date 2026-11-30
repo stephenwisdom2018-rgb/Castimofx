@@ -80,3 +80,7 @@ Nov 1-25: 60 signals; +$10 within 4 h 60%, +$20 37%. Stop-and-reverse (no TP/SL 
 Best hours (HFM): 00-02 (62-70% win at $10, few signals: 68), 12 (58%), 14 (56%), 16 (54%), 23 (58%).
 Worst hours: 11 (38%), 17 (42%), 18 (38%), 21 (40%), 05 (42%), 09 (44%), 13 (44%). M15 52% vs M5 47%; SELL 53% vs BUY 44%.
 => Overall about a coin flip; the 80% is not there yet. Hours help a little.
+
+## Run 5 (30 Nov): + forget lines between the recent swing high and low (`research/owner_nov_signals_v5.csv`)
+Nov 1-25: 29 signals (was 60). +$10 within 4 h: 72% (was 60%), +$20: 48% (was 37%).
+Stop-and-reverse (no TP/SL yet): 14 trades, +$298 at 0.01 (biggest: 17-21 Nov sell +$320, 9-12 Nov sell +$237).
