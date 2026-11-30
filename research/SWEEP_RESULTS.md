@@ -2325,3 +2325,6 @@ either rule, 5R: 2026 +$1,067 (643 trades, 19% win, min bal $574); months -123, 
 Touch versions and 3R lose when combined. Still ~22x below the $24,000 rule.
 3-candle line v4 (owner: keep a memory of the levels): line life 5 / 10 / 20 / 40 / 90 days, M5 then M15. Best per life
 (2026): 5 d +$1,067 (break, 5R) / 10 d +$89 / 20 d +$144 / 40 d -$72 / 90 d -$35. Older lines make it WORSE (more weak signals).
+3-candle line v5 (owner: strong lines tested several times): only lines with >= 2 / 3 RSI swing points within $1-$3,
+M5 then M15, 72 settings 2026: best 2+ hits within $2, 5-day lines, break, 5R: +$1,233 (435 trades, min bal $435);
+3+ hits: +$1,198 (280 trades, min bal $248). A bit better and safer than all lines (+$1,067, min $574), still ~20x below $24,000.

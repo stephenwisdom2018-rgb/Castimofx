@@ -27,7 +27,7 @@ def lines_m5(m1, hi=70, lo=32, life_days=5):
             else: out.append((t[i], ext)); st = 0
     return out, pd.Timedelta(days=life_days)
 
-def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0, life_days=5, comm=0.10, sides=(1, -1), mamode='touch', first='touch', tgt='rr'):
+def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0, life_days=5, comm=0.10, sides=(1, -1), mamode='touch', first='touch', tgt='rr', minhits=1, hitd=2.0):
     LN, life = lines_m5(m1, hi=hi, life_days=life_days)
     b = m1.resample(f'{tf}min', label='left', closed='left').agg(dict(o='first', h='max', l='min', c='last', sp='first')).dropna()
     O, H, L, C, SP = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'sp')); tb = b.index; n = len(O)
@@ -48,6 +48,8 @@ def run(m1, S, E, tf=15, hi=70, tol=0.5, entry='now', wait=12, rr=3.0, cap=25.0,
             if mamode == 'any' and not (all((C[j] - M[j]) * d > 0 for j in range(a, i + 1)) or all(L[j] <= M[j] <= H[j] for j in range(a, i + 1))): continue
             if first == 'cross': touch = lp[known][((O[a] - lp[known]) * d < 0) & ((C[a] - lp[known]) * d > 0)]
             else: touch = lp[known][(L[a] - tol <= lp[known]) & (lp[known] <= H[a] + tol)]
+            if minhits > 1 and len(touch):
+                kp = lp[known]; touch = np.array([x for x in touch if (np.abs(kp - x) <= hitd).sum() >= minhits])
             if len(touch) == 0: continue
             line = touch.min() if d == 1 else touch.max()
             ext = min(L[a:i + 1].min(), line) if d == 1 else max(H[a:i + 1].max(), line)
