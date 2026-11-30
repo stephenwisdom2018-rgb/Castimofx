@@ -115,3 +115,6 @@ Run 5 signals: 28 trades, 13 wins / 15 losses (46%), net +$107, biggest drop -$6
 SL/TP grid on run 5 (Nov 1-25, 0.01, `research/owner_levels_sltp_grid.py`): best SL $10 / TP $60 +$367 (26 trades, 35% win,
 drop $61); SL $5 / TP $60 +$322 (drop $41); SL $15 / TP $30 +$208 (52% win); SL $10 / TP $20 +$107. Only 1 month / ~26 trades:
 treat as a first look, not proof. Owner says many of the losses "are not true" -> check them on charts.
+Double-lot M15 re-entry after an M5 loss (owner, `research/owner_levels_double.py`, Nov 1-25, 0.01 base):
+SL10/TP20 +$107 -> +$177 (5 doubles, 3 won, drop $61 -> $81); SL10/TP60 +$367 -> +$387 (6 doubles, 2 won);
+SL12/TP24 +$105 -> +$93; SL15/TP30 +$208 -> +$147 (3 doubles, 0 won); SL15/TP45 +$298 -> +$237. Mixed, only 3-6 trades.
