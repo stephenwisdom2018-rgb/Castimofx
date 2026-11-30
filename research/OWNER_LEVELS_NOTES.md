@@ -160,3 +160,13 @@ capture the owner's eye outside November. Next: check a losing month (e.g. March
 - RULE: once a line has CONFIRMED the trend (the running trade's move went through it = continuation), we do NOT look
   for signals at that line again. 29 Oct: the 09:45 SELL went down through 4028 and 4025 -> the 11:10 / 12:15 BUYs at
   those lines are ignored; the SELL keeps running.
+
+## 28 Oct 2026 check (owner chart, M5 19:30-00:35)
+- Owner lines 4070.82 / 4060.26 / 4028.07 = ours 4070.85 (28 Oct 02:10 high) / 4060.09 (28 Oct 14:25 high) / 4028.12.
+- BUY 1: M5 20:30-20:40 green (1st touches 4028 + MA), entry 4054.87 at 20:45 -> stop hit. Code had it.
+- BUY 2: M5 21:00-21:10 green (21:00 low 4027.38 touches 4028.12 + MA), entry 4051.04 at 21:15. Code MISSED it (the $10
+  "newest line wins" rule had deleted 4028.12) -> fixed by keeping all lines. Owner: after a stop, the 2nd buy can be
+  bigger (double / +more) to recover.
+- 21:55 BUY at 4060 = same side while buying -> ignored. 4070.82 (old zone): no sell signal, not tested twice -> no trade.
+- SELL at 4060.26 (line still valid because the old zone gave nothing): ours M15 00:15-00:45 red, entry 4052.01 at 01:00.
+  (M5 00:15 touched the line but not the MA.) Asked owner: M5 or M15.
