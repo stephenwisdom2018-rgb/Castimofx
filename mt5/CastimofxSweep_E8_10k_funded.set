@@ -1,0 +1,26 @@
+; Castimofx Sweep EA v1.30 - E8 One $10K FUNDED (owner's own account only)
+; Challenge: fixed 0.02 lot. Funded: InpFixedLot=0 -> prop lot 0.01 (6% of $10,000 = $600 -> 0.01).
+; Prop stops: close all + pause at -3% ($300) in a day; stop trading at -5% ($500) from the start.
+InpAccount=1
+InpVersion=4
+InpQuality=true
+InpDayRule=true
+InpDayTarget=20.0
+InpLegs=true
+InpLotPer=500.0
+InpLadder=true
+InpAllAt300=false
+InpG3=true
+InpChain=true
+InpSafeLot=false
+InpBrokerUTC=-99
+InpBrokerDST=true
+InpPropStart=10000.0
+InpPropShare=6.0
+InpPropDailyStop=3.0
+InpPropMaxStop=5.0
+InpMagic=26112601
+InpWarmDays=31
+InpTrade=true
+InpLog=true
+InpFixedLot=0.0
