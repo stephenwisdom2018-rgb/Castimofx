@@ -301,3 +301,6 @@ Not asked yet: the circled mark near C on the drawing.
   a 20 Nov line). Now real 24 h. Setups now keep the A/B/C/E points. Best combo after the fix: 2026 254 trades, 69% win,
   +$1,517, min balance $166 | Nov 17 trades, 12 wins, +$66, min $90 | 2025 Jan-Jul 71 trades, 70%, +$447, min $149.
   Nov list with A-E points checked; gap fills at the 01:00 reopen are real (19 Nov sell stop 3742.90 filled 3728.12).
+- SMALLER STOPS (best combo setups, 2026 / 2025 Jan-Jul net): stop 5: -$79..+$74 / +$23..+$104 | stop 8 trail 8:
+  +$415 / +$127 | stop 10 trail 10: +$468 / +$299 | stop 10 TP 30: +$400 / +$321 | stop 12 trail 12: +$717 (53% win,
+  min $217) / +$286 | stop 20 trail 10: +$1,289 / - | stop 30 trail 10: +$1,517 / +$447. Wider stop = more profit.
