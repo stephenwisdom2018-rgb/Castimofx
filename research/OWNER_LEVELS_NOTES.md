@@ -264,3 +264,7 @@ Not asked yet: the circled mark near C on the drawing.
         +5: 539 @57% | +10: 578 @57%.
   2025 (Jan-Jul): first only 49 @53% (fake 45-49%) | +2 re-entries 103 @51% (fake 48-49%) | +5/+10: 108 @53%.
   => the line adds ~3-5 points over a fake line; re-entries add trades but lower the win %. 2025 much weaker than 2026.
+- PULLBACK FROM E (counter-trade back to B; `research/owner_e_pullback.py`, +$5/+$10/+$20 first):
+  2026: RSI hook (129) 53/44/49 | 3 red (102) 45/41/43 | strong bear (129) 58/47/47; reaches the B line first 43-50%.
+  2025: hook (38) 39/34/53 | 3 red (35) 40/40/46 | strong (42) 48/48/57. Mostly WORSE than chance: the move from C
+  through B to E is strong, trading against it loses. Only a quick +$5 after a strong bear candle (58% 2026, 48% 2025).
