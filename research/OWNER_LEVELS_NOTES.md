@@ -297,3 +297,7 @@ Not asked yet: the circled mark near C on the drawing.
 - EXTRA ENTRIES BETWEEN THE B LINE AND P (take-profit point) (`research/owner_af_zoneP.py`; triggers RSI dip 40 hook,
   3 green with MA, hammer, MA touch; stop under B, target P): every style LOSES in all 3 periods (-$1,100 to -$8,300
   total). +$5/+$10/+$20 first: 2026 47-51%, 2025 45-53% = coin toss. The zone between B and P is not fertile in the data.
+- PRECISION FIX (Nov check): the 24 h waiting window counted M1 bars, so over a weekend it lasted ~3 days (23 Nov sell used
+  a 20 Nov line). Now real 24 h. Setups now keep the A/B/C/E points. Best combo after the fix: 2026 254 trades, 69% win,
+  +$1,517, min balance $166 | Nov 17 trades, 12 wins, +$66, min $90 | 2025 Jan-Jul 71 trades, 70%, +$447, min $149.
+  Nov list with A-E points checked; gap fills at the 01:00 reopen are real (19 Nov sell stop 3742.90 filled 3728.12).
