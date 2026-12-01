@@ -20,7 +20,9 @@ def swings(b, lo, hi):
             if r[i] <= lo: out.append(('high', ext, et)); st, ext, et = -1, L[i], t[i]
     return out, r
 
-def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0):
+def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0, reentry=0, away=5.0, skip=((12, 15), (20, 23)), shift=0.0):
+    """reentry=n: after an entry, up to n more entries at the same line, each after price went `away` $ our way first.
+    skip: server hours (from, to incl.) with no entries."""
     b = O.bars(m1, tf); sw, r = swings(b, lo, hi)
     h, l = b.h.to_numpy(), b.l.to_numpy(); sp = m1.sp.reindex(b.index).fillna(0).to_numpy(); t = b.index
     out = []; S, E = pd.Timestamp(S), pd.Timestamp(E); nb = max_h * 60 // tf
@@ -30,19 +32,29 @@ def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0):
         ok = (A_[0] == 'low' and C_[1] < A_[1] - ac_min and E_[1] > B_[1]) if d == 1 else \
              (A_[0] == 'high' and C_[1] > A_[1] + ac_min and E_[1] < B_[1])
         if not ok or not (S <= E_[2] < E): continue
-        line, cc = B_[1], C_[1]; j = t.searchsorted(E_[2]) + 1; j_end = min(j + nb, len(t)); under = rsi_ok = False
+        line, cc = B_[1] + shift, C_[1]; j = t.searchsorted(E_[2]) + 1; j_end = min(j + nb, len(t)); under = rsi_ok = False
+        left = [reentry]
+        def _again(j, line=line, d=d, j_end=j_end):            # wait until price is `away` $ our way, then re-arm
+            if left[0] <= 0: return j_end
+            left[0] -= 1; k = j + 1
+            while k < j_end and not ((d == 1 and h[k] >= line + away) or (d == -1 and l[k] <= line - away)): k += 1
+            return k + 1
         while j < j_end:
             if (d == 1 and l[j] < cc) or (d == -1 and h[j] > cc): break
             if not under and ((d == 1 and l[j] + sp[j] <= line) or (d == -1 and h[j] >= line)):
-                if rsi_ok: out.append((t[j], d, line, 'at line')); break
+                if rsi_ok:
+                    out.append((t[j], d, line, 'at line')); j = _again(j); under = False; continue
                 under = True; j += 1; continue
             if (d == 1 and r[j] <= flo) or (d == -1 and r[j] >= 100 - flo): rsi_ok = True
             if under and rsi_ok and ((d == 1 and h[j] + sp[j] >= line) or (d == -1 and l[j] <= line)):
                 if not ((d == 1 and r[j] <= flo) or (d == -1 and r[j] >= 100 - flo)):
-                    out.append((t[j], d, line, 'after F')); break
+                    out.append((t[j], d, line, 'after F')); j = _again(j); under = False; continue
             j += 1
     df = pd.DataFrame(out, columns=['t', 'd', 'line', 'how'])
-    if len(df): df = df[~(df.t.dt.hour.between(12, 15) | (df.t.dt.hour >= 20))]
+    if len(df):
+        bad = np.zeros(len(df), bool)
+        for a, z in skip: bad |= df.t.dt.hour.between(a, z).to_numpy()
+        df = df[~bad]
     return df
 
 def score(m1, df):

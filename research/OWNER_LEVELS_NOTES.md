@@ -257,3 +257,10 @@ Not asked yet: the circled mark near C on the drawing.
   base M1 swings 32/68: 74 @64% / 65 @60% | M1 35/65: 89 @65% / 72 @62% (more AND better) | 30/70: 50 @52% / 59 @59% |
   38/62: 65/52 | 40/60: 59/49 | M2 54/57 | M3 50/60 | M5 10 @60% / 17 @65% | wait 48 h 61/61 | C >= $3: 58/59 | F RSI 35: 57/56.
   UNION M1 35/65 + M3 35/65 + M5 (5-min dedupe): 125 @66% / 106 @61% = 231 setups (~21/month), ~64%.
+- RE-ENTRIES at the same line (owner_af_more reentry=n: after price went `away` $ our way, next touch of the line).
+  A first version gave 80% but it was a BUG (after an "after F" entry it bought at the line while price was $10 above
+  it); fixed (under reset). Fake-line check (line moved +-$8) added. +$20 before -$20, real vs fake:
+  2026: first entries only 161 @64% (fake 59-60%) | +2 re-entries ($10 away, skip 13-15) 416 @60% (fake 56-57%) |
+        +5: 539 @57% | +10: 578 @57%.
+  2025 (Jan-Jul): first only 49 @53% (fake 45-49%) | +2 re-entries 103 @51% (fake 48-49%) | +5/+10: 108 @53%.
+  => the line adds ~3-5 points over a fake line; re-entries add trades but lower the win %. 2025 much weaker than 2026.
