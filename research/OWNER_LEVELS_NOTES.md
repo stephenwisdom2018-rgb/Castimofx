@@ -231,3 +231,9 @@ Lists: owner_sweep_back_low.csv / owner_sweep_back_entry.csv. Asked owner which 
   (`owner_sweep_back_run3.py`, finish=70). 2026: run $20 only 112 setups 50/50/46% | RSI 70 only 55 setups 44/40/38% |
   RSI 70 + $20: 54 setups 44/41/37% | RSI 68: 67 setups 46/45/46%. Worse than chance. 22 Oct example: RSI only 63 before
   the return -> not taken under this rule.
+
+## Owner idea 1 Dec 2026: M1 A-B-C-D-E-F drawing (`research/owner_abcdef.py`, run `owner_abcdef_run.py`)
+BUY: A low (RSI<=30), B high (RSI>=70) = line, C low below A (RSI<=30), D breaks up through B, E high above B (RSI>=70),
+F pullback UNDER the B line with RSI<=30, BUY when price comes back up to the B line. SELL mirror. Cancel below C.
+Zone check 2026 Jan-Nov: 298 setups (~27/month); +$5/-$5 50% (chance 49%), +$10/-$10 50% (48%), +$20/-$20 54% (49%).
+Not asked yet: the circled mark near C on the drawing.
