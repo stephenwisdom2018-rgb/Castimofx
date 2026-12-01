@@ -7,7 +7,8 @@ import numpy as np, pandas as pd
 import research.apostle as A, research.owner_af_more as M, research.owner_af_run as R
 K = dict(lo=35, hi=65, skip=((12, 15),), ac_min=3, reentry=2, away=10)
 
-def run(m1, st, tries=2, buf=3.0, cancel_c=True, sl=30.0, trail=10.0, arm=20.0, comm=0.10):
+def run(m1, st, tries=2, buf=3.0, cancel_c=True, sl=30.0, trail=10.0, arm=20.0, comm=0.10, fmin=0.0, fmax=1e9):
+    """fmin/fmax: use the F stop only when its distance is between fmin and fmax $; otherwise the fixed $sl stop."""
     mh, ml, mo, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.o.to_numpy(), m1.sp.to_numpy(), m1.index
     busy = -1; rows = []
     for r in st.itertuples():
@@ -15,7 +16,8 @@ def run(m1, st, tries=2, buf=3.0, cancel_c=True, sl=30.0, trail=10.0, arm=20.0, 
         if j <= busy: continue
         d, e, line = r.d, r.e, r.line; jE = mt.searchsorted(r.E[2]); jend = mt.searchsorted(r.E[2] + pd.Timedelta(hours=24))
         ext = lambda a, b: (ml[a:b].min() if d == 1 else (mh[a:b] + ms[a:b]).max())
-        stop = (ext(jE, j) - d * buf) if (r.how == 'after F' and j > jE) else e - d * sl
+        pick = lambda st_, e_: st_ if fmin <= abs(e_ - st_) <= fmax else e_ - d * sl
+        stop = pick(ext(jE, j) - d * buf, e) if (r.how == 'after F' and j > jE) else e - d * sl
         left = tries
         while True:
             best = e; worst = 0.0; k = j; px = None
@@ -39,7 +41,7 @@ def run(m1, st, tries=2, buf=3.0, cancel_c=True, sl=30.0, trail=10.0, arm=20.0, 
                     ok = not (12 <= mt[q].hour <= 15); break
                 q += 1
             if not ok: break
-            j = q; e = max(line, mo[q] + ms[q]) if d == 1 else min(line, mo[q]); stop = ext(jE, q) - d * buf; left -= 1
+            j = q; e = max(line, mo[q] + ms[q]) if d == 1 else min(line, mo[q]); stop = pick(ext(jE, q) - d * buf, e); left -= 1
     return pd.DataFrame(rows)
 
 if __name__ == '__main__':
