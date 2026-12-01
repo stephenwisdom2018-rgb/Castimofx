@@ -368,3 +368,10 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   MAY VERSION (main + acB exit = trail $15 after +$15, `owner_af_mix.engines(mx, bx)`): May +$142 (67 trades, 61%),
   2026 +$2,824 (613 tr, 69%, min $372; months +198 +508 +420 +362 +142 +449 -22 +59 +210 +256 +242),
   2025 Jan-Jul +$704 (vs +$931). May goal reached, the full years give back a little ($83 in 2026, $227 in 2025).
+- +$4,000 MIX (`research/owner_af_more_engines.py` big_mix): 4-part May version + main A-F on swings 38/62, M2 chart,
+  C>=0, swings 32/68 + fail-sell (break of C) on 38/62 and 32/68; each extra keeps only trades that do not copy one in
+  the mix (same entry within 10 min). 0.01 each, engines overlap.
+  2026: 1,057 trades, 70% win, +$4,233, min balance $422 (safe $633), ~$18/trading day, worst day -$180, 149 green /
+  82 red days; months +412 +849 +469 +455 +243(May) +831 -244(Jul) +197 +285 +306 +429.
+  2025 Jan-Jul: 378 trades, 67%, +$1,092, min $182; months +101 -1 +300 +274 +235 +239 -55.
+  Caution: the extra engines were picked on 2026; 2025 (not used to pick) still positive for most of them.
