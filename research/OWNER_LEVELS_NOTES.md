@@ -327,3 +327,12 @@ AGAINST it won (+$13.1, 14); other months both win (+6.0 / +4.5). E-B <= $2: May
 Tried (May / year): H1 trend only -179 / +909 | E-B >= 2 +46 / +1,432 | entry <= 6 h after E -100 / +857 |
 BE+trail after +10 +63 / +1,110 | half off at +5..+15 -19..-95 / +463..+791 |
 pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that helps both a little).
+- ORDER BUG fixed (1 Dec): sims took setups in E order, not entry-time order, so an earlier entry could be skipped.
+  Now sorted by entry time (owner_af_run.sim, owner_af_rebuy.run). Corrected base (fixed $30, trail 10 after +20):
+  2026 274 trades, 68%, +$1,434, min $275 (May -$84) | 2025 Jan-Jul 74 trades, +$383, min $149.
+- PRICE-ACTION IDEAS (`research/owner_af_ideas.py`):
+  CHOCH (after F, buy when a candle closes above the last 5 highs, replaces the buy stop at the line), stop $30:
+  2026 280 trades, 70%, +$1,823, min $266, May -$45 | 2025 77 trades, 70%, +$466, min $151. Better in both years.
+  CHOCH with stop $3 under F: 2026 +$1,333 (min $173, May +$44) / 2025 +$384 (min $82).
+  DEEPER at-line limit ($1-5 beyond B): worse every time (2026 +$947..+$1,389).
+  VOLUME at F (max tick vol vs 60-bar avg): 2026 high-vol third worst, 2025 low-vol worst -> no steady rule.
