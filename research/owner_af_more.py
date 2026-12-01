@@ -32,7 +32,8 @@ def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0, reentry=0
         ok = (A_[0] == 'low' and C_[1] < A_[1] - ac_min and E_[1] > B_[1]) if d == 1 else \
              (A_[0] == 'high' and C_[1] > A_[1] + ac_min and E_[1] < B_[1])
         if not ok or not (S <= E_[2] < E): continue
-        line, cc = B_[1] + shift, C_[1]; j = t.searchsorted(E_[2]) + 1; j_end = min(j + nb, len(t)); under = rsi_ok = False
+        line, cc = B_[1] + shift, C_[1]; j = t.searchsorted(E_[2]) + 1; j_end = t.searchsorted(E_[2] + pd.Timedelta(hours=max_h));   # real 24 h (weekends count)
+        under = rsi_ok = False
         left = [reentry]
         def _again(j, line=line, d=d, j_end=j_end):            # wait until price is `away` $ our way, then re-arm
             if left[0] <= 0: return j_end
@@ -45,16 +46,16 @@ def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0, reentry=0
             # under it (F). Fills at the open when the bar gaps through the line.
             if not under and rsi_ok and ((d == 1 and l[j] + sp[j] <= line) or (d == -1 and h[j] >= line)):
                 px = min(line, o[j] + sp[j]) if d == 1 else max(line, o[j])
-                out.append((t[j], d, line, 'at line', px)); j = _again(j); under = False; continue
+                out.append((t[j], d, line, 'at line', px, A_, B_, C_, E_)); j = _again(j); under = False; continue
             if under and rsi_ok and ((d == 1 and h[j] + sp[j] >= line) or (d == -1 and l[j] <= line)) \
                     and not ((d == 1 and r[j - 1] <= flo) or (d == -1 and r[j - 1] >= 100 - flo)):
                 px = max(line, o[j] + sp[j]) if d == 1 else min(line, o[j])
-                out.append((t[j], d, line, 'after F', px)); j = _again(j); under = False; continue
+                out.append((t[j], d, line, 'after F', px, A_, B_, C_, E_)); j = _again(j); under = False; continue
             if (d == 1 and l[j] < cc) or (d == -1 and h[j] > cc): break
             if (d == 1 and c[j] < line) or (d == -1 and c[j] > line): under = True       # closed under the line = F
             if (d == 1 and r[j] <= flo) or (d == -1 and r[j] >= 100 - flo): rsi_ok = True
             j += 1
-    df = pd.DataFrame(out, columns=['t', 'd', 'line', 'how', 'e'])
+    df = pd.DataFrame(out, columns=['t', 'd', 'line', 'how', 'e', 'A', 'B', 'C', 'E'])
     if len(df):
         bad = np.zeros(len(df), bool)
         for a, z in skip: bad |= df.t.dt.hour.between(a, z).to_numpy()
