@@ -304,3 +304,7 @@ Not asked yet: the circled mark near C on the drawing.
 - SMALLER STOPS (best combo setups, 2026 / 2025 Jan-Jul net): stop 5: -$79..+$74 / +$23..+$104 | stop 8 trail 8:
   +$415 / +$127 | stop 10 trail 10: +$468 / +$299 | stop 10 TP 30: +$400 / +$321 | stop 12 trail 12: +$717 (53% win,
   min $217) / +$286 | stop 20 trail 10: +$1,289 / - | stop 30 trail 10: +$1,517 / +$447. Wider stop = more profit.
+- STOP UNDER F (after-F entries: stop $buf under the lowest low between E and the entry; at-line entries: fixed $30 or
+  under C). Trail 10 after +20: F-$1: 2026 +$1,379 (61%, min $159) / 2025 +$351 (min $90) | F-$3: +$1,337 (62%, $168) /
+  +$442 (58%, $84) | at-line under C: worse (+$1,075-1,128 / +$248-376, min ~$280-300). Median F stop $6.5-8.5.
+  Fixed $30 stays a bit better (+$1,517 / +$447) but F-$3 is close and needs a smaller balance in 2025.

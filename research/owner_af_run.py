@@ -10,7 +10,9 @@ def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10):
     mh, ml, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.index; busy = pd.Timestamp(0); rows = []
     for r in st.itertuples():
         if r.t <= busy: continue
-        d = r.d; e = r.e; j = mt.searchsorted(r.t); stop = e - d * sl; best = e; worst = 0.0; k = j
+        d = r.d; e = r.e; j = mt.searchsorted(r.t); stop = e - d * sl
+        if 'stop' in st.columns and not np.isnan(r.stop): stop = r.stop                # per-trade stop (e.g. under F)
+        best = e; worst = 0.0; k = j
         while k < len(mt):
             if k == j:                                     # entry bar: only the stop can hit (conservative)
                 lo = ml[j] if d == 1 else mh[j] + ms[j]
