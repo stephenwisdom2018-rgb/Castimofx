@@ -286,3 +286,11 @@ Not asked yet: the circled mark near C on the drawing.
   2025 50 setups 50% (fake 42-49%), TP20 +$36, trail15 +$118.
   skip 12-15 only: 2026 189 setups 59%, TP20 +$582, trail15 +$606 (min $175); 2025 60 setups 50%, trail15 +$55.
   Clean hours 2026 (+$20 first): 00-04 54%, 04-08 67%, 08-12 57%, 12-16 32%, 16-20 53%, 20-24 63%.
+- OPTION SEARCH on clean code (`research/owner_af_search.py`; nets 2026 H1 / 2026 H2 / 2025 Jan-Jul, trail 15 base):
+  base +293/+313/+55 | stop 30 + trail 10 after +20: +679/+329/+196 | C beyond A >= $3: +371/+273/+235 |
+  re-entry 2 ($10 away): +634/+486/+24 | F RSI 35: +394/+288/+74 | hours 04-11: +153/+230/+244 | M3/M5 charts lose |
+  at line only +115/-4/+48 | C >= 8 or 12 worse | TP10 worse.
+  BEST COMBO: M1 35/65, skip 12-15, C >= $3 beyond A, 2 re-entries ($10 away), stop $30, trail $10 after +$20:
+  2026 271 trades, 67% win, +$1,361, min balance $191, ALL 11 months positive (Jan +205 Feb +363 Mar +133 Apr +146
+  May +21 Jun +109 Jul +120 Aug +70 Sep +76 Oct +96 Nov +23); 2025 Jan-Jul 77 trades, 69%, +$505, min $89.
+  Fake line +$8: 2026 +$1,363 / 2025 -$53; fake -$8: +$450 / +$430 -> the exact B line matters only partly.
