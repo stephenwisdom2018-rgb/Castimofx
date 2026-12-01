@@ -272,3 +272,8 @@ Not asked yet: the circled mark near C on the drawing.
   before -tp; +$5/+$10/+$20 first; back to B first): 2026 TP10 (99 sells) 33/41/42, back to B 41% | TP20 (103) 50/48/50,
   50% | TP30 (103) 41/47/50, 48%. 2025 TP10 (30) 47/47/48 | TP20 (26) 50/54/38 | TP30 (28) 32/29/54.
   = chance or worse: after the take profit price usually keeps going up.
+- LET THE BUY RUN (option B; `research/owner_af_run.py`, M1 35/65 first entries, entry at B line, stop $20, one at a time,
+  0.01, $0.10): 2026 / 2025(Jan-Jul) net, min balance:
+  TP20 +$845 ($143) / +$56 ($119) | TP40 +$1,086 / +$116 | TP60 +$966 / +$176 | TP80 +$1,107 / -$23 |
+  trail 20 after +20 (BE) +$1,230 ($132) / +$58 | trail 30 +$1,210 / +$217 | TRAIL 15 after +15: +$1,203 ($92, 68% win) /
+  +$173 ($118, 64%). Best = trail $15. Far below the $24k/yr bar alone.
