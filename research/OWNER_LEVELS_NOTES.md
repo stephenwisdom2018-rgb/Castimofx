@@ -318,3 +318,12 @@ Not asked yet: the circled mark near C on the drawing.
   As rules (2026 H1 / H2 / 2025): fixed30 1095/423/447 | F if <= $6 1095/386/425 | F <= 6 + re-buy 993/422/443 |
   F <= 8 + re-buy 993/431/476 (2025 min $84) | F always + re-buy 1190/316/367 | F if >= $10 1195/365/313.
   => all within ~$100: no condition clearly picks the better stop. Keep fixed $30 (simplest) unless a smaller balance matters.
+
+## Worst month work: MAY 2026 (fixed $30, trail 10 after +20: 23 trades, -$1) (`research/owner_af_may.py`)
+Months 2026 now: Jan +265 Feb +393 Mar +103 Apr +115 May -1 Jun +220 Jul +120 Aug +40 Sep +64 Oct +133 Nov +66.
+Per-setup outcome by feature (owner_af_setup_features.csv): in May trades WITH the H1 trend lost (avg -$5.1, 33) and
+AGAINST it won (+$13.1, 14); other months both win (+6.0 / +4.5). E-B <= $2: May -$19 avg, other months +$17.5.
+=> May's losers come from a choppy month; each May fix is the opposite of what works elsewhere.
+Tried (May / year): H1 trend only -179 / +909 | E-B >= 2 +46 / +1,432 | entry <= 6 h after E -100 / +857 |
+BE+trail after +10 +63 / +1,110 | half off at +5..+15 -19..-95 / +463..+791 |
+pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that helps both a little).
