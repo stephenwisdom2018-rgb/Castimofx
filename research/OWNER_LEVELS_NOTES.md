@@ -308,3 +308,7 @@ Not asked yet: the circled mark near C on the drawing.
   under C). Trail 10 after +20: F-$1: 2026 +$1,379 (61%, min $159) / 2025 +$351 (min $90) | F-$3: +$1,337 (62%, $168) /
   +$442 (58%, $84) | at-line under C: worse (+$1,075-1,128 / +$248-376, min ~$280-300). Median F stop $6.5-8.5.
   Fixed $30 stays a bit better (+$1,517 / +$447) but F-$3 is close and needs a smaller balance in 2025.
+- RE-BUY AFTER THE F STOP (`research/owner_af_rebuy.py`: stop $3 under F; if hit, buy again when price is back at the
+  B line, stop under the new F; inside 24 h from E). No re-buy: 2026 +$1,337 (min $168) / 2025 +$442 (min $84).
+  1 re-buy, cancel if C breaks: 2026 +$1,506 (20 re-buys +$314, min $183) / 2025 +$367 (min $136). More re-buys: same
+  (they never come). Without the C cancel: 2026 +$1,230-1,505 / 2025 +$233 (min $212). => helps 2026, hurts 2025.
