@@ -412,3 +412,9 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
 A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + skip entry hours 08 and 18.
 2026 +$7,376 at 0.01 (min balance $771, safe ~$1,160, worst day -$246, 136 green / 96 red days, avg green +$97 / red -$61).
 2025 Jan-Jul +$2,440 (min $291). Trade lists: rebuild with owner_af_more_engines.big_mix + owner_smc (see 'parts' build).
+- LOOK-AHEAD FIX (1 Dec, before building the EA): `choch` only used setups that LATER had an 'after F' entry (future
+  info). New `owner_af_ideas.choch_all` scans every valid structure; engines use it now. Full mix (skip 08/18):
+  2026 +$6,773 (was +$7,376; min $695, worst day -$261) / 2025 +$2,038 (min $319).
+  Part "main M2" now LOSES in both years (-$34 / -$189) -> drop it: 2026 +$6,807 (min $718), 2025 +$2,227 (min $303).
+  Also: `add_new` drops a trade if ANY mix trade is within +-10 min (also later ones = tiny look-ahead); the EA will
+  only look back 10 min.

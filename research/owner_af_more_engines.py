@@ -10,7 +10,7 @@ T = dict(sl=30, trail=15, arm=15)
 def main_engine(m, a, b, **kw):
     k = dict(lo=35, hi=65, skip=((12, 15),), ac_min=3, reentry=2, away=10); k.update(kw)
     st = M.setups(m, a, b, **k)
-    s = pd.concat([st[st.how == 'at line'].assign(stop=np.nan), I.choch(m, st, n=5, fixed=30)])
+    s = pd.concat([st[st.how == 'at line'].assign(stop=np.nan), I.choch_all(m, a, b, **k)])     # no look-ahead (1 Dec)
     return X.pause(R.sim(m, s, **T))
 
 def add_new(base, extra, mins=10):
