@@ -354,3 +354,10 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   +$376 (168 tr, 64%, min $216) / +$138 (min $135) | break of C, stop $3 above B: +$285 / +$41.
   ADDED to the best (CHOCH + at line + pause): 2026 +$1,916 (vs +$1,867, min $225, May -$59 vs $0),
   2025 +$629 (vs +$496, min $123). Small gain in both years (+$49 / +$133); May gets worse.
+- MIX OF ENGINES (`research/owner_af_mix.py`, each engine one trade at a time, engines overlap, 0.01 each, combined min
+  balance conservative). 2026 / 2025 Jan-Jul:
+  main +$1,867 / +$496 | +failC (sell break of C) +$2,243 (min $278) / +$634 | +acB (break back above B after A)
+  +$2,705 / +$717 | +acE +$2,445 / +$847 | main+failC+acB+acE = +$2,907 (593 tr, 67%, min $372) / +$931 (min $185);
+  months 2026: +166 +700 +545 +337 -56 +500 +35 +61 +177 +192 +249; ~$12.5 per trading day.
+  + rebuy engine = +$4,209 (min $630) / +$1,335 (min $232) BUT 153 of its 288 trades are the SAME entries as main
+  (= doubling the lot on the same trades), so the honest new-trade mix is +$2,907 / +$931.
