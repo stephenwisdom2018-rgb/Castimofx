@@ -36,9 +36,11 @@
 //|  10 minutes (no copies).                                         |
 //|  All prices in $ of gold; the EA must run on XAUUSD (any suffix).|
 //|  Not compiled here: compile in MetaEditor and report any error.  |
+//|  v1.01 (1 Dec): extras no longer copy base trades in the same    |
+//|  second (queue); no pyramid lot when price jumped > $3 past +15. |
 //+------------------------------------------------------------------+
 #property copyright "Castimofx"
-#property version   "1.00"
+#property version   "1.01"
 #include <Trade/Trade.mqh>
 
 input double InpFixedLot   = 0.01;    // lot per trade (tests: 0.01)
@@ -52,6 +54,7 @@ input bool   InpFail       = true;    // engines 4-6
 input bool   InpAC         = true;    // engines 7-8
 input bool   InpSMC        = true;    // engines 9-10
 input int    InpSlippage   = 30;      // max slippage (points)
+input double InpPyrMaxGap  = 3.0;     // v1.01: no pyramid lot if price already jumped more than this beyond +InpPyrAt
 
 CTrade tr;
 
@@ -393,9 +396,29 @@ bool StopOk(int d, double price, double sl)
    return d == 1 ? (price - sl > lvl) : (sl - price > lvl);
 }
 
+//--- v1.01: extra engines wait until the base engines of the same tick/bar had their turn (Python keeps only
+//--- extra trades that do not copy a base trade; v1.00 let MAIN38 / MAINC0 copy MAIN at the same second)
+int QE[]; int QD[]; double QS[]; datetime QT[]; string QW[]; int Qn = 0;
+
 void Enter(int e, int d, double stopPx, datetime t, string why)
 {
    if(!LIVE) return;
+   if(ENG_EXTRA[e]) {
+      ArrayResize(QE, Qn + 1, 20); ArrayResize(QD, Qn + 1, 20); ArrayResize(QS, Qn + 1, 20); ArrayResize(QT, Qn + 1, 20); ArrayResize(QW, Qn + 1, 20);
+      QE[Qn] = e; QD[Qn] = d; QS[Qn] = stopPx; QT[Qn] = t; QW[Qn] = why; Qn++;
+      return;
+   }
+   DoEnter(e, d, stopPx, t, why);
+}
+
+void FlushExtras()
+{
+   for(int q = 0; q < Qn; q++) DoEnter(QE[q], QD[q], QS[q], QT[q], QW[q]);
+   Qn = 0;
+}
+
+void DoEnter(int e, int d, double stopPx, datetime t, string why)
+{
    if(SkipHour(t)) return;
    if(EngineBusy(e)) return;
    if(MainPaused(e)) return;
@@ -438,6 +461,8 @@ void Manage()
          if(PC[k] > 0 && PositionSelectByTicket(PC[k])) tr.PositionModify(PC[k], NormP(nsl), 0);
          sl = nsl;
       }
+      double cur = (now - e) * d;
+      if(InpPyramid && PC[k] == 0 && gain >= InpPyrAt && cur > InpPyrAt + InpPyrMaxGap) PC[k] = 1;   // jumped too far: no add
       if(InpPyramid && PC[k] == 0 && gain >= InpPyrAt) {
          tr.SetExpertMagicNumber(InpMagic + 100 + en);
          double ssl = sl > 0 ? sl : e - d * 30.0;
@@ -487,7 +512,9 @@ void OnTick()
       for(int i = 0; i < got; i++) if(r[i].time > lastBar) { ProcessBar(r[i].time, r[i].open, r[i].high, r[i].low, r[i].close); lastBar = r[i].time; }
       if(got <= 0) lastBar = b0 - 60;
    }
+   FlushExtras();                                              // CHoCH extras from the bar just closed
    for(int s = 0; s < SHn; s++) ShapeTick(s);
    if(InpSMC) for(int s = 0; s < 2; s++) SmcTick(s);
+   FlushExtras();
    Manage();
 }
