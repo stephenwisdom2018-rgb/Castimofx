@@ -240,3 +240,7 @@ Not asked yet: the circled mark near C on the drawing.
 - Owner 1 Dec: buy AT the B line before F only if RSI <= 30 was already met in the retracement; else wait for F and buy
   on the return. 298 setups: 114 "at line" (+$5/+$10/+$20 first: 46/50/57%), 184 "after F" (51/48/52%).
   All: 49/49/54% vs chance 49/48/49%.
+- ENTRY CANDLE test (`research/owner_entry_candle.py`, wait 30 M1 bars after the line touch; +$5/+$10/+$20 first):
+  AT LINE setups: touch 46/50/57 (114) | doji 55/47/55 | strong bull 54/52/59 | engulfing 54/55/55 |
+  HAMMER 59/55/58 (114) | 3 green 52/53/52 | 3 green above MA 51/51/57 (77). All setups: every candle 48-54%.
+  Best = hammer (lower wick >= 2x body) at the line, but ~100 setups -> differences within noise (+-5%).
