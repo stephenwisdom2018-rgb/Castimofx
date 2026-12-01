@@ -1,0 +1,35 @@
+"""Owner (1 Dec 2026), option B: after the BUY at the B line works, LET IT RUN (bigger target) instead of closing early.
+A-F setups from owner_af_more (M1, RSI 35/65, skip hours, C >= $5 beyond A; first entries). Entry = the B line, stop $sl.
+Exits: fixed target $tp, or 'trail': after +$arm move the stop to break-even, then trail $trail behind the best price.
+One trade at a time, 0.01 ($1 per $1), $0.10 cost, spread on sells' exits/entries handled by bid/ask (sp)."""
+import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
+import numpy as np, pandas as pd
+import research.apostle as A, research.owner_af_more as M
+
+def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10):
+    mh, ml, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.index; busy = pd.Timestamp(0); rows = []
+    for r in st.itertuples():
+        if r.t <= busy: continue
+        d = r.d; e = r.line; j = mt.searchsorted(r.t) + 1; stop = e - d * sl; best = e; worst = 0.0; k = j
+        while k < len(mt):
+            hi, lo = (mh[k], ml[k]) if d == 1 else (ml[k] + ms[k], mh[k] + ms[k])   # sell side uses ask
+            if (d == 1 and lo <= stop) or (d == -1 and lo >= stop): px = stop; break
+            worst = min(worst, (lo - e) * d)
+            if trail is None and (hi - e) * d >= tp: px = e + d * tp; break
+            if trail is not None:
+                best = max(best, hi) if d == 1 else min(best, hi)
+                if (best - e) * d >= arm: stop = max(stop, e, best - trail) if d == 1 else min(stop, e, best + trail)
+            k += 1
+        else: break
+        rows.append(dict(t=r.t, out=mt[k], pnl=(px - e) * d - comm, worst=worst)); busy = mt[k]
+    return pd.DataFrame(rows)
+
+def stats(t):
+    eq = t.pnl.cumsum().to_numpy(); base = np.r_[0, eq][:-1]; peak = np.maximum.accumulate(np.r_[0, eq])[:-1]
+    return dict(trades=len(t), win=round(100 * (t.pnl > 0).mean()), net=round(t.pnl.sum()), min_bal=round((peak - (base + t.worst)).max()))
+
+if __name__ == '__main__':
+    for f, S, E in (('data/XAUUSDb_M1_2025-12_2026-11.csv', '2026-01-05', '2026-11-26'), ('data/XAUUSDb_M1_2025-01_2025-08.csv', '2025-01-07', '2025-08-01')):
+        A.FILE = f; m1 = A.load(); st = M.setups(m1, S, E, lo=35, hi=65)
+        for kw in (dict(tp=20), dict(tp=30), dict(tp=40), dict(tp=60), dict(tp=80), dict(trail=20), dict(trail=30), dict(trail=15, arm=15)):
+            print(S[:4], kw, stats(sim(m1, st, **kw)))
