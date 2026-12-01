@@ -398,3 +398,12 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   Live-usable filters (H1/M15 ADX at entry, today's range so far, yesterday's trend): no bucket loses in both years ->
   chop can't be seen in advance with these. Hours 08 and 18 lose in both years: skipping them -> 2026 +$7,376
   (min $771, worst week -$322 vs -$449) / 2025 +$2,440 (min $291).
+- SMALL ACCOUNT (`research/owner_small_account.py`: parts on/off, pyramid on/off, max trades open, day stop -$40;
+  min balance = biggest drop with open trades). Full mix (skip 08/18): 2026 +$7,376 min $771 worst day -$246.
+  Every single part alone already needs $88-$530. Best small options (2026 / 2025 Jan-Jul):
+  all parts, no pyramid, 1 trade at a time: +$2,913 (min $290, worst day -$94) / +$922 (min $178).
+  core (main, acB, acE, FVG M15, main 32/68, main M2, failC), no pyramid, 1 at a time: +$2,244 (min $258) / +$660 (min $97).
+  small (main, acB, FVG M15, main 32/68), no pyramid, 1 at a time, day stop -$40: +$2,090 (min $183, safe $275, worst day
+  -$55, 77 red / 119 green days) / +$363 (min $131).
+  Smaller main stop ($15-20) does not lower the min balance below ~$180. The drop comes from RUNS of losing days, not
+  one day. Safe at $200 / $100 is not reached with these at 0.01.
