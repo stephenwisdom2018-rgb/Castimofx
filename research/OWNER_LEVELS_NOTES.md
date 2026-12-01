@@ -268,3 +268,7 @@ Not asked yet: the circled mark near C on the drawing.
   2026: RSI hook (129) 53/44/49 | 3 red (102) 45/41/43 | strong bear (129) 58/47/47; reaches the B line first 43-50%.
   2025: hook (38) 39/34/53 | 3 red (35) 40/40/46 | strong (42) 48/48/57. Mostly WORSE than chance: the move from C
   through B to E is strong, trading against it loses. Only a quick +$5 after a strong bear candle (58% 2026, 48% 2025).
+- SELL THE PULLBACK AFTER THE BUY'S TAKE PROFIT (`research/owner_tp_pullback.py`; sell at the TP price when +tp came
+  before -tp; +$5/+$10/+$20 first; back to B first): 2026 TP10 (99 sells) 33/41/42, back to B 41% | TP20 (103) 50/48/50,
+  50% | TP30 (103) 41/47/50, 48%. 2025 TP10 (30) 47/47/48 | TP20 (26) 50/54/38 | TP30 (28) 32/29/54.
+  = chance or worse: after the take profit price usually keeps going up.
