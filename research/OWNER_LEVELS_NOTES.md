@@ -277,3 +277,12 @@ Not asked yet: the circled mark near C on the drawing.
   TP20 +$845 ($143) / +$56 ($119) | TP40 +$1,086 / +$116 | TP60 +$966 / +$176 | TP80 +$1,107 / -$23 |
   trail 20 after +20 (BE) +$1,230 ($132) / +$58 | trail 30 +$1,210 / +$217 | TRAIL 15 after +15: +$1,203 ($92, 68% win) /
   +$173 ($118, 64%). Best = trail $15. Far below the $24k/yr bar alone.
+- BUG AUDIT (1 Dec): fixed in owner_af_more/owner_af_run: (1) FILL BUG: "after F" fired after a mere touch of the line and
+  was filled AT the line even when the bar opened above it (too good a price). Now F = a bar CLOSED under the line, buy
+  stop at the line, gaps fill at the open; "at line" limits also fill at the open on a gap. (2) after-F RSI check uses the
+  previous bar (no look-ahead). (3) entries are checked before the C-cancel in the same bar. (4) sim: the stop can hit on
+  the entry bar. Effect: the +$1,203 / 64% (trail 15, 2026) was INFLATED. Clean, M1 35/65, C >= $5:
+  skip 12-15 & 20-23: 2026 162 setups 58% (fake lines 52-55%), TP20 +$525 (min $165), trail15 +$395 (min $210);
+  2025 50 setups 50% (fake 42-49%), TP20 +$36, trail15 +$118.
+  skip 12-15 only: 2026 189 setups 59%, TP20 +$582, trail15 +$606 (min $175); 2025 60 setups 50%, trail15 +$55.
+  Clean hours 2026 (+$20 first): 00-04 54%, 04-08 67%, 08-12 57%, 12-16 32%, 16-20 53%, 20-24 63%.
