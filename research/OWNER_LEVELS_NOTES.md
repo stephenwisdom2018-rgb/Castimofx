@@ -384,3 +384,10 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
 - PYRAMID (owner_af_run.sim add_at=X: at +$X add a second 0.01 that closes with the first; both worst points counted):
   add at +$15: 2026 +$5,425 (min $626; Jul -$162) / 2025 +$1,431 (min $277) | at +$20: +$5,019 / +$1,083 |
   at +$25: +$4,872 / +$1,049. => adding to winners at +$15 is the best new technique so far.
+- SMC ENGINES (`research/owner_smc.py`, run `owner_smc_run.py`; fractal pivots k=3; limit fills on the real M1 candle;
+  trail 15 after +15 / or TP 20). Alone, trail (2026 / 2025 Jan-Jul): ORDER BLOCK M5 +$576 / +$388 | OB M15 +$559 / -$12 |
+  OB M1 -$4 / +$156 | FVG M15 +$345 / +$183 | FVG M1 +$572 / -$49 | FVG M5 -$53 / -$7 | SWEEP M5 -$178 / +$299 |
+  sweep M1/M15 lose | supply-demand base: few trades, ~0.
+  ADDED (new trades only) to big mix + pyramid at +15: + OB M5 + FVG M15 = 2026 +$6,989 (2,906 trades, 31% win,
+  min balance $922, ALL 11 months green: +934 +997 +768 +540 +328 +1124 +105 +189 +321 +373 +1309) /
+  2025 +$2,324 (min $343). + OB M15 / FVG M1 / sweep M5 add little or mixed (up to +$7,729 2026, +$2,656 2025, min ~$1,075).
