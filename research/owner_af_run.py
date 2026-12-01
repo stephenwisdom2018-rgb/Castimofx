@@ -6,13 +6,14 @@ import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.apostle as A, research.owner_af_more as M
 
-def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10):
+def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10, half=None):
+    """half=X: close HALF at +$X and move the stop to break-even; the other half follows the normal exit."""
     mh, ml, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.index; busy = pd.Timestamp(0); rows = []
     for r in st.itertuples():
         if r.t <= busy: continue
         d = r.d; e = r.e; j = mt.searchsorted(r.t); stop = e - d * sl
         if 'stop' in st.columns and not np.isnan(r.stop): stop = r.stop                # per-trade stop (e.g. under F)
-        best = e; worst = 0.0; k = j
+        best = e; worst = 0.0; k = j; banked = 0.0
         while k < len(mt):
             if k == j:                                     # entry bar: only the stop can hit (conservative)
                 lo = ml[j] if d == 1 else mh[j] + ms[j]
@@ -21,13 +22,16 @@ def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10):
             hi, lo = (mh[k], ml[k]) if d == 1 else (ml[k] + ms[k], mh[k] + ms[k])   # sell side uses ask
             if (d == 1 and lo <= stop) or (d == -1 and lo >= stop): px = stop; break
             worst = min(worst, (lo - e) * d)
+            if half is not None and not banked and (hi - e) * d >= half:
+                banked = 0.5 * half; stop = max(stop, e) if d == 1 else min(stop, e)
             if trail is None and (hi - e) * d >= tp: px = e + d * tp; break
             if trail is not None:
                 best = max(best, hi) if d == 1 else min(best, hi)
                 if (best - e) * d >= arm: stop = max(stop, e, best - trail) if d == 1 else min(stop, e, best + trail)
             k += 1
         else: break
-        rows.append(dict(t=r.t, out=mt[k], pnl=(px - e) * d - comm, worst=worst)); busy = mt[k]
+        pnl = ((px - e) * d * (0.5 if banked else 1.0)) + banked - comm
+        rows.append(dict(t=r.t, out=mt[k], pnl=pnl, worst=worst)); busy = mt[k]
     return pd.DataFrame(rows)
 
 def stats(t):
