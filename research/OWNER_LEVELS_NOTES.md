@@ -375,3 +375,12 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   82 red days; months +412 +849 +469 +455 +243(May) +831 -244(Jul) +197 +285 +306 +429.
   2025 Jan-Jul: 378 trades, 67%, +$1,092, min $182; months +101 -1 +300 +274 +235 +239 -55.
   Caution: the extra engines were picked on 2026; 2025 (not used to pick) still positive for most of them.
+
+## Toward $8,000 (1 Dec 2026), big mix base: 2026 +$4,233 (Jul -$244) / 2025 +$1,092
+- July: losers = failC -$115, main C>=0 -$90, main 38/62 -$85, failC 38/62 -$73; 7 Jul -$180. Portfolio day rules
+  (stop all after N losses / -$X, max open trades, per-part pause): July -$171..-$306, years lower. No fix.
+- ATR-scaled exits ($ stop/trail x M15 ATR/ref): main alone 2026 +$1,814 vs +$1,678 (ref 10), whole mix worse
+  (2026 +$4,097 / 2025 +$797). Not used.
+- PYRAMID (owner_af_run.sim add_at=X: at +$X add a second 0.01 that closes with the first; both worst points counted):
+  add at +$15: 2026 +$5,425 (min $626; Jul -$162) / 2025 +$1,431 (min $277) | at +$20: +$5,019 / +$1,083 |
+  at +$25: +$4,872 / +$1,049. => adding to winners at +$15 is the best new technique so far.
