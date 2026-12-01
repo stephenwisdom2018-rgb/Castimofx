@@ -68,3 +68,10 @@ Run it on **demo** first and compare with the backtest before real money.
   back to 0 or load one of these .set files.
 - Any broker: symbol suffix is automatic (the EA trades the chart symbol), filling mode and lot step come from the broker,
   pending orders and stops respect the broker's minimum distance, and there is no minimum balance (margin is the only limit).
+
+## CastimofxAF.mq5 (1 Dec 2026) - owner's A-F strategy, SEPARATE EA
+Full mix of `research/OWNER_LEVELS_NOTES.md` (bottom): 4 MAIN engines (swings 35/65, 38/62, 32/68, C>=0), 3 FAIL sells
+(break of C), AC-B / AC-E, order block M5, FVG M15, pyramid at +$15, no new trades 12-15 / 08 / 18 (HF time), MAIN
+pause after 3 losses a day. Magic 730100 + engine (0-10), pyramid lots +100. Python 2026 at 0.01: +$6,807 (min $718).
+Test: Strategy Tester, XAUUSD (any suffix), any chart timeframe (logic uses M1), 2026.01.01-2026.11.25, $1,000,
+InpFixedLot 0.01, "Every tick based on real ticks". Positions opened before a restart are not trailed.
