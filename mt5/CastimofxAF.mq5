@@ -38,9 +38,10 @@
 //|  Not compiled here: compile in MetaEditor and report any error.  |
 //|  v1.01 (1 Dec): extras no longer copy base trades in the same    |
 //|  second (queue); no pyramid lot when price jumped > $3 past +15. |
+//|  v1.02: each engine skips the hours where it lost in 2026 AND 2025|
 //+------------------------------------------------------------------+
 #property copyright "Castimofx"
-#property version   "1.01"
+#property version   "1.02"
 #include <Trade/Trade.mqh>
 
 input double InpFixedLot   = 0.01;    // lot per trade (tests: 0.01)
@@ -118,6 +119,9 @@ int dayLoss[4]; datetime dayLossDay = 0;
 //+------------------------------------------------------------------+
 int HFHour(datetime t) { MqlDateTime s; TimeToStruct(t + InpHFShift * 3600, s); return s.hour; }
 bool SkipHour(datetime t) { int h = HFHour(t); return (h >= 12 && h <= 15) || h == 8 || h == 18; }
+//--- v1.02: hours (HF time) where each engine LOST in BOTH 2026 and 2025 (Python, research/OWNER_LEVELS_NOTES.md)
+string ENG_BAD[11] = {",8,17,18,", ",1,4,18,", ",4,17,", ",2,17,", ",2,9,20,23,", ",5,17,19,", ",", ",8,", ",4,", ",11,17,18,", ",5,6,"};
+bool EngBadHour(int e, datetime t) { return StringFind(ENG_BAD[e], "," + IntegerToString(HFHour(t)) + ",") >= 0; }
 double Ask() { return SymbolInfoDouble(_Symbol, SYMBOL_ASK); }
 double Bid() { return SymbolInfoDouble(_Symbol, SYMBOL_BID); }
 double Spread() { return Ask() - Bid(); }
@@ -420,6 +424,7 @@ void FlushExtras()
 void DoEnter(int e, int d, double stopPx, datetime t, string why)
 {
    if(SkipHour(t)) return;
+   if(EngBadHour(e, t)) return;
    if(EngineBusy(e)) return;
    if(MainPaused(e)) return;
    if(ENG_EXTRA[e] && TimeCurrent() - lastOpen < 600) return;
