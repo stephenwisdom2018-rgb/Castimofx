@@ -19,12 +19,13 @@ def pause(t, k=3):
         if run >= k: until = r.out.normalize() + pd.Timedelta(days=1); run = 0
     return t.loc[keep]
 
-def engines(m, a, b):
-    st = M.setups(m, a, b, **RB.K); X = dict(sl=30, trail=10, arm=20)
+def engines(m, a, b, mx=None, bx=None):
+    """mx / bx: exit for main / acB (default trail 10 after +20). May version: trail 15 after +15 for both."""
+    st = M.setups(m, a, b, **RB.K); X = dict(sl=30, trail=10, arm=20); MX = mx or X; BX = bx or X
     main = pd.concat([st[st.how == 'at line'].assign(stop=np.nan), I.choch(m, st, n=5, fixed=30)])
-    return {'main': pause(R.sim(m, main, **X)),
+    return {'main': pause(R.sim(m, main, **MX)),
             'failC': R.sim(m, FS.entries(m, a, b, at='C', stop='30'), **X),
-            'acB': R.sim(m, AB.entries(m, a, b, kind='B', stop='low', cancel_c=True), **X),
+            'acB': R.sim(m, AB.entries(m, a, b, kind='B', stop='low', cancel_c=True), **BX),
             'acE': R.sim(m, AB.entries(m, a, b, kind='E', stop='30', cancel_c=True), **X),
             'rebuy': RB.run(m, st, tries=1, fmax=8)}
 

@@ -361,3 +361,10 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   months 2026: +166 +700 +545 +337 -56 +500 +35 +61 +177 +192 +249; ~$12.5 per trading day.
   + rebuy engine = +$4,209 (min $630) / +$1,335 (min $232) BUT 153 of its 288 trades are the SAME entries as main
   (= doubling the lot on the same trades), so the honest new-trade mix is +$2,907 / +$931.
+- MAY WORK (`research/owner_af_may2.py`, mix of main+failC+acB+acE, May -$56): bad week 11-17 May (-$171; 14 May: 3 failC
+  losses + main loss). Day rules (pause per part / stop all after N losses or -$X): May -$90..$0, never +$100.
+  Exit sweep per engine on May: main trail $15 after +$15 May +$177 (rest of 2026 +$1,500 vs +$1,867); stop under F
+  version trail 15 May +$259 (rest +$1,120); failC best -$49; acB trail 15 -$40; acE +$54.
+  MAY VERSION (main + acB exit = trail $15 after +$15, `owner_af_mix.engines(mx, bx)`): May +$142 (67 trades, 61%),
+  2026 +$2,824 (613 tr, 69%, min $372; months +198 +508 +420 +362 +142 +449 -22 +59 +210 +256 +242),
+  2025 Jan-Jul +$704 (vs +$931). May goal reached, the full years give back a little ($83 in 2026, $227 in 2025).
