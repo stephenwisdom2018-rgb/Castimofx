@@ -339,3 +339,7 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
 - On the CHOCH5 base (stop $30): + pause the rest of the day after 3 losses in a row: 2026 +$1,867 (min $222, May $0) /
   2025 +$496 (min $120) = better in both. CHOCH7 +$1,671/+$490, CHOCH10 +$1,649/+$464 (worse). CHOCH also for at-line
   setups instead of the limit: +$1,251/+$186 (worse); both at-line kinds together +$1,759/+$422 (worse).
+- A-C ZONE ENTRY (`research/owner_af_aczone.py`: after E wait for the pullback into the A-C zone; limit at A, at the
+  A-C middle, or CHOCH in the zone; stop $3 under C or $30): 2026 -$14 to -$608, 2025 -$273 to +$116. Loses.
+  (May 2026 is +$40..+$85 with the limit entries: a choppy month likes deep pullbacks, the rest of the year does not.)
+  When price falls that deep after E, the up-move has usually failed.
