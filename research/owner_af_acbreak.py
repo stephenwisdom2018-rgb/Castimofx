@@ -8,8 +8,8 @@ import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.owner_af_more as M, research.owner_af_run as R, research.owner_af_ideas as I, research.owner_levels as O
 
-def entries(m1, S, E, kind='hi15', stop='low', cancel_c=True, hours=24, ac_min=3.0, buf=3.0):
-    b = O.bars(m1, 1); sw, r = M.swings(b, 35, 65); o, h, l, c = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c'))
+def entries(m1, S, E, kind='hi15', stop='low', cancel_c=True, hours=24, ac_min=3.0, buf=3.0, lo=35, hi=65):
+    b = O.bars(m1, 1); sw, r = M.swings(b, lo, hi); o, h, l, c = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c'))
     sp = m1.sp.reindex(b.index).fillna(0).to_numpy(); t = b.index; out = []; S, E = pd.Timestamp(S), pd.Timestamp(E)
     for k in range(3, len(sw)):
         A_, B_, C_, E_ = sw[k - 3], sw[k - 2], sw[k - 1], sw[k]; d = 1 if E_[0] == 'high' else -1
