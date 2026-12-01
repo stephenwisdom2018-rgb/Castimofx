@@ -247,3 +247,9 @@ Not asked yet: the circled mark near C on the drawing.
 - BUY AT F (`research/owner_buyF.py`): F zone = under the B line with RSI <= 30. +$5/+$10/+$20 first, 2026:
   rsi30 (400) 50/50/50 | hook back above 30 (312) 47/51/49 | hammer (310) 49/48/48 | strong bull (249) 47/53/51.
   = chance. Buying AT THE LINE when RSI was already met (57% for $20) stays the best entry.
+- WHY TRADES LOST (`research/owner_af_why.py`, features in owner_af_features.csv; +$20 before -$20, 298 setups = 54%):
+  losers more often (1) entered 12:00-15:59 or 20:00-23:59 server (35% of losers vs 24% of winners) and (2) C only a
+  little below A (< $5: 38% of losers vs 30% of winners). Checked on Jan-Jun, confirmed on Jul-Nov:
+  skip those hours + C at least $5 below A: Jan-Jun 64% (75) / Jul-Nov 61% (66) -> all year 141 setups, 62%.
+  hour 04-11 + C >= $5 below A: 68% (41) / 64% (33). at line + skip hours + C >= $5: 63% (30) / 67% (24).
+  Weak alone: sell only, H1 trend, E-B size, ATR.
