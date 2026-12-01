@@ -407,3 +407,8 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   -$55, 77 red / 119 green days) / +$363 (min $131).
   Smaller main stop ($15-20) does not lower the min balance below ~$180. The drop comes from RUNS of losing days, not
   one day. Safe at $200 / $100 is not reached with these at 0.01.
+
+## OWNER CHOICE (1 Dec 2026): KEEP THE FULL MIX (no cutting) = the base for further work
+A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + skip entry hours 08 and 18.
+2026 +$7,376 at 0.01 (min balance $771, safe ~$1,160, worst day -$246, 136 green / 96 red days, avg green +$97 / red -$61).
+2025 Jan-Jul +$2,440 (min $291). Trade lists: rebuild with owner_af_more_engines.big_mix + owner_smc (see 'parts' build).
