@@ -349,3 +349,8 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   15/30/60-candle highs: about -$300..+$310, mostly losing in 2025.
   ADDED to the best (CHOCH + at line + pause): +break B 2026 +$1,945 (vs +$1,867) but 2025 +$378 (vs +$496); +break E
   +$1,670-1,752 / +$432-491. => no gain overall: these trades overlap the main ones. Not added.
+- FAILED SHAPE = SELL (`research/owner_af_failsell.py`): when the pullback after E falls back to A / breaks C, trade the
+  other way. Alone (2026 / 2025, trail): sell at A: -$144..-$420 / +$15..+$123 | SELL ON THE BREAK OF C, stop $30:
+  +$376 (168 tr, 64%, min $216) / +$138 (min $135) | break of C, stop $3 above B: +$285 / +$41.
+  ADDED to the best (CHOCH + at line + pause): 2026 +$1,916 (vs +$1,867, min $225, May -$59 vs $0),
+  2025 +$629 (vs +$496, min $123). Small gain in both years (+$49 / +$133); May gets worse.
