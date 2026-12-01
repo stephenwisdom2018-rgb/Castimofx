@@ -29,3 +29,22 @@ def dd(t):
 def report(t):
     d = t.groupby(t.out.dt.normalize()).pnl.sum()
     return dict(net=round(t.pnl.sum()), min_bal=round(dd(t)), worst_day=round(d.min()), red_days=int((d < 0).sum()), green=int((d > 0).sum()), avg_red=round(d[d < 0].mean(), 1))
+
+def serial(t, day_stop=None):
+    """fast: one trade at a time over all parts (entry order), optional day stop on closed P&L."""
+    t = t.sort_values('t'); keep = []; busy = pd.Timestamp(0); day = None; dsum = 0.0; pend = []
+    for r in t.itertuples():
+        if r.t < busy: continue
+        d = r.t.normalize()
+        if d != day: day = d; dsum = 0.0
+        if day_stop is not None and dsum <= -day_stop: continue
+        keep.append(r.Index); busy = r.out
+        if r.out.normalize() == day: dsum += r.pnl
+    return t.loc[keep]
+
+def dd1(t):
+    """biggest drop for ONE-trade-at-a-time lists: peak closed equity - (closed + this trade's worst)."""
+    t = t.sort_values('t'); eq = 0.0; peak = 0.0; worst = 0.0
+    for r in t.itertuples():
+        worst = max(worst, peak - (eq + r.worst)); eq += r.pnl; peak = max(peak, eq)
+    return worst

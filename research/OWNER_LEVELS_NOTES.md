@@ -425,3 +425,8 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   acB 8 | acE 4 | OB M5 11,17,18 | FVG M15 5,6. Skipping them: 2026 +$6,256 -> +$7,719 (min $748 -> $662, losses
   -$18,748 -> -$16,013, red days 99 -> 96); 2025 +$2,117 -> +$2,836 (min $316 -> $236, red days 84 -> 75, win 30 -> 33%).
   EA v1.02 has these hours. Order-block filters (H1/M15 trend, risk >= $5) did NOT help (2025 worse).
+- $200 ACCOUNT (max drop $80 at 0.01) search (`research/owner_tiny.py`, owner_small_account.serial/dd1): all parts with
+  stops capped at $12/$15, one trade at a time, per-part bad hours, day stop. Best set that stays <= $80 drop in BOTH
+  years: fail-sell 32/68 + 38/62 (stop $12): 2026 +$170 (73 trades, drop $74) / 2025 +$79 (drop $47) = ~$3.5/week.
+  Normal stops: main 32/68 alone 2026 +$201 (drop $70) / 2025 +$78. => a $200 account with a 40% max drop makes only
+  ~$150-200 a year with this strategy.
