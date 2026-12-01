@@ -10,7 +10,7 @@ K = dict(lo=35, hi=65, skip=((12, 15),), ac_min=3, reentry=2, away=10)
 def run(m1, st, tries=2, buf=3.0, cancel_c=True, sl=30.0, trail=10.0, arm=20.0, comm=0.10, fmin=0.0, fmax=1e9):
     """fmin/fmax: use the F stop only when its distance is between fmin and fmax $; otherwise the fixed $sl stop."""
     mh, ml, mo, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.o.to_numpy(), m1.sp.to_numpy(), m1.index
-    busy = -1; rows = []
+    busy = -1; rows = []; st = st.sort_values('t', kind='stable')   # earliest entry first
     for r in st.itertuples():
         j = mt.searchsorted(r.t)
         if j <= busy: continue

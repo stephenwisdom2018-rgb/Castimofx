@@ -9,6 +9,7 @@ import research.apostle as A, research.owner_af_more as M
 def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10, half=None):
     """half=X: close HALF at +$X and move the stop to break-even; the other half follows the normal exit."""
     mh, ml, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.index; busy = pd.Timestamp(0); rows = []
+    st = st.sort_values('t', kind='stable')                 # earliest entry first (setups come in E order)
     for r in st.itertuples():
         if r.t <= busy: continue
         d = r.d; e = r.e; j = mt.searchsorted(r.t); stop = e - d * sl
