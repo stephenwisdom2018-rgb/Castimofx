@@ -244,3 +244,6 @@ Not asked yet: the circled mark near C on the drawing.
   AT LINE setups: touch 46/50/57 (114) | doji 55/47/55 | strong bull 54/52/59 | engulfing 54/55/55 |
   HAMMER 59/55/58 (114) | 3 green 52/53/52 | 3 green above MA 51/51/57 (77). All setups: every candle 48-54%.
   Best = hammer (lower wick >= 2x body) at the line, but ~100 setups -> differences within noise (+-5%).
+- BUY AT F (`research/owner_buyF.py`): F zone = under the B line with RSI <= 30. +$5/+$10/+$20 first, 2026:
+  rsi30 (400) 50/50/50 | hook back above 30 (312) 47/51/49 | hammer (310) 49/48/48 | strong bull (249) 47/53/51.
+  = chance. Buying AT THE LINE when RSI was already met (57% for $20) stays the best entry.
