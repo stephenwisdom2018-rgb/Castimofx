@@ -2,6 +2,8 @@
 from RSI <= 30 until RSI >= 70; high swing = highest high from RSI >= 70 until RSI <= 30; owner_levels.make_lines).
 A low, B high (= THE LINE), C low below A, D = break up through B, E high above B. F = pullback after E that goes UNDER
 the B line with RSI <= 30. BUY when price comes back up to the B line (entry = B). Cancel if price goes below C first.
+Owner 1 Dec: if RSI <= 30 was ALREADY met in the retracement when price first reaches the B line, buy AT the line then
+(before F); otherwise wait for F and buy on the return to the line.
 ZONE CHECK ONLY (no stop/target yet): from the entry, does +X come before -X (M1)?"""
 import sys
 sys.path.insert(0, '.')
@@ -23,10 +25,17 @@ def setups(m1, S, E, max_h=24):
         j = t.searchsorted(Ee[2]) + 1; j_end = min(j + max_h * 60, len(t)); under = rsi_ok = False
         while j < j_end:
             if (d == 1 and l[j] < cc) or (d == -1 and h[j] > cc): break          # broke C: cancel
-            if under and rsi_ok and ((d == 1 and h[j] + sp[j] >= line) or (d == -1 and l[j] <= line)):
-                out.append(dict(A=A[2], B=B[2], C=C[2], E=Ee[2], line=round(line, 2), entry_t=t[j], d=d)); break
-            if (d == 1 and l[j] < line) or (d == -1 and h[j] > line): under = True
+            if not under and ((d == 1 and l[j] + sp[j] <= line) or (d == -1 and h[j] >= line)):
+                if rsi_ok:                                   # RSI already met in the retracement: buy AT the line
+                    out.append(dict(A=A[2], B=B[2], C=C[2], E=Ee[2], line=round(line, 2), entry_t=t[j], d=d, how='at line'))
+                    break
+                under = True; j += 1; continue               # else wait for F (RSI) and the return to the line
             if (d == 1 and r[j] <= 30) or (d == -1 and r[j] >= 70): rsi_ok = True
+            if under and rsi_ok and ((d == 1 and h[j] + sp[j] >= line) or (d == -1 and l[j] <= line)):
+                if (d == 1 and r[j] <= 30) or (d == -1 and r[j] >= 70):  # still at the F bottom: wait for the return
+                    j += 1; continue
+                out.append(dict(A=A[2], B=B[2], C=C[2], E=Ee[2], line=round(line, 2), entry_t=t[j], d=d, how='after F'))
+                break
             j += 1
     return out
 

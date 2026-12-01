@@ -237,3 +237,6 @@ BUY: A low (RSI<=30), B high (RSI>=70) = line, C low below A (RSI<=30), D breaks
 F pullback UNDER the B line with RSI<=30, BUY when price comes back up to the B line. SELL mirror. Cancel below C.
 Zone check 2026 Jan-Nov: 298 setups (~27/month); +$5/-$5 50% (chance 49%), +$10/-$10 50% (48%), +$20/-$20 54% (49%).
 Not asked yet: the circled mark near C on the drawing.
+- Owner 1 Dec: buy AT the B line before F only if RSI <= 30 was already met in the retracement; else wait for F and buy
+  on the return. 298 setups: 114 "at line" (+$5/+$10/+$20 first: 46/50/57%), 184 "after F" (51/48/52%).
+  All: 49/49/54% vs chance 49/48/49%.

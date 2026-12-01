@@ -4,7 +4,7 @@ import research.apostle as A, research.owner_abcdef as F
 m1 = A.load()
 st = F.setups(m1, '2026-01-05', '2026-11-26'); df = pd.DataFrame(st); df.to_csv('research/owner_abcdef_2026.csv', index=False)
 print('setups', len(df), 'buys', (df.d == 1).sum(), 'sells', (df.d == -1).sum())
-print('per month', df.groupby(pd.to_datetime(df.entry_t).dt.month).size().to_dict())
+print(df.how.value_counts().to_dict()); print('per month', df.groupby(pd.to_datetime(df.entry_t).dt.month).size().to_dict())
 rng = np.random.default_rng(1); mt = m1.loc['2026-01-05':'2026-11-25'].index
 rt = mt[rng.integers(0, len(mt), 1500)]; rd = rng.choice([1, -1], 1500)
 for X in (5, 10, 20):
