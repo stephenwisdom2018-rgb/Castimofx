@@ -13,22 +13,25 @@ def load(f):
     d = d.rename(columns={'<OPEN>': 'o', '<HIGH>': 'h', '<LOW>': 'l', '<CLOSE>': 'c', '<SPREAD>': 'sp', '<TICKVOL>': 'v'})[['o', 'h', 'l', 'c', 'sp', 'v']]
     d['sp'] = d['sp'] / 100.0; return d
 
-def choch(m1, st, n=3, buf=3.0, fixed=None):
+def choch(m1, st, n=3, buf=3.0, fixed=None, which='after F', touch=False):
+    """which: setups to convert ('after F' or 'at line'). touch=True: the zone starts when price TOUCHES the line
+    (for at-line setups) instead of closing under it."""
     """new entries for the 'after F' setups (one per setup); returns rows like st with e and stop."""
     o, h, l, c, sp = (m1[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'sp')); t = m1.index; r = W.rsi(c); out = []
-    for q in st[st.how == 'after F'].drop_duplicates(subset=['line', 'd']).itertuples():
+    for q in st[st.how == which].drop_duplicates(subset=['line', 'd']).itertuples():
         d, line = q.d, q.line; j = t.searchsorted(q.E[2]) + 1; jend = t.searchsorted(q.E[2] + pd.Timedelta(hours=24))
         fz = False; rs = False; ext = None
         while j < min(jend, len(t)):
             if (d == 1 and l[j] < q.C[1]) or (d == -1 and h[j] > q.C[1]): break
             if (d == 1 and c[j] < line) or (d == -1 and c[j] > line): fz = True
+            if touch and ((d == 1 and l[j] <= line) or (d == -1 and h[j] >= line)): fz = True
             if (d == 1 and r[j] <= 30) or (d == -1 and r[j] >= 70): rs = True
             if fz: ext = (l[j] if ext is None else min(ext, l[j])) if d == 1 else (h[j] if ext is None else max(ext, h[j]))
             if fz and rs and j > n and ((d == 1 and c[j] > h[j - n:j].max()) or (d == -1 and c[j] < l[j - n:j].min())):
                 if not (12 <= t[j].hour <= 15):
                     e = c[j] + (sp[j] if d == 1 else 0)
                     stop = e - d * fixed if fixed else ext - d * buf
-                    out.append(dict(t=t[j] + pd.Timedelta(minutes=1), d=d, line=line, how='choch', e=e, stop=stop, A=q.A, B=q.B, C=q.C, E=q.E))
+                    out.append(dict(t=t[j] + pd.Timedelta(minutes=1), d=d, line=line, how='choch ' + which, e=e, stop=stop, A=q.A, B=q.B, C=q.C, E=q.E))
                 break
             j += 1
     return pd.DataFrame(out)
