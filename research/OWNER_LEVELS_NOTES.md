@@ -418,3 +418,5 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   Part "main M2" now LOSES in both years (-$34 / -$189) -> drop it: 2026 +$6,807 (min $718), 2025 +$2,227 (min $303).
   Also: `add_new` drops a trade if ANY mix trade is within +-10 min (also later ones = tiny look-ahead); the EA will
   only look back 10 min.
+- MT5 v1.00 Oct 2026: -$760 vs Python +$156. Fixes in EA v1.01 (copies, pyramid gap). Python sim now has add_slip and
+  fills the pyramid at the candle open when it gapped past +15: 2026 +$6,256 (min $748), Oct +$127; no pyramid +$4,539.

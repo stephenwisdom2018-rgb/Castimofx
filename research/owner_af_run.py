@@ -6,12 +6,13 @@ import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.apostle as A, research.owner_af_more as M
 
-def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10, half=None, atr=None, ref=10.0, clip=(0.6, 1.6), add_at=None):
+def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10, half=None, atr=None, ref=10.0, clip=(0.6, 1.6), add_at=None, add_slip=0.0):
     """add_at=X: PYRAMID - when the trade is +$X, add a second 0.01 at that price; it closes with the first one.
     atr (Series of M15 average range): scale the $ stop / target / trail / arm by atr_at_entry / ref (clipped)."""
     sl0, tp0, tr0, arm0 = sl, tp, trail, arm
     """half=X: close HALF at +$X and move the stop to break-even; the other half follows the normal exit."""
     mh, ml, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.index; busy = pd.Timestamp(0); rows = []
+    mo = m1.o.to_numpy()
     st = st.sort_values('t', kind='stable')                 # earliest entry first (setups come in E order)
     for r in st.itertuples():
         if r.t <= busy: continue
@@ -35,7 +36,11 @@ def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10, half=None, at
             if trail is None and (hi - e) * d >= tp: px = e + d * tp; break
             if trail is not None:
                 best = max(best, hi) if d == 1 else min(best, hi)
-                if add_at is not None and added is None and (best - e) * d >= add_at: added = e + d * add_at
+                if add_at is not None and added is None and (best - e) * d >= add_at:
+                    # real fill: if the candle OPENED beyond +add_at (gap / spike) the add gets the open price,
+                    # plus `add_slip` $ (market order). (1 Dec: MT5 showed adds far beyond +$15 on spikes)
+                    op = mo[k] + (ms[k] if d == 1 else 0)
+                    added = (max(e + add_at, op) if d == 1 else min(e - add_at, op)) + d * add_slip
                 if (best - e) * d >= arm: stop = max(stop, e, best - trail) if d == 1 else min(stop, e, best + trail)
             k += 1
         else: break
