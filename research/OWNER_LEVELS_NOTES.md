@@ -336,3 +336,6 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   CHOCH with stop $3 under F: 2026 +$1,333 (min $173, May +$44) / 2025 +$384 (min $82).
   DEEPER at-line limit ($1-5 beyond B): worse every time (2026 +$947..+$1,389).
   VOLUME at F (max tick vol vs 60-bar avg): 2026 high-vol third worst, 2025 low-vol worst -> no steady rule.
+- On the CHOCH5 base (stop $30): + pause the rest of the day after 3 losses in a row: 2026 +$1,867 (min $222, May $0) /
+  2025 +$496 (min $120) = better in both. CHOCH7 +$1,671/+$490, CHOCH10 +$1,649/+$464 (worse). CHOCH also for at-line
+  setups instead of the limit: +$1,251/+$186 (worse); both at-line kinds together +$1,759/+$422 (worse).
