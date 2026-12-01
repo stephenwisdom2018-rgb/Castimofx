@@ -391,3 +391,10 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   ADDED (new trades only) to big mix + pyramid at +15: + OB M5 + FVG M15 = 2026 +$6,989 (2,906 trades, 31% win,
   min balance $922, ALL 11 months green: +934 +997 +768 +540 +328 +1124 +105 +189 +321 +373 +1309) /
   2025 +$2,324 (min $343). + OB M15 / FVG M1 / sweep M5 add little or mixed (up to +$7,729 2026, +$2,656 2025, min ~$1,075).
+- BAD DAYS of the full mix (`research/owner_mix_baddays.py`; 2026 avg +$30/day, 132 green / 100 red days, worst day
+  -$263, worst week -$449). Cause: CHOPPY days (close-open < 30% of the day's range): 2026 chop + quiet range days
+  25 days -$1,232; trend days +$7,495 (wild trend days +$142 avg). Spread is NOT the cause (0.07-0.08 every group).
+  On the bad days the SMC part (-$865) and fail-sells (-$916 all) lose most; hours 16, 08, 05, 07.
+  Live-usable filters (H1/M15 ADX at entry, today's range so far, yesterday's trend): no bucket loses in both years ->
+  chop can't be seen in advance with these. Hours 08 and 18 lose in both years: skipping them -> 2026 +$7,376
+  (min $771, worst week -$322 vs -$449) / 2025 +$2,440 (min $291).
