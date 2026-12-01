@@ -420,3 +420,8 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   only look back 10 min.
 - MT5 v1.00 Oct 2026: -$760 vs Python +$156. Fixes in EA v1.01 (copies, pyramid gap). Python sim now has add_slip and
   fills the pyramid at the candle open when it gapped past +15: 2026 +$6,256 (min $748), Oct +$127; no pyramid +$4,539.
+- LESS LOSS (owner 1 Dec: "reduce losses, more wins before mixing"). Per part, hours that LOST in BOTH 2026 and 2025
+  (real pyramid fills): main 8,17,18 | main38 1,4,18 | mainC0 4,17 | main32 2,17 | failC 2,9,20,23 | failC38 5,17,19 |
+  acB 8 | acE 4 | OB M5 11,17,18 | FVG M15 5,6. Skipping them: 2026 +$6,256 -> +$7,719 (min $748 -> $662, losses
+  -$18,748 -> -$16,013, red days 99 -> 96); 2025 +$2,117 -> +$2,836 (min $316 -> $236, red days 84 -> 75, win 30 -> 33%).
+  EA v1.02 has these hours. Order-block filters (H1/M15 trend, risk >= $5) did NOT help (2025 worse).
