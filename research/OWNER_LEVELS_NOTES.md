@@ -294,3 +294,6 @@ Not asked yet: the circled mark near C on the drawing.
   2026 271 trades, 67% win, +$1,361, min balance $191, ALL 11 months positive (Jan +205 Feb +363 Mar +133 Apr +146
   May +21 Jun +109 Jul +120 Aug +70 Sep +76 Oct +96 Nov +23); 2025 Jan-Jul 77 trades, 69%, +$505, min $89.
   Fake line +$8: 2026 +$1,363 / 2025 -$53; fake -$8: +$450 / +$430 -> the exact B line matters only partly.
+- EXTRA ENTRIES BETWEEN THE B LINE AND P (take-profit point) (`research/owner_af_zoneP.py`; triggers RSI dip 40 hook,
+  3 green with MA, hammer, MA touch; stop under B, target P): every style LOSES in all 3 periods (-$1,100 to -$8,300
+  total). +$5/+$10/+$20 first: 2026 47-51%, 2025 45-53% = coin toss. The zone between B and P is not fertile in the data.
