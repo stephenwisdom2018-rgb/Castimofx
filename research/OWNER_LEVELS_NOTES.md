@@ -312,3 +312,9 @@ Not asked yet: the circled mark near C on the drawing.
   B line, stop under the new F; inside 24 h from E). No re-buy: 2026 +$1,337 (min $168) / 2025 +$442 (min $84).
   1 re-buy, cancel if C breaks: 2026 +$1,506 (20 re-buys +$314, min $183) / 2025 +$367 (min $136). More re-buys: same
   (they never come). Without the C cancel: 2026 +$1,230-1,505 / 2025 +$233 (min $212). => helps 2026, hurts 2025.
+- WHEN F-STOP vs FIXED $30? (`owner_af_rebuy.run(fmin, fmax)`, per-trade compare in owner_af_stopcompare.csv).
+  Per trade: F stop better when the F stop is close (<= $6 incl. $3 buffer: 2025 +88 vs +21, 2026 +19 vs -53); fixed $30
+  better when F is far (> $15: 2025 75 vs 84, 2026 786 vs 907); ATR and entry type: no steady pattern.
+  As rules (2026 H1 / H2 / 2025): fixed30 1095/423/447 | F if <= $6 1095/386/425 | F <= 6 + re-buy 993/422/443 |
+  F <= 8 + re-buy 993/431/476 (2025 min $84) | F always + re-buy 1190/316/367 | F if >= $10 1195/365/313.
+  => all within ~$100: no condition clearly picks the better stop. Keep fixed $30 (simplest) unless a smaller balance matters.
