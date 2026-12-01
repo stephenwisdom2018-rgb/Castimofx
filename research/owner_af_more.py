@@ -24,7 +24,7 @@ def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0, reentry=0
     """reentry=n: after an entry, up to n more entries at the same line, each after price went `away` $ our way first.
     skip: server hours (from, to incl.) with no entries."""
     b = O.bars(m1, tf); sw, r = swings(b, lo, hi)
-    h, l = b.h.to_numpy(), b.l.to_numpy(); sp = m1.sp.reindex(b.index).fillna(0).to_numpy(); t = b.index
+    o, h, l, c = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy(), b.c.to_numpy(); sp = m1.sp.reindex(b.index).fillna(0).to_numpy(); t = b.index
     out = []; S, E = pd.Timestamp(S), pd.Timestamp(E); nb = max_h * 60 // tf
     for k in range(3, len(sw)):
         A_, B_, C_, E_ = sw[k - 3], sw[k - 2], sw[k - 1], sw[k]
@@ -40,17 +40,21 @@ def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0, reentry=0
             while k < j_end and not ((d == 1 and h[k] >= line + away) or (d == -1 and l[k] <= line - away)): k += 1
             return k + 1
         while j < j_end:
+            # entries are checked BEFORE the cancel (a fill inside a bar that later breaks C is a real trade).
+            # 'at line' = limit at the line while price is above it; 'after F' = buy stop at the line after a bar CLOSED
+            # under it (F). Fills at the open when the bar gaps through the line.
+            if not under and rsi_ok and ((d == 1 and l[j] + sp[j] <= line) or (d == -1 and h[j] >= line)):
+                px = min(line, o[j] + sp[j]) if d == 1 else max(line, o[j])
+                out.append((t[j], d, line, 'at line', px)); j = _again(j); under = False; continue
+            if under and rsi_ok and ((d == 1 and h[j] + sp[j] >= line) or (d == -1 and l[j] <= line)) \
+                    and not ((d == 1 and r[j - 1] <= flo) or (d == -1 and r[j - 1] >= 100 - flo)):
+                px = max(line, o[j] + sp[j]) if d == 1 else min(line, o[j])
+                out.append((t[j], d, line, 'after F', px)); j = _again(j); under = False; continue
             if (d == 1 and l[j] < cc) or (d == -1 and h[j] > cc): break
-            if not under and ((d == 1 and l[j] + sp[j] <= line) or (d == -1 and h[j] >= line)):
-                if rsi_ok:
-                    out.append((t[j], d, line, 'at line')); j = _again(j); under = False; continue
-                under = True; j += 1; continue
+            if (d == 1 and c[j] < line) or (d == -1 and c[j] > line): under = True       # closed under the line = F
             if (d == 1 and r[j] <= flo) or (d == -1 and r[j] >= 100 - flo): rsi_ok = True
-            if under and rsi_ok and ((d == 1 and h[j] + sp[j] >= line) or (d == -1 and l[j] <= line)):
-                if not ((d == 1 and r[j] <= flo) or (d == -1 and r[j] >= 100 - flo)):
-                    out.append((t[j], d, line, 'after F')); j = _again(j); under = False; continue
             j += 1
-    df = pd.DataFrame(out, columns=['t', 'd', 'line', 'how'])
+    df = pd.DataFrame(out, columns=['t', 'd', 'line', 'how', 'e'])
     if len(df):
         bad = np.zeros(len(df), bool)
         for a, z in skip: bad |= df.t.dt.hour.between(a, z).to_numpy()
@@ -58,7 +62,7 @@ def setups(m1, S, E, tf=1, lo=32, hi=68, flo=30, max_h=24, ac_min=5.0, reentry=0
     return df
 
 def score(m1, df):
-    w = [F.first_hit(m1, r.t, r.line, r.d, 20) for r in df.itertuples()]; w = [x for x in w if x is not None]
+    w = [F.first_hit(m1, r.t, r.e, r.d, 20) for r in df.itertuples()]; w = [x for x in w if x is not None]
     return len(w), round(100 * np.mean(w)) if w else None
 
 if __name__ == '__main__':

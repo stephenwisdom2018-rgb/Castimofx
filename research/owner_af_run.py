@@ -10,8 +10,12 @@ def sim(m1, st, sl=20.0, tp=20.0, trail=None, arm=20.0, comm=0.10):
     mh, ml, ms, mt = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.index; busy = pd.Timestamp(0); rows = []
     for r in st.itertuples():
         if r.t <= busy: continue
-        d = r.d; e = r.line; j = mt.searchsorted(r.t) + 1; stop = e - d * sl; best = e; worst = 0.0; k = j
+        d = r.d; e = r.e; j = mt.searchsorted(r.t); stop = e - d * sl; best = e; worst = 0.0; k = j
         while k < len(mt):
+            if k == j:                                     # entry bar: only the stop can hit (conservative)
+                lo = ml[j] if d == 1 else mh[j] + ms[j]
+                if (d == 1 and lo <= stop) or (d == -1 and lo >= stop): px = stop; break
+                k += 1; continue
             hi, lo = (mh[k], ml[k]) if d == 1 else (ml[k] + ms[k], mh[k] + ms[k])   # sell side uses ask
             if (d == 1 and lo <= stop) or (d == -1 and lo >= stop): px = stop; break
             worst = min(worst, (lo - e) * d)
