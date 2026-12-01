@@ -343,3 +343,9 @@ pause the rest of the day after 3 losses in a row +15 / +1,552 (only change that
   A-C middle, or CHOCH in the zone; stop $3 under C or $30): 2026 -$14 to -$608, 2025 -$273 to +$116. Loses.
   (May 2026 is +$40..+$85 with the limit entries: a choppy month likes deep pullbacks, the rest of the year does not.)
   When price falls that deep after E, the up-move has usually failed.
+- A-C ZONE + NEXT HIGH BREAKOUT (`research/owner_af_acbreak.py`): after the pullback reaches A, buy the breakout of the
+  last 15/30/60-candle high, of the B line, or of E. Alone (2026 / 2025): break back above B, stop $3 under the zone low,
+  cancel at C: +$462 (90 tr, 64%, min $116) / +$83 | no C cancel +$667 / +$103 | break E stop $30 +$202 / +$213 |
+  15/30/60-candle highs: about -$300..+$310, mostly losing in 2025.
+  ADDED to the best (CHOCH + at line + pause): +break B 2026 +$1,945 (vs +$1,867) but 2025 +$378 (vs +$496); +break E
+  +$1,670-1,752 / +$432-491. => no gain overall: these trades overlap the main ones. Not added.
