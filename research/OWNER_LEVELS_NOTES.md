@@ -253,3 +253,7 @@ Not asked yet: the circled mark near C on the drawing.
   skip those hours + C at least $5 below A: Jan-Jun 64% (75) / Jul-Nov 61% (66) -> all year 141 setups, 62%.
   hour 04-11 + C >= $5 below A: 68% (41) / 64% (33). at line + skip hours + C >= $5: 63% (30) / 67% (24).
   Weak alone: sell only, H1 trend, E-B size, ATR.
+- MORE WINNERS (`research/owner_af_more.py`, with the hour + C>=$5 filters; +$20 before -$20; Jan-Jun / Jul-Nov):
+  base M1 swings 32/68: 74 @64% / 65 @60% | M1 35/65: 89 @65% / 72 @62% (more AND better) | 30/70: 50 @52% / 59 @59% |
+  38/62: 65/52 | 40/60: 59/49 | M2 54/57 | M3 50/60 | M5 10 @60% / 17 @65% | wait 48 h 61/61 | C >= $3: 58/59 | F RSI 35: 57/56.
+  UNION M1 35/65 + M3 35/65 + M5 (5-min dedupe): 125 @66% / 106 @61% = 231 setups (~21/month), ~64%.
