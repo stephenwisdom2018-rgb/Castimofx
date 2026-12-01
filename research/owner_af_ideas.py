@@ -7,6 +7,7 @@
 import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.apostle as A, research.owner_af_more as M, research.owner_af_run as R, research.owner_af_rebuy as RB, research.wonder as W
+import research.owner_levels as O
 
 def load(f):
     d = pd.read_csv(f, sep='\t'); d.index = pd.to_datetime(d['<DATE>'] + ' ' + d['<TIME>'], format='%Y.%m.%d %H:%M:%S')
@@ -62,3 +63,28 @@ if __name__ == '__main__':
             seg = m.loc[q.t:q.t + pd.Timedelta(minutes=60)]; hit = ((seg.l + seg.sp) <= q.e) if q.d == 1 else (seg.h >= q.e)
             tt.append(seg.index[hit.to_numpy().argmax()])
         s['t'] = tt; show(f'DEEPER at-line limit ${x}', s, sl=30, trail=10, arm=20)
+
+def choch_all(m1, S, E, lo=35, hi=65, tf=1, ac_min=3.0, n=5, fixed=30, skip=((12, 15),), max_h=24, **_):
+    """CHOCH entries WITHOUT look-ahead (fix 1 Dec 2026): `choch` only used setups that LATER had an 'after F' entry at
+    the line (future info). Here every valid A-B-C-E structure is scanned: after E, a close beyond the B line (F) and
+    RSI <= 30 (>= 70 sell), then a close above the last `n` highs -> entry at that close, stop $fixed."""
+    b = O.bars(m1, tf); sw, _r = M.swings(b, lo, hi)
+    o, h, l, c, sp = (m1[x].to_numpy() for x in ('o', 'h', 'l', 'c', 'sp')); t = m1.index; r = W.rsi(c); out = []
+    S, E = pd.Timestamp(S), pd.Timestamp(E)
+    for k in range(3, len(sw)):
+        A_, B_, C_, E_ = sw[k - 3], sw[k - 2], sw[k - 1], sw[k]; d = 1 if E_[0] == 'high' else -1
+        ok = (A_[0] == 'low' and C_[1] < A_[1] - ac_min and E_[1] > B_[1]) if d == 1 else (A_[0] == 'high' and C_[1] > A_[1] + ac_min and E_[1] < B_[1])
+        if not ok or not (S <= E_[2] < E): continue
+        line = B_[1]; j = t.searchsorted(E_[2]) + 1; jend = t.searchsorted(E_[2] + pd.Timedelta(hours=max_h)); fz = rs = False
+        while j < min(jend, len(t) - 1):
+            if (d == 1 and l[j] < C_[1]) or (d == -1 and h[j] > C_[1]): break
+            if (d == 1 and c[j] < line) or (d == -1 and c[j] > line): fz = True
+            if (d == 1 and r[j] <= 30) or (d == -1 and r[j] >= 70): rs = True
+            if fz and rs and j > n and ((d == 1 and c[j] > h[j - n:j].max()) or (d == -1 and c[j] < l[j - n:j].min())):
+                tt = t[j] + pd.Timedelta(minutes=1)
+                if not any(a <= tt.hour <= z for a, z in skip):
+                    e = c[j] + (sp[j] if d == 1 else 0)
+                    out.append(dict(t=tt, d=d, line=line, how='choch', e=e, stop=e - d * fixed, A=A_, B=B_, C=C_, E=E_))
+                break
+            j += 1
+    return pd.DataFrame(out)
