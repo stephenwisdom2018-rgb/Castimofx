@@ -478,3 +478,6 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
 - 3G-F in MAY 2026 (main only, no mixes): no cap -$154 (33 trades, 33% win, min $261) | cap $30 -$139 | $25 -$130 |
   $20 -$66 (39 trades, 38% win, min $209) | $15 -$143. Current rule (B / F->B, stop $30) May +$167 (31 trades, 68%,
   min $163). Bad days 13 May (5 losses) and 25 May (4 losses in a row). 3G-F fits November, not May.
+- MAY PROBLEM of 3G-F (cap $20): 3rd/4th re-buys on the same shape lost (-$58) and entries more than 3-8 h after E lost
+  (-$94); first tries +$23. Limits (G2.run(tries, hours)) MAY / NOV: none -$66 / +$163 | 2 tries -$4 / +$163 |
+  2 tries + 8 h +$42 (min $118) / +$106 | 1 try + 8 h +$89 (min $100) / +$81 | <=2 tries + 3 h +$29 (min $50) / +$114 (min $34).
