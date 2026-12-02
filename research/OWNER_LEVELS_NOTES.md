@@ -475,3 +475,6 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   Re-entries after a stop worked (19 Nov -13.79 then +35.75; 20 Nov -13.52 then +25.03).
 - 3G-F with a MAX STOP (Nov 2026, keep-going version): none / $40: +$146 (min $32) | $30: +$124 | $25: +$134 (min $28) |
   $20: +$163 (19 trades, 68%, min $34) | $15: +$157 (21 trades, min $40). Best in Nov = max stop $20.
+- 3G-F in MAY 2026 (main only, no mixes): no cap -$154 (33 trades, 33% win, min $261) | cap $30 -$139 | $25 -$130 |
+  $20 -$66 (39 trades, 38% win, min $209) | $15 -$143. Current rule (B / F->B, stop $30) May +$167 (31 trades, 68%,
+  min $163). Bad days 13 May (5 losses) and 25 May (4 losses in a row). 3G-F fits November, not May.
