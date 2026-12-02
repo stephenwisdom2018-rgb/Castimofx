@@ -523,3 +523,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
 - $200 fresh each month, daily results: green 97 days avg +$23.51, red 88 avg -$15.76, worst -$81. Day rules
   (owner_af_ladder.run day_stop / day_losses): stop after -$15 closed: total +$860 (red avg -$15.16, worst -$48) |
   after 1 losing trade: +$517 (red avg -$9.79, worst -$30, lowest $121) | after 2 losses: +$632 (red -$13.18).
+- CLIENT JOINS WITH $100 ON ANY DAY (owner_af_ladder.all_starts, 232 start days to 25 Nov): ladder now: 16% blown,
+  80% end above $100, median end $548. Stop the day after 1 losing trade while under $300: 2% blown (starts 10-13 Aug,
+  19 Oct), 97% end above $100, median $383. The killers are single -$30 stops (fail-sell 32/68, main 32/68) on a
+  ~$40-70 balance -> next: cap small-account stops at $15 / $10.
