@@ -491,3 +491,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   +$388 (min $324) / +$715 (min $117). Capping stops alone does NOT lower the min balance: the drop comes from MANY
   trades open together. ONE TRADE AT A TIME + $20 stops + no extra lot: May +$241 (139 trades, min $107, worst day -$58,
   13 green / 9 red) / Nov +$427 (114 trades, min $53, worst day -$37, 15/3). Max 2 open: +$298 (min $264) / +$637 (min $97).
+- DROP LOSING PARTS (mix_gf, extra lot, no sweep). Full years (v1.03 lists): every part is positive in 2026 AND 2025.
+  May+Nov together: acB -$26, failC 38/62 -$3 (only negatives). Dropping acB + failC 38/62: May +$598 (min $367, worst
+  -$104) / Nov +$1,153 (min $129) vs all parts +$585 (min $468) / +$1,136. Also dropping failC 32/68 + main 32/68:
+  May +$638 (min $300) / Nov +$1,028 (min $121).
