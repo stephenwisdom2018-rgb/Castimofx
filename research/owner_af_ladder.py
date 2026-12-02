@@ -17,7 +17,7 @@ def active(bal, stages=STAGES):
         if bal >= th: s |= parts
     return s
 
-def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES, monthly=None, trades=None, day_stop=None, day_losses=None):
+def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES, monthly=None, trades=None, day_stop=None, day_losses=None, rule_below=1e12):
     """day_stop: no new trades after the day's closed result <= -day_stop; day_losses: after N losing trades that day."""
     """monthly: a dict filled with the closed balance at each month end."""
     nopyr = nopyr.sort_values('t'); key = {(r.t, r.part): r for r in pyr.itertuples()}
@@ -30,7 +30,7 @@ def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, sta
         openp = [x for x in openp if x[0] > r.t]
         peak = max(peak, bal)
         if r.part not in active(bal, stages): continue
-        if day_stop is not None or day_losses is not None:
+        if (day_stop is not None or day_losses is not None) and bal < rule_below:
             dd_ = [x for x in closed_today if x[0].normalize() == r.t.normalize()]
             if day_stop is not None and sum(x[1] for x in dd_) <= -day_stop: continue
             if day_losses is not None and sum(1 for x in dd_ if x[1] < 0) >= day_losses: continue
@@ -44,3 +44,14 @@ def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, sta
     for x in openp: bal += x[1]
     if monthly is not None: monthly['end'] = bal
     return dict(final=round(bal), blown=False, low=round(low), dd=round(dd), trades=len(rows))
+
+
+def all_starts(nopyr, pyr, start=100.0, end='2026-11-26', **kw):
+    """a client joins on EVERY trading day with `start`; result for each start (to `end`)."""
+    days = pd.Series(nopyr.t.dt.normalize().unique()).sort_values(); out = []
+    for d0 in days:
+        tl = []; r = run(nopyr, pyr, start, S0=d0, trades=tl, **kw)
+        t = pd.DataFrame(tl, columns=['t', 'out', 'pnl'])
+        dd = t.groupby(t.out.dt.normalize()).pnl.sum() if len(t) else pd.Series(dtype=float)
+        out.append(dict(day=d0, final=r['final'], blown=r['blown'], low=r['low'], green=int((dd > 0).sum()), red=int((dd < 0).sum())))
+    return pd.DataFrame(out)
