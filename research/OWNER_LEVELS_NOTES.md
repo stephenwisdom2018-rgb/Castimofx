@@ -495,3 +495,10 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   May+Nov together: acB -$26, failC 38/62 -$3 (only negatives). Dropping acB + failC 38/62: May +$598 (min $367, worst
   -$104) / Nov +$1,153 (min $129) vs all parts +$585 (min $468) / +$1,136. Also dropping failC 32/68 + main 32/68:
   May +$638 (min $300) / Nov +$1,028 (min $121).
+- BALANCE vs PROFIT (owner: cater for $100 accounts). 3G-F main + up to 3 other parts, no extra lot, May + Nov 2026:
+  3G-F alone: +$29 / +$114 (min $50 / $34).
+  $100 ACCOUNT (min <= $67): 3G-F + main 32/68 + fail-sell 32/68 + FVG M15, ONE TRADE AT A TIME: +$69 / +$282, min $50
+  (safe $75), total +$351.
+  $150 (min <= $100): 3G-F + A-C break E + main C>=0 + FVG M15 (all open): +$244 / +$343, min $91 (safe $137), +$587.
+  $225 (min <= $150): 3G-F + main 38/62 + OB M5 + FVG M15: +$201 / +$568, min $147 (safe $220), +$769.
+  Full mix (extra lot, no sweep): +$585 / +$1,136, min $468 (safe $702).
