@@ -538,3 +538,10 @@ Owner: a $100 start must not lose $98 before it grows. All 232 start days of 202
 - FVG M15 ONLY until $150, then 3G-F + main 32/68 (rest of ladder unchanged): lowest $21, 36 under $50, 0 blown, median end $374.
 - Tried and worse/no help: risk cap % of balance, shadow (trade only after a win), week stop $20/$30, day stop $15, floor $80, 2 losses/day.
 - Limit: FVG itself has losing stretches (Feb, Aug), so a $100 start at 0.01 can still dip to ~$21. Safe start ~$120-$150.
+
+## Fix losing months of a fresh $100 (2 Dec 2026, `research/owner_small_fvg.py` + `owner_af_ladder2.py`)
+New FVG M15: trade only WITH the M15 EMA200 trend, trail $10 after +$10 (was: both sides, trail $15 after +$15).
+Picked because it helped in BOTH years (FVG alone: 2026 +$328 -> +$369, 2025 +$214 -> +$192 but red months smaller).
+Under $150: new FVG only, NO day rule (the 1-loss day rule hurt the new FVG). From $150 the ladder is unchanged.
+Fresh $100 each month 2026: before +$388, 4 months < $100, lowest $46 -> after +$614, 2 months < $100 (Mar $99, Oct $87), lowest $61.
+All 232 start days: 0 blown, lowest $26, 24 dip under $50 (was 36), median end $546 (was $374).
