@@ -42,7 +42,7 @@
 - OWNER NAMED VERSIONS (2 Dec 2026), A-F strategy with the owner's 3G-F main (RSI<=30 first, 3 green above MA10 at B, stop $1 under the lowest low since E capped $20, max 2 tries per shape, only 3 h after E; `research/owner_af_3green2.py`, `research/owner_af_mix3g.mix_gf`):
   MIN = for $100 accounts: 3G-F main + main 32/68 + fail-sell 32/68 + FVG M15, ONE trade at a time, no extra lot: May 2026 +$69 / Nov +$282 at 0.01, min balance $50 (safe $75).
   MAX = full mix: 3G-F main + all other parts (main 38/62, C>=0, 32/68, fail-sells, A-C break B/E, order block M5, FVG M15), extra lot at +$15, no sweep: May +$585 / Nov +$1,136, min balance $468 (safe $702).
-  Only May and Nov tested so far; next: more months. Not in an EA yet (EA v1.03 still has the old main rule).
+  JAN-NOV 2026: MIN +$774 (min $164, safe $246, 2 red months) / MAX +$7,632 (min $613, safe $920, all 11 months green). Not in an EA yet (EA v1.03 still has the old main rule).
 - OWNER LEVEL STRATEGY (30 Nov 2026): DROPPED by the owner ("not coming back to those; keep our code with the one we have"). Best results were small (M5 breakout Oct-Nov +$260, full 2026 -$184; M1 SL20/TP7 2026 +$214; sweep-back zones = chance). Rules and tests kept in `research/OWNER_LEVELS_NOTES.md`. The bot stays EA v1.30.
 - OWNER RULE (29 Nov 2026, from now on): advertise $100, but the bot must take trades at ANY balance the broker allows (margin for 0.01, e.g. $10 at max leverage). EA v1.25 has no minimum balance: below $200 small legs only; MarginOk is the only limit. Never add a minimum-balance block.
 - OWNER DECISION (29 Nov 2026): smallest account = $100 (ladder from $100: 2026 46/47 starts survive, 2025 22/26; $160 = 47/47 + 26/26). Do not argue again; just state the numbers once when relevant.
