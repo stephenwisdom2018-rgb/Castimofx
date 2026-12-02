@@ -439,3 +439,6 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   stops are tiny (avg $4.3 in 2026, $2.3 in 2025) -> many stop-outs (win 14-30%). Best: with the RSI<=30 condition,
   trail 15: 2026 +$503 (707 trades, min $287) / 2025 -$68; trail 10: +$260 / +$119. Current main (at B / F->B, stop $30)
   2026 +$1,453 (min $163) / 2025 +$185 is clearly better. Not used.
+- 3 GREEN ABOVE MA10 FIRST, then buy at that close, stop $30 / trail 15 (owner 2 Dec; G.entries(need_rsi=True,
+  cap=1e9) with stop=NaN). NOVEMBER 2026 only (main engine): +$133 (15 trades, 87% win, min $59) vs current rule +$53
+  (18 trades, 72%, min $110). The 3 greens skipped 3 of the 5 -$30 losers (17, 18, 19 Nov). Next: more months.
