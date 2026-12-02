@@ -561,3 +561,10 @@ all with the trend (M15 EMA200 + H4 EMA50), targets/stops $5-$20, one trade at a
 - Fresh $100 each month: M15 version goes BELOW $0 in 2026 Feb/Mar/Jun/Sep (lowest -$133); M5 version lowest -$373. Not usable at $100.
 - Small stops $5-$7: 6-16 trades/day but losing or still below $0.
 Verdict: daily trading at 0.01 needs roughly $350+ (M15 pullback). Not added.
+
+## Daily engine v2: Pullback M15 + stop $10, break-even at +$5, day stop -$20 (2 Dec 2026)
+$100 fresh each month: May $382 (low $83), Jun $323 (low $49), Nov $218 (low $45), Oct $79 (low -$15, FAILED).
+WHY October failed: a quiet month with a weak trend. Day range $58 (other months $100-$130), M15 ATR $6.8 (vs $8-$9),
+price only $37 from the H4 EMA50 (vs $63-$109). Across May/Jun/Oct/Nov the trades with price < $38 from the H4 EMA50 lost -$81, the rest won.
+Filter "price at least $40 from the H4 EMA50 in the trade direction": May $362 (low $93), Jun $333 (low $75), Oct $180 (low $86),
+Nov $130 (low $62); 45-87 trades a month. Must still be checked on the other months and 2025 (the $40 was picked looking at these 4).
