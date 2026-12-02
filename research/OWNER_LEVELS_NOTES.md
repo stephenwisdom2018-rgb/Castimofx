@@ -527,3 +527,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   80% end above $100, median end $548. Stop the day after 1 losing trade while under $300: 2% blown (starts 10-13 Aug,
   19 Oct), 97% end above $100, median $383. The killers are single -$30 stops (fail-sell 32/68, main 32/68) on a
   ~$40-70 balance -> next: cap small-account stops at $15 / $10.
+- NEW $100 LADDER (STAGES updated): under $300 = 3G-F + FVG M15 + main 32/68 (fail-sell 32/68 at $300) + stop the day
+  after 1 losing trade. 232 start days: 0 blown, 100% end above $100, median end $470 (Jan starts ~$3,800, Feb-May ~$540,
+  later starts $240-470). BUT some starts dip very low (lowest $2 for a March start, $11-29 others) - a broker
+  stop-out (~$9 equity at 0.01 gold) could close them. Capping stops at $15/$10 made it WORSE (more stop-outs).
