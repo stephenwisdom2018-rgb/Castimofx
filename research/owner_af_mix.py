@@ -22,7 +22,7 @@ def pause(t, k=3):
 def engines(m, a, b, mx=None, bx=None):
     """mx / bx: exit for main / acB (default trail 10 after +20). May version: trail 15 after +15 for both."""
     st = M.setups(m, a, b, **RB.K); X = dict(sl=30, trail=10, arm=20); MX = mx or X; BX = bx or X
-    main = pd.concat([st[st.how == 'at line'].assign(stop=np.nan), I.choch_all(m, a, b, **RB.K)])     # no look-ahead (1 Dec)
+    main = st.assign(stop=np.nan)      # owner's rule (2 Dec): at line, or F then back up to B
     return {'main': pause(R.sim(m, main, **MX)),
             'failC': R.sim(m, FS.entries(m, a, b, at='C', stop='30'), **X),
             'acB': R.sim(m, AB.entries(m, a, b, kind='B', stop='low', cancel_c=True), **BX),

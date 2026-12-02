@@ -430,3 +430,8 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   years: fail-sell 32/68 + 38/62 (stop $12): 2026 +$170 (73 trades, drop $74) / 2025 +$79 (drop $47) = ~$3.5/week.
   Normal stops: main 32/68 alone 2026 +$201 (drop $70) / 2025 +$78. => a $200 account with a 40% max drop makes only
   ~$150-200 a year with this strategy.
+- OWNER RULE BACK (2 Dec): "if RSI is not met at B, it continues to F and comes back up at B" = buy stop at B after F
+  (a close under B). Main engine alone: owner rule 2026 +$1,453 (73%, min $163) / 2025 +$185 vs CHoCH +$1,061 (min $302)
+  / +$61 (after the look-ahead fix CHoCH is worse). Full mix with the owner rule (real pyramid fills, per-part hours):
+  2026 +$8,293 (min $608, worst day -$246, 141 green / 91 red days, ALL 11 months green: +1060 +532 +814 +748 +431
+  +1350 +415 +146 +682 +993 +1124) / 2025 +$2,778 (min $243, worst day -$106, all 7 months green). EA v1.03.

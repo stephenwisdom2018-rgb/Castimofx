@@ -39,9 +39,11 @@
 //|  v1.01 (1 Dec): extras no longer copy base trades in the same    |
 //|  second (queue); no pyramid lot when price jumped > $3 past +15. |
 //|  v1.02: each engine skips the hours where it lost in 2026 AND 2025|
+//|  v1.03: MAIN buys at B, or after F when price comes back UP to B  |
+//|         (owner's rule); the CHoCH entry is off.                  |
 //+------------------------------------------------------------------+
 #property copyright "Castimofx"
-#property version   "1.02"
+#property version   "1.03"
 #include <Trade/Trade.mqh>
 
 input double InpFixedLot   = 0.01;    // lot per trade (tests: 0.01)
@@ -239,7 +241,7 @@ void ShapeBar(int si, int a, bool live)
       for(int q = a - 5; q < a; q++) ex = (d == 1) ? MathMax(ex, Hb(q)) : MathMin(ex, Lb(q));
       if((d == 1 && c > ex) || (d == -1 && c < ex)) {
          SH[si].chOff = true;
-         if(live && InpMain) Enter(me, d, 0.0, Tb(a) + 60, "choch");
+         // v1.03: CHoCH entry OFF (owner's F -> B rule tested better after the look-ahead fix)
       }
    }
 }
@@ -276,7 +278,8 @@ void ShapeTick(int si)
          bool back  = (d == 1) ? (ask >= line) : (bid <= line);
          double rp = Rb(LastIdx()); bool rprev = (d == 1) ? (rp <= 30) : (rp >= 70);
          if(!SH[si].under && SH[si].rsiok && touch) { bool can = SH[si].left > 0; ConsumeMain(si); if(can) Enter(me, d, 0.0, now, "line"); }
-         else if(SH[si].under && SH[si].rsiok && back && !rprev) ConsumeMain(si);   // 'after F' slot: used, no trade
+         else if(SH[si].under && SH[si].rsiok && back && !rprev) {                      // v1.03 owner rule: F, then back up to B
+            bool can = SH[si].left > 0; ConsumeMain(si); if(can) Enter(me, d, 0.0, now, "F>B"); }
       }
    }
    // AC-B / AC-E
