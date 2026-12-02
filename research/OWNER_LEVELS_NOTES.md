@@ -512,3 +512,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   93 green / 86 red days, 28 of 47 green weeks; months +133 +38 -26 +25 +69 +66 +133 +71 +9 -27 +282).
   MAX +$7,632 (2,299 trades, min $613 = safe $920, worst day -$291, worst week -$275, 138 green / 94 red, 34 of 47
   green weeks; ALL 11 months green: +917 +345 +666 +699 +585 +1169 +581 +304 +472 +758 +1136).
+- $100 LADDER (`research/owner_af_ladder.py`, lot 0.01 always): MIN under $300 (1 trade at a time), +main 38/62 & C>=0
+  at $300, +fail-sells & A-C breaks at $500, +OB M5 at $700, +extra lot at $1,000. 2026 from $100 on 5 Jan -> $3,460
+  (lowest $66). Starts on the 1st of each month: Jan $3,460, Feb-May ~$2,975-2,980, Jun $541, Jul $529, Aug $523,
+  Sep BLOWN, Oct BLOWN, Nov (to 25th) $384 -> 9 of 11 starts survive. Sep/Oct: MIN lost ~$100 before growing.
