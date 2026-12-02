@@ -467,3 +467,9 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   < $0: +$4,990 (min $906) | < -$60: +$7,009 (min $893, worst -$294, 122/110).
   => honest hour cuts LOWER the needed balance by ~30% but also cut profit; they do not add profit. The fixed in-sample
   cuts (v1.02, min ~$608) look better than reality.
+- "3G-F" RULE (owner 2 Dec, `research/owner_af_3green2.py`, main shapes only, NOVEMBER 2026, no mixes): RSI <= 30 first,
+  then at B 3 green above MA10 -> buy, stop $1 under the lowest low since E (F or deeper); stopped -> back at B + 3 green
+  -> buy again; a win ends the shape. Trail 15 after +15.
+  cancel at C: 12 trades, 58% win, +$72, min balance $36, stops avg $14 (max $21).
+  no C cancel: 17 trades, 71% win, +$146, min balance $32, stops avg $24 (max $76).
+  Re-entries after a stop worked (19 Nov -13.79 then +35.75; 20 Nov -13.52 then +25.03).
