@@ -545,3 +545,9 @@ Picked because it helped in BOTH years (FVG alone: 2026 +$328 -> +$369, 2025 +$2
 Under $150: new FVG only, NO day rule (the 1-loss day rule hurt the new FVG). From $150 the ladder is unchanged.
 Fresh $100 each month 2026: before +$388, 4 months < $100, lowest $46 -> after +$614, 2 months < $100 (Mar $99, Oct $87), lowest $61.
 All 232 start days: 0 blown, lowest $26, 24 dip under $50 (was 36), median end $546 (was $374).
+
+## Fix October (2 Dec 2026)
+FVG under $150 also needs the H4 EMA50 trend (on top of M15 EMA200). FVG alone: 2026 +$369 -> +$308, 2025 +$192 -> +$220.
+Fresh $100 each month 2026: Oct $87 -> $105; months < $100 still 2 (Feb $92, May $97); total +$614 -> +$458.
+All 232 start days: lowest $26 -> $39, dips under $50 24 -> 11, median end $546 -> $407, 0 blown.
+Tried, no help for Oct: gap size >= $5/$7, ADX filters, H1 EMA50, M5 EMA200, adding 3G-F or 32/68 under $150, ladder step at $120.
