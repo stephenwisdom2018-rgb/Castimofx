@@ -1,0 +1,37 @@
+"""Owner (2 Dec 2026): start a $100 account with MIN and switch more engines on as the balance grows (lot stays 0.01).
+Stages (closed balance at the moment of the entry):
+   < $300   MIN: 3G-F main, main 32/68, fail-sell 32/68, FVG M15 - ONE trade at a time, no extra lot
+   $300+    + main 38/62, main C>=0 (several trades at once allowed)
+   $500+    + fail-sell, fail-sell 38/62, A-C break E, A-C break B
+   $700+    + order block M5
+   $1,000+  + extra lot at +$15 (= MAX)
+Trade lists: owner_af_mix3g.mix_gf (no extra lot / with extra lot); a trade with the extra lot uses the extra-lot result."""
+import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
+import numpy as np, pandas as pd
+STAGES = [(0, {'main 3G-F', 'main 32/68', 'failC 32/68', 'fvg M15'}), (300, {'main 38/62', 'main C>=0'}),
+          (500, {'failC', 'failC 38/62', 'acE', 'acB'}), (700, {'ob M5'})]
+
+def active(bal, stages=STAGES):
+    s = set()
+    for th, parts in stages:
+        if bal >= th: s |= parts
+    return s
+
+def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES):
+    nopyr = nopyr.sort_values('t'); key = {(r.t, r.part): r for r in pyr.itertuples()}
+    if S0 is not None: nopyr = nopyr[nopyr.t >= pd.Timestamp(S0)]
+    bal = start; openp = []; rows = []; low = start; peak = start; dd = 0.0
+    for r in nopyr.itertuples():
+        done = [x for x in openp if x[0] <= r.t]
+        for x in done: bal += x[1]
+        openp = [x for x in openp if x[0] > r.t]
+        peak = max(peak, bal)
+        if r.part not in active(bal, stages): continue
+        if bal < serial_below and openp: continue
+        use = key.get((r.t, r.part)) if bal >= pyr_at else None
+        pnl, out, worst = (use.pnl, use.out, use.worst) if use is not None else (r.pnl, r.out, r.worst)
+        dd = max(dd, peak - (bal + worst + sum(min(0, y[2]) for y in openp))); low = min(low, bal + worst)
+        if bal + worst <= 0: return dict(final=0, blown=True, low=0, dd=round(dd), trades=len(rows))
+        openp.append((out, pnl, worst)); rows.append((r.t, pnl))
+    for x in openp: bal += x[1]
+    return dict(final=round(bal), blown=False, low=round(low), dd=round(dd), trades=len(rows))
