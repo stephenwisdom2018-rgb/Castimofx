@@ -531,3 +531,10 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   after 1 losing trade. 232 start days: 0 blown, 100% end above $100, median end $470 (Jan starts ~$3,800, Feb-May ~$540,
   later starts $240-470). BUT some starts dip very low (lowest $2 for a March start, $11-29 others) - a broker
   stop-out (~$9 equity at 0.01 gold) could close them. Capping stops at $15/$10 made it WORSE (more stop-outs).
+
+## $100 client dip fix (2 Dec 2026, `research/owner_af_ladder2.py`)
+Owner: a $100 start must not lose $98 before it grows. All 232 start days of 2026, 0.01:
+- Old ladder (3G-F + FVG + main 32/68 under $300, stop day after 1 loss): lowest $2, 68 starts dip under $50, median end $470.
+- FVG M15 ONLY until $150, then 3G-F + main 32/68 (rest of ladder unchanged): lowest $21, 36 under $50, 0 blown, median end $374.
+- Tried and worse/no help: risk cap % of balance, shadow (trade only after a win), week stop $20/$30, day stop $15, floor $80, 2 losses/day.
+- Limit: FVG itself has losing stretches (Feb, Aug), so a $100 start at 0.01 can still dip to ~$21. Safe start ~$120-$150.
