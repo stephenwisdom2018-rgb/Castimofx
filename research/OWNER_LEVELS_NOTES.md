@@ -460,3 +460,10 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   $848, worst day -$149, 11 green / 11 red). With November's per-part bad hours cut: +$177 (188 trades, 9/day, min $479,
   worst day -$108, 9 green / 12 red). => the November hour cuts do NOT carry over to May (in-sample picks). Sweep M5 lost
   -$167 in May, A-C break B -$75, fail-sell -$40; main C>=0 +$286.
+- WALK-FORWARD hour cuts (`research/owner_walkforward.py`; each 2026 month cut only with data before it: 2025 Jan-Jul +
+  earlier 2026 months; chosen mix 3g main + sweep M5, NO fixed hour cuts):
+  no cuts: +$7,971 (4,020 trades, min $1,243, worst day -$339, 122 green / 110 red)
+  cut hours (all parts) that lost: +$6,838 (min $1,177) | cut part+hour < -$30: +$6,369 (min $812, worst -$296) |
+  < $0: +$4,990 (min $906) | < -$60: +$7,009 (min $893, worst -$294, 122/110).
+  => honest hour cuts LOWER the needed balance by ~30% but also cut profit; they do not add profit. The fixed in-sample
+  cuts (v1.02, min ~$608) look better than reality.

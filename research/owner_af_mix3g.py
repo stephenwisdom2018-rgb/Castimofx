@@ -13,7 +13,7 @@ def main3g(m, a, b, **kw):
     k = dict(lo=35, hi=65, ac_min=3.0, tol=2.0, need_rsi=True, cap=1e9); k.update(kw)
     return X.pause(R.sim(m, G.entries(m, a, b, **k).assign(stop=np.nan), **T))
 
-def mix(m, a, b, new_main=True, pyr=True, new_extras=None):
+def mix(m, a, b, new_main=True, pyr=True, new_extras=None, hours=True):
     new_extras = new_main if new_extras is None else new_extras
     orig = R.sim
     if pyr: R.sim = functools.partial(orig, add_at=15, add_slip=0.3)
@@ -30,4 +30,5 @@ def mix(m, a, b, new_main=True, pyr=True, new_extras=None):
     finally:
         R.sim = orig
     t = pd.concat(ts, ignore_index=True)
+    if not hours: return t.reset_index(drop=True)          # no hour cuts at all (walk-forward test)
     return t[[not (r.t.hour in BAD.get(r.part, []) or r.t.hour in (8, 18)) for r in t.itertuples()]].reset_index(drop=True)
