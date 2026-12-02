@@ -502,3 +502,6 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   $150 (min <= $100): 3G-F + A-C break E + main C>=0 + FVG M15 (all open): +$244 / +$343, min $91 (safe $137), +$587.
   $225 (min <= $150): 3G-F + main 38/62 + OB M5 + FVG M15: +$201 / +$568, min $147 (safe $220), +$769.
   Full mix (extra lot, no sweep): +$585 / +$1,136, min $468 (safe $702).
+- OWNER NAMES (2 Dec): MIN = 3G-F + main 32/68 + fail-sell 32/68 + FVG M15, one trade at a time, no extra lot
+  (May +$69 / Nov +$282, min $50, safe $75). MAX = full mix with the 3G-F main, extra lot, no sweep
+  (May +$585 / Nov +$1,136, min $468, safe $702).
