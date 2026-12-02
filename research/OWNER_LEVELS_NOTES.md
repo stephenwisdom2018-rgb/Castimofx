@@ -551,3 +551,13 @@ FVG under $150 also needs the H4 EMA50 trend (on top of M15 EMA200). FVG alone: 
 Fresh $100 each month 2026: Oct $87 -> $105; months < $100 still 2 (Feb $92, May $97); total +$614 -> +$458.
 All 232 start days: lowest $26 -> $39, dips under $50 24 -> 11, median end $546 -> $407, 0 blown.
 Tried, no help for Oct: gap size >= $5/$7, ADX filters, H1 EMA50, M5 EMA200, adding 3G-F or 32/68 under $150, ladder step at $120.
+
+## Daily trades for $100 clients (2 Dec 2026, `research/owner_daily.py`)
+Owner: 1-5 trades EVERY day (win 3, lose 1, ~$10 each). Tested FVG M5/M15, order block M5, sweep M5, EMA20 pullback M5/M15,
+all with the trend (M15 EMA200 + H4 EMA50), targets/stops $5-$20, one trade at a time, 2026 AND 2025.
+- Win rate just follows the target/stop size (1:1 -> 50%, stop 2x target -> 67%): no real edge on small fixed targets.
+- Best: EMA20 pullback M15, stop $15, trail $15 after +$15: 2026 +$911 (3.8 trades/day, trades on 97% of days), 2025 +$300.
+  M5 version: 2026 +$897 (5.9/day), 2025 +$412.
+- Fresh $100 each month: M15 version goes BELOW $0 in 2026 Feb/Mar/Jun/Sep (lowest -$133); M5 version lowest -$373. Not usable at $100.
+- Small stops $5-$7: 6-16 trades/day but losing or still below $0.
+Verdict: daily trading at 0.01 needs roughly $350+ (M15 pullback). Not added.
