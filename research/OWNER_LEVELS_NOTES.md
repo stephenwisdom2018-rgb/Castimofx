@@ -435,3 +435,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   / +$61 (after the look-ahead fix CHoCH is worse). Full mix with the owner rule (real pyramid fills, per-part hours):
   2026 +$8,293 (min $608, worst day -$246, 141 green / 91 red days, ALL 11 months green: +1060 +532 +814 +748 +431
   +1350 +415 +146 +682 +993 +1124) / 2025 +$2,778 (min $243, worst day -$106, all 7 months green). EA v1.03.
+- 3 GREEN ABOVE MA10 AT B, stop just under the 3 candles (owner 2 Dec, `research/owner_af_3green.py`; repeats allowed):
+  stops are tiny (avg $4.3 in 2026, $2.3 in 2025) -> many stop-outs (win 14-30%). Best: with the RSI<=30 condition,
+  trail 15: 2026 +$503 (707 trades, min $287) / 2025 -$68; trail 10: +$260 / +$119. Current main (at B / F->B, stop $30)
+  2026 +$1,453 (min $163) / 2025 +$185 is clearly better. Not used.
