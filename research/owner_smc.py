@@ -13,7 +13,8 @@ import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.owner_levels as O
 
-def signals(m1, S, E, kind='ob', tf=5, k=3, life=48, rmin=3.0, rmax=30.0, skip=((12, 15),)):
+def signals(m1, S, E, kind='ob', tf=5, k=3, life=48, rmin=3.0, rmax=30.0, skip=((12, 15),), fib=0.618):
+    """kind 'fib' (2 Dec): after the break of structure, limit at the `fib` retracement of the leg, stop $1 past its start."""
     b = O.bars(m1, tf); o, h, l, c = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c')); t = b.index; n = len(b)
     sp = m1.sp.reindex(t).fillna(0).to_numpy(); rng = h - l; avg = pd.Series(rng).rolling(20).mean().to_numpy()
     S, E = pd.Timestamp(S), pd.Timestamp(E); out = []; ph = pl = None; phi = pli = None; zones = []
@@ -23,10 +24,13 @@ def signals(m1, S, E, kind='ob', tf=5, k=3, life=48, rmin=3.0, rmax=30.0, skip=(
         if h[p] == h[p - k:p + k + 1].max(): ph, phi = h[p], p
         if l[p] == l[p - k:p + k + 1].min(): pl, pli = l[p], p
         new = []
-        if kind in ('ob', 'fvg') and ph is not None and pl is not None:
+        if kind in ('ob', 'fvg', 'fib') and ph is not None and pl is not None:
             for d, lvl, src in ((1, ph, pli), (-1, pl, phi)):
                 if (c[i] - lvl) * d > 0 and (c[i - 1] - lvl) * d <= 0 and src is not None and src < i:
-                    if kind == 'ob':
+                    if kind == 'fib':                                # Fibonacci: limit at the `fib` retrace of the BOS leg
+                        ext = max(h[src:i + 1]) if d == 1 else min(l[src:i + 1]); base = l[src] if d == 1 else h[src]
+                        top = ext - d * fib * abs(ext - base); new.append((d, top, base - d * 1.0, i))
+                    elif kind == 'ob':
                         reds = [q for q in range(src, i) if (c[q] - o[q]) * d < 0]
                         if reds: q = reds[-1]; top, bot = (h[q], l[q]) if d == 1 else (l[q], h[q]); new.append((d, top, bot - d * 1.0, i))
                     else:
