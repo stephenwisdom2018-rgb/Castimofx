@@ -456,3 +456,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   Owner: cut the bad hours of November. Skip hours that lost in Nov overall (01, 05, 17, 19): +$1,617, min $128,
   worst day -$49, 14 green / 4 red. Skip each part's losing hours in Nov: +$2,166, min $94, worst day -$12, 17 green /
   1 red - BUT picked by looking at November itself (in-sample); must be checked on other months.
+- MAY 2026 check of the November choices: chosen mix (3g main + sweep M5) May +$461 (292 trades, 13.9/day, min balance
+  $848, worst day -$149, 11 green / 11 red). With November's per-part bad hours cut: +$177 (188 trades, 9/day, min $479,
+  worst day -$108, 9 green / 12 red). => the November hour cuts do NOT carry over to May (in-sample picks). Sweep M5 lost
+  -$167 in May, A-C break B -$75, fail-sell -$40; main C>=0 +$286.
