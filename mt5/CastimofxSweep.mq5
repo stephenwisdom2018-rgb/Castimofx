@@ -33,6 +33,8 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.31 chart shows why the last small leg was skipped; broker  |
+//|         min stop over $3 -> small leg uses it (max $6).          |
 //|   v1.30 PROP (owner): tradable balance = 10% of the funded start, |
 //|         owner lot plan on it, constant (100k -> 0.20, 25k ->      |
 //|         0.05, 10k -> 0.02); -3% equity in a day closes all and    |
@@ -65,7 +67,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.30"
+#property version   "1.31"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -1076,34 +1078,42 @@ bool LegOpen(long mg)
   }
 // v1.27 (owner 29 Nov, research/legs_both.py): small legs (stop $3, magic +4) ALWAYS, normal legs (stop up to $10,
 // magic +1) from $300 as well; each one at a time. 0.01: 2026 ALL $11,483 -> $13,548 (drop $579 -> $565), 2025 $2,004 -> $2,363.
+string   g_legWhy = "waiting for a leg pattern";                 // v1.31: why the last small leg was skipped (on the chart)
+void LegWhy(string w) { g_legWhy = w + " " + TimeToString(TimeCurrent(), TIME_MINUTES); }
 void LegTry(int t, int d, double ext)
   {
-   if(!InpLegs || !g_live || !InpTrade || g_dayStop || g_hardStop) return;
+   if(!InpLegs || !g_live || !InpTrade || g_dayStop || g_hardStop) { LegWhy("legs off / trading off"); return; }
    if(Tt(t) < iTime(_Symbol, PERIOD_M1, 1)) return;                 // only on the bar that just closed
    double r = Rr(t);                                                // same filters as the other trades (next bar)
-   if(d == 1 && r < 50) return;
-   if(d == -1 && r > 50) return;
+   if(d == 1 && r < 50) { LegWhy("buy skipped: RSI side < 50"); return; }
+   if(d == -1 && r > 50) { LegWhy("sell skipped: RSI side > 50"); return; }
    MqlDateTime dt; TimeToStruct(RefTime(Tt(t) + 60), dt);
-   if(dt.hour == 15 || dt.hour == 23) return;
-   if(InpQuality && dt.hour >= 8 && dt.hour <= 13) return;
+   if(dt.hour == 15 || dt.hour == 23) { LegWhy("skipped: hour 15/23"); return; }
+   if(InpQuality && dt.hour >= 8 && dt.hour <= 13) { LegWhy("skipped: quality hours 08-13"); return; }
    double rr = RangeRatio(t);
-   if(rr != EMPTY_VALUE && rr < 0.6) return;
+   if(rr != EMPTY_VALUE && rr < 0.6) { LegWhy("skipped: tight market (range)"); return; }
    double ad = ADXB[IX(t)];
-   if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return;
+   if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) { LegWhy("skipped: ADX 25-35"); return; }
    for(int kind = 0; kind < 2; kind++)                              // 0 = small legs, 1 = normal legs
      {
       if(kind == 1 && Stage() < 2) continue;                       // normal legs from $300
       long mg = InpMagic + (kind == 0 ? 4 : 1);
-      if(LegOpen(mg)) continue;
+      if(LegOpen(mg)) { if(kind == 0) LegWhy("small leg already open"); continue; }
       double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
       double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), kind == 0 ? 3.0 : LEG_MAXSL);
-      if(risk <= SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point) continue;   // v1.28: broker minimum stop distance
+      double minStop = (SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) + SymbolInfoInteger(_Symbol, SYMBOL_SPREAD)) * _Point;
+      if(risk <= minStop)                                          // v1.31: broker minimum stop above $3 -> use it (up to $6) instead of skipping
+        {
+         if(kind == 0 && minStop + 0.3 <= 6.0) risk = minStop + 0.3;
+         else { if(kind == 0) LegWhy(StringFormat("skipped: broker min stop $%.2f", minStop)); continue; }
+        }
       double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
       double lot = LotNow();
-      if(!MarginOk(d, lot, e)) continue;
+      if(!MarginOk(d, lot, e)) { if(kind == 0) LegWhy("skipped: not enough margin"); continue; }
       CTrade *tr = kind == 0 ? GetPointer(smallTrade) : GetPointer(legTrade);
       string tag = kind == 0 ? "CFX LS" : "CFX LG";
       bool ok = d == 1 ? tr.Buy(lot, _Symbol, 0, sl, tp, tag) : tr.Sell(lot, _Symbol, 0, sl, tp, tag);
+      if(kind == 0) LegWhy(ok ? "small leg OPENED" : StringFormat("small leg FAILED: %s", tr.ResultRetcodeDescription()));
       if(InpLog) PrintFormat("%s %s lot %.2f stop $%.1f target $%.0f %s", tag, d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
      }
   }
@@ -1942,7 +1952,7 @@ string SmallInfo()
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
    string st[5] = {"small legs", "small legs + Robust+", "+ normal legs", "+ 3-green", "FULL (all modes)"};
    string s = InpLadder && InpAccount != CFX_PROP ? " | ladder: " + st[Stage()] : "";
-   if(s != "") return s;                                          // the ladder protects small balances itself
+   if(s != "") return s + " | last leg: " + g_legWhy;            // the ladder protects small balances itself (v1.31: + leg reason)
    return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";
   }
 
