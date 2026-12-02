@@ -516,3 +516,5 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   at $300, +fail-sells & A-C breaks at $500, +OB M5 at $700, +extra lot at $1,000. 2026 from $100 on 5 Jan -> $3,460
   (lowest $66). Starts on the 1st of each month: Jan $3,460, Feb-May ~$2,975-2,980, Jun $541, Jul $529, Aug $523,
   Sep BLOWN, Oct BLOWN, Nov (to 25th) $384 -> 9 of 11 starts survive. Sep/Oct: MIN lost ~$100 before growing.
+- $100 FRESH EACH MONTH (ladder, one month each): Jan $233, Feb $138, Mar $74, Apr $125, May $169, Jun $166, Jul $233,
+  Aug $171, Sep $109 (low $16), Oct BLOWN, Nov $384. 9 of 11 months end above $100; 1 blown, 1 down to $74.
