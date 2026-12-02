@@ -508,3 +508,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
 - JUNE 2026: MIN +$66 (32 trades, min $101 = safe $152, worst day -$65, 7 green / 11 red); MAX +$1,169 (207 trades,
   min $291 = safe $437, worst day -$154, 17 green / 6 red). 3G-F main alone only 6 trades (+$3). MIN parts: main 32/68
   +45, fail-sell 32/68 +17, 3G-F +16, FVG -12. MAX best parts: OB M5 +417, main 38/62 +256, main C>=0 +160, failC +145.
+- MIN / MAX JAN-NOV 2026 (0.01): MIN +$774 (354 trades, min $164 = safe $246, worst day -$81, worst week -$128,
+  93 green / 86 red days, 28 of 47 green weeks; months +133 +38 -26 +25 +69 +66 +133 +71 +9 -27 +282).
+  MAX +$7,632 (2,299 trades, min $613 = safe $920, worst day -$291, worst week -$275, 138 green / 94 red, 34 of 47
+  green weeks; ALL 11 months green: +917 +345 +666 +699 +585 +1169 +581 +304 +472 +758 +1136).
