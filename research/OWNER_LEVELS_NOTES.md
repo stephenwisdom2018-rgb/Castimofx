@@ -473,3 +473,5 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   cancel at C: 12 trades, 58% win, +$72, min balance $36, stops avg $14 (max $21).
   no C cancel: 17 trades, 71% win, +$146, min balance $32, stops avg $24 (max $76).
   Re-entries after a stop worked (19 Nov -13.79 then +35.75; 20 Nov -13.52 then +25.03).
+- 3G-F with a MAX STOP (Nov 2026, keep-going version): none / $40: +$146 (min $32) | $30: +$124 | $25: +$134 (min $28) |
+  $20: +$163 (19 trades, 68%, min $34) | $15: +$157 (21 trades, min $40). Best in Nov = max stop $20.
