@@ -17,11 +17,13 @@ def active(bal, stages=STAGES):
         if bal >= th: s |= parts
     return s
 
-def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES):
+def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES, monthly=None):
+    """monthly: a dict filled with the closed balance at each month end."""
     nopyr = nopyr.sort_values('t'); key = {(r.t, r.part): r for r in pyr.itertuples()}
     if S0 is not None: nopyr = nopyr[nopyr.t >= pd.Timestamp(S0)]
     bal = start; openp = []; rows = []; low = start; peak = start; dd = 0.0
     for r in nopyr.itertuples():
+        if monthly is not None: monthly[r.t.strftime('%Y-%m')] = bal
         done = [x for x in openp if x[0] <= r.t]
         for x in done: bal += x[1]
         openp = [x for x in openp if x[0] > r.t]
@@ -34,4 +36,5 @@ def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, sta
         if bal + worst <= 0: return dict(final=0, blown=True, low=0, dd=round(dd), trades=len(rows))
         openp.append((out, pnl, worst)); rows.append((r.t, pnl))
     for x in openp: bal += x[1]
+    if monthly is not None: monthly['end'] = bal
     return dict(final=round(bal), blown=False, low=round(low), dd=round(dd), trades=len(rows))
