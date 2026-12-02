@@ -481,3 +481,9 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
 - MAY PROBLEM of 3G-F (cap $20): 3rd/4th re-buys on the same shape lost (-$58) and entries more than 3-8 h after E lost
   (-$94); first tries +$23. Limits (G2.run(tries, hours)) MAY / NOV: none -$66 / +$163 | 2 tries -$4 / +$163 |
   2 tries + 8 h +$42 (min $118) / +$106 | 1 try + 8 h +$89 (min $100) / +$81 | <=2 tries + 3 h +$29 (min $50) / +$114 (min $34).
+- MIX with the 3G-F main (2 tries, 3 h, cap $20) (`owner_af_mix3g.mix_gf`), MAY / NOV 2026:
+  + extra lot + sweep M5: +$425 (min $634) / +$1,337 (min $172)
+  + extra lot, no sweep: +$585 (min $468, worst day -$119, 11 green / 11 red) / +$1,136 (min $129, 15 green / 3 red)
+  no extra lot, no sweep: +$336 (min $336) / +$767 (min $93).
+  May parts (extra lot, no sweep): main C>=0 +259, main 38/62 +197, acE +76, ob +55, 3G-F main +46; acB -37, FVG -25.
+  Sweep M5 hurts May (-$160) -> leave it out.
