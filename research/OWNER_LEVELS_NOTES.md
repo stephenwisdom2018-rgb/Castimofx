@@ -505,3 +505,6 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
 - OWNER NAMES (2 Dec): MIN = 3G-F + main 32/68 + fail-sell 32/68 + FVG M15, one trade at a time, no extra lot
   (May +$69 / Nov +$282, min $50, safe $75). MAX = full mix with the 3G-F main, extra lot, no sweep
   (May +$585 / Nov +$1,136, min $468, safe $702).
+- JUNE 2026: MIN +$66 (32 trades, min $101 = safe $152, worst day -$65, 7 green / 11 red); MAX +$1,169 (207 trades,
+  min $291 = safe $437, worst day -$154, 17 green / 6 red). 3G-F main alone only 6 trades (+$3). MIN parts: main 32/68
+  +45, fail-sell 32/68 +17, 3G-F +16, FVG -12. MAX best parts: OB M5 +417, main 38/62 +256, main C>=0 +160, failC +145.
