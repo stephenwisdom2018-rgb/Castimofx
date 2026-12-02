@@ -447,3 +447,8 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   3 greens first on ALL main parts: +$965 (min $152, 5 red days) - main better, the 38/62, C>=0, 32/68 parts worse
   3 greens first on MAIN (35/65) ONLY: +$1,315 (169 trades, 38% win, min $125, worst day -$60, 3 red / 15 green days;
   weeks +468 +202 +512 +133). Best in November.
+- NOVEMBER add-ons to the "3 greens on main only" mix (+$1,315, min $125) (`research/owner_fib.py`, owner_smc kind='fib'):
+  Fibonacci on the A-F shape (limit at 0.5 / 0.618 / 0.705 of C->E, stop under C): alone -$30..-$79, mix down to
+  +$1,189..+$1,281 | Fib 0.618 of the BOS leg M5 / M15: mix +$1,338 / +$1,345 (min $161 / $191) | LIQUIDITY SWEEP M5:
+  alone +$154, 85 new trades +$183 -> mix +$1,498 (min $159, worst day -$91) | sweep M15 -$170 | supply-demand M5 ~0 |
+  order block M15 +$30 new (min $167). Best add in November = sweep M5 (in the full years before: 2026 ~+$10, 2025 +$396).
