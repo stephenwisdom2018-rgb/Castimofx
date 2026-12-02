@@ -442,3 +442,8 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
 - 3 GREEN ABOVE MA10 FIRST, then buy at that close, stop $30 / trail 15 (owner 2 Dec; G.entries(need_rsi=True,
   cap=1e9) with stop=NaN). NOVEMBER 2026 only (main engine): +$133 (15 trades, 87% win, min $59) vs current rule +$53
   (18 trades, 72%, min $110). The 3 greens skipped 3 of the 5 -$30 losers (17, 18, 19 Nov). Next: more months.
+- FULL MIX, NOVEMBER 2026 only (`research/owner_af_mix3g.py`, pyramid real fills, per-part hours):
+  current (main at B / F->B): +$1,177 (165 trades, 36% win, min $117, worst day -$54, 3 red days)
+  3 greens first on ALL main parts: +$965 (min $152, 5 red days) - main better, the 38/62, C>=0, 32/68 parts worse
+  3 greens first on MAIN (35/65) ONLY: +$1,315 (169 trades, 38% win, min $125, worst day -$60, 3 red / 15 green days;
+  weeks +468 +202 +512 +133). Best in November.
