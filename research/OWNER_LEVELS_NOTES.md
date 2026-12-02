@@ -520,3 +520,6 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   Aug $171, Sep $109 (low $16), Oct BLOWN, Nov $384. 9 of 11 months end above $100; 1 blown, 1 down to $74.
 - $200 FRESH EACH MONTH (ladder): Jan $394, Feb $238, Mar $174, Apr $225, May $269, Jun $266, Jul $365, Aug $241,
   Sep $209, Oct $173 (low $80), Nov $540. 0 blown, 9 of 11 in profit, total +$894 (~$3.85/day).
+- $200 fresh each month, daily results: green 97 days avg +$23.51, red 88 avg -$15.76, worst -$81. Day rules
+  (owner_af_ladder.run day_stop / day_losses): stop after -$15 closed: total +$860 (red avg -$15.16, worst -$48) |
+  after 1 losing trade: +$517 (red avg -$9.79, worst -$30, lowest $121) | after 2 losses: +$632 (red -$13.18).

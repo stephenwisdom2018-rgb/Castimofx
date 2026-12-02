@@ -17,18 +17,23 @@ def active(bal, stages=STAGES):
         if bal >= th: s |= parts
     return s
 
-def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES, monthly=None, trades=None):
+def run(nopyr, pyr, start=100.0, S0=None, pyr_at=1000.0, serial_below=300.0, stages=STAGES, monthly=None, trades=None, day_stop=None, day_losses=None):
+    """day_stop: no new trades after the day's closed result <= -day_stop; day_losses: after N losing trades that day."""
     """monthly: a dict filled with the closed balance at each month end."""
     nopyr = nopyr.sort_values('t'); key = {(r.t, r.part): r for r in pyr.itertuples()}
     if S0 is not None: nopyr = nopyr[nopyr.t >= pd.Timestamp(S0)]
-    bal = start; openp = []; rows = []; low = start; peak = start; dd = 0.0
+    bal = start; openp = []; rows = []; closed_today = []; low = start; peak = start; dd = 0.0
     for r in nopyr.itertuples():
         if monthly is not None: monthly[r.t.strftime('%Y-%m')] = bal
         done = [x for x in openp if x[0] <= r.t]
-        for x in done: bal += x[1]
+        for x in done: bal += x[1]; closed_today.append((x[0], x[1]))
         openp = [x for x in openp if x[0] > r.t]
         peak = max(peak, bal)
         if r.part not in active(bal, stages): continue
+        if day_stop is not None or day_losses is not None:
+            dd_ = [x for x in closed_today if x[0].normalize() == r.t.normalize()]
+            if day_stop is not None and sum(x[1] for x in dd_) <= -day_stop: continue
+            if day_losses is not None and sum(1 for x in dd_ if x[1] < 0) >= day_losses: continue
         if bal < serial_below and openp: continue
         use = key.get((r.t, r.part)) if bal >= pyr_at else None
         pnl, out, worst = (use.pnl, use.out, use.worst) if use is not None else (r.pnl, r.out, r.worst)
