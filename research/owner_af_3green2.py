@@ -34,11 +34,13 @@ def candidates(m1, S, E, lo=35, hi=65, ac_min=3.0, tol=2.0, buf=1.0, cancel_c=Tr
             j += 1
     return pd.DataFrame(out)
 
-def run(m1, cand, trail=15.0, arm=15.0, win_ends=True):
+def run(m1, cand, trail=15.0, arm=15.0, win_ends=True, tries=99, hours=24):
     """one trade at a time; a shape is finished after a winning trade; after a stop the shape's next 3-green entry may trade."""
     rows = []; busy = pd.Timestamp(0); done = set()
     for r in cand.sort_values('t').itertuples():
         if r.t <= busy or r.sid in done: continue
+        if (r.t - r.E[2]).total_seconds() > hours * 3600: continue
+        if sum(1 for q in rows if q['sid'] == r.sid) >= tries: continue
         x = R.sim(m1, cand.loc[[r.Index]], sl=1e6, trail=trail, arm=arm)
         if not len(x): continue
         q = x.iloc[0]; rows.append(dict(t=r.t, out=q.out, pnl=q.pnl, worst=q.worst, sid=r.sid, risk=abs(r.e - r.stop))); busy = q.out
