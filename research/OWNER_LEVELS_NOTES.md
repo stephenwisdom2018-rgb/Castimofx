@@ -487,3 +487,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   no extra lot, no sweep: +$336 (min $336) / +$767 (min $93).
   May parts (extra lot, no sweep): main C>=0 +259, main 38/62 +197, acE +76, ob +55, 3G-F main +46; acB -37, FVG -25.
   Sweep M5 hurts May (-$160) -> leave it out.
+- $20 STOP ON ALL PARTS (May / Nov, mix_gf no sweep): with extra lot +$585 (min $521) / +$1,066 (min $200); no extra lot
+  +$388 (min $324) / +$715 (min $117). Capping stops alone does NOT lower the min balance: the drop comes from MANY
+  trades open together. ONE TRADE AT A TIME + $20 stops + no extra lot: May +$241 (139 trades, min $107, worst day -$58,
+  13 green / 9 red) / Nov +$427 (114 trades, min $53, worst day -$37, 15/3). Max 2 open: +$298 (min $264) / +$637 (min $97).
