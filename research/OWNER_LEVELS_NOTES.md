@@ -531,3 +531,40 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   after 1 losing trade. 232 start days: 0 blown, 100% end above $100, median end $470 (Jan starts ~$3,800, Feb-May ~$540,
   later starts $240-470). BUT some starts dip very low (lowest $2 for a March start, $11-29 others) - a broker
   stop-out (~$9 equity at 0.01 gold) could close them. Capping stops at $15/$10 made it WORSE (more stop-outs).
+
+## $100 client dip fix (2 Dec 2026, `research/owner_af_ladder2.py`)
+Owner: a $100 start must not lose $98 before it grows. All 232 start days of 2026, 0.01:
+- Old ladder (3G-F + FVG + main 32/68 under $300, stop day after 1 loss): lowest $2, 68 starts dip under $50, median end $470.
+- FVG M15 ONLY until $150, then 3G-F + main 32/68 (rest of ladder unchanged): lowest $21, 36 under $50, 0 blown, median end $374.
+- Tried and worse/no help: risk cap % of balance, shadow (trade only after a win), week stop $20/$30, day stop $15, floor $80, 2 losses/day.
+- Limit: FVG itself has losing stretches (Feb, Aug), so a $100 start at 0.01 can still dip to ~$21. Safe start ~$120-$150.
+
+## Fix losing months of a fresh $100 (2 Dec 2026, `research/owner_small_fvg.py` + `owner_af_ladder2.py`)
+New FVG M15: trade only WITH the M15 EMA200 trend, trail $10 after +$10 (was: both sides, trail $15 after +$15).
+Picked because it helped in BOTH years (FVG alone: 2026 +$328 -> +$369, 2025 +$214 -> +$192 but red months smaller).
+Under $150: new FVG only, NO day rule (the 1-loss day rule hurt the new FVG). From $150 the ladder is unchanged.
+Fresh $100 each month 2026: before +$388, 4 months < $100, lowest $46 -> after +$614, 2 months < $100 (Mar $99, Oct $87), lowest $61.
+All 232 start days: 0 blown, lowest $26, 24 dip under $50 (was 36), median end $546 (was $374).
+
+## Fix October (2 Dec 2026)
+FVG under $150 also needs the H4 EMA50 trend (on top of M15 EMA200). FVG alone: 2026 +$369 -> +$308, 2025 +$192 -> +$220.
+Fresh $100 each month 2026: Oct $87 -> $105; months < $100 still 2 (Feb $92, May $97); total +$614 -> +$458.
+All 232 start days: lowest $26 -> $39, dips under $50 24 -> 11, median end $546 -> $407, 0 blown.
+Tried, no help for Oct: gap size >= $5/$7, ADX filters, H1 EMA50, M5 EMA200, adding 3G-F or 32/68 under $150, ladder step at $120.
+
+## Daily trades for $100 clients (2 Dec 2026, `research/owner_daily.py`)
+Owner: 1-5 trades EVERY day (win 3, lose 1, ~$10 each). Tested FVG M5/M15, order block M5, sweep M5, EMA20 pullback M5/M15,
+all with the trend (M15 EMA200 + H4 EMA50), targets/stops $5-$20, one trade at a time, 2026 AND 2025.
+- Win rate just follows the target/stop size (1:1 -> 50%, stop 2x target -> 67%): no real edge on small fixed targets.
+- Best: EMA20 pullback M15, stop $15, trail $15 after +$15: 2026 +$911 (3.8 trades/day, trades on 97% of days), 2025 +$300.
+  M5 version: 2026 +$897 (5.9/day), 2025 +$412.
+- Fresh $100 each month: M15 version goes BELOW $0 in 2026 Feb/Mar/Jun/Sep (lowest -$133); M5 version lowest -$373. Not usable at $100.
+- Small stops $5-$7: 6-16 trades/day but losing or still below $0.
+Verdict: daily trading at 0.01 needs roughly $350+ (M15 pullback). Not added.
+
+## Daily engine v2: Pullback M15 + stop $10, break-even at +$5, day stop -$20 (2 Dec 2026)
+$100 fresh each month: May $382 (low $83), Jun $323 (low $49), Nov $218 (low $45), Oct $79 (low -$15, FAILED).
+WHY October failed: a quiet month with a weak trend. Day range $58 (other months $100-$130), M15 ATR $6.8 (vs $8-$9),
+price only $37 from the H4 EMA50 (vs $63-$109). Across May/Jun/Oct/Nov the trades with price < $38 from the H4 EMA50 lost -$81, the rest won.
+Filter "price at least $40 from the H4 EMA50 in the trade direction": May $362 (low $93), Jun $333 (low $75), Oct $180 (low $86),
+Nov $130 (low $62); 45-87 trades a month. Must still be checked on the other months and 2025 (the $40 was picked looking at these 4).
