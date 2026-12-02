@@ -452,3 +452,7 @@ A-F big_mix + pyramid at +$15 + order block M5 + FVG M15 (new trades only) + ski
   +$1,189..+$1,281 | Fib 0.618 of the BOS leg M5 / M15: mix +$1,338 / +$1,345 (min $161 / $191) | LIQUIDITY SWEEP M5:
   alone +$154, 85 new trades +$183 -> mix +$1,498 (min $159, worst day -$91) | sweep M15 -$170 | supply-demand M5 ~0 |
   order block M15 +$30 new (min $167). Best add in November = sweep M5 (in the full years before: 2026 ~+$10, 2025 +$396).
+- NOVEMBER chosen mix (3g main + all parts + sweep M5): +$1,555, min $159, worst day -$91. Max drop 16-17 Nov.
+  Owner: cut the bad hours of November. Skip hours that lost in Nov overall (01, 05, 17, 19): +$1,617, min $128,
+  worst day -$49, 14 green / 4 red. Skip each part's losing hours in Nov: +$2,166, min $94, worst day -$12, 17 green /
+  1 red - BUT picked by looking at November itself (in-sample); must be checked on other months.
