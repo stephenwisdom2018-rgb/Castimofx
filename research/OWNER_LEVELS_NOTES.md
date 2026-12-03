@@ -599,3 +599,6 @@ January: 130 trades, 39% win, +$137 (avg win $18.1 / loss $10.0), min bal $141. 
 Cut the losers (January): January was an up-trend, sells lost (-$332). Trade only WITH the H4 EMA50 trend (chains(trend='h4')):
 130 trades +$137 (79 losers -$788) -> 91 trades +$416, 48% win (47 losers -$465), first +$220, re-entries +$196, min bal $73.
 M15 trend: +$302; both: +$337. Other splits (ADX, hour, distance) too weak to trust.
+Fewer losing trades (January, H4 trend): stop to break-even at +$8 then trail $15 (ex=dict(sl=30, trail=15, arm=8)):
+89 trades = 30 wins / 30 break-even / 29 losses, +$407 (vs 43 wins / 46 losses, +$416), min bal $49 (vs $73).
+Half at +$10 + BE: 53 wins / 36 losses, +$284. Target $10: 55 / 39, +$151. BE at +$5: 19 losses but +$232.
