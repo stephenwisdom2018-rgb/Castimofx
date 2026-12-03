@@ -142,3 +142,40 @@ def entries3(m1, S, E, lo=45, hi=55, rsi_dn=30, rsi_buy=70, stop=10.0, look_h=4,
                     out.append(dict(t=tt, d=d, e=e, stop=e - d * stop, line=swept, past=(e - swept) * d))
                 break
     return pd.DataFrame(out).drop_duplicates('t') if out else pd.DataFrame(out)
+
+
+def chains(m1, S, E, max_tries=5, stop=10.0, rsi_buy=70, rsi_dn=30, max_h=24, ex=None, **kw):
+    """Owner (3 Dec 2026) re-entries on the short pattern. After a STOP:
+      - if RSI did NOT drop back to <= 30 (from the entry up to the stop): buy again as soon as price is back at the line
+        (buy stop at the line);
+      - if RSI DID drop to <= 30: the pattern repeats -> wait for price back at the line, then buy at RSI >= 70.
+    A winning (non-stop) exit ends the pattern. Up to `max_tries` trades per pattern, within `max_h` hours of the first.
+    Trades never overlap (one at a time across all patterns). Returns the trade list (t, out, pnl, worst, d, try)."""
+    ex = ex or dict(sl=30, trail=15, arm=15)
+    st = entries3(m1, S, E, stop=stop, rsi_buy=rsi_buy, rsi_dn=rsi_dn, **kw)
+    b = O.bars(m1, 1); t = b.index; n = len(t); h, l, c, o = b.h.to_numpy(), b.l.to_numpy(), b.c.to_numpy(), b.o.to_numpy()
+    r = M.W.rsi(c); sp = m1.sp.reindex(t).fillna(0).to_numpy(); busy = pd.Timestamp(0); rows = []
+    for s in st.sort_values('t').itertuples():
+        if s.t <= busy: continue
+        d, line = s.d, s.line; first = s.t; e = s.e; tt = s.t
+        for k_ in range(max_tries):
+            x = R.sim(m1, pd.DataFrame([dict(t=tt, d=d, e=e, stop=e - d * stop)]), **ex)
+            if not len(x): break
+            x = x.iloc[0]; rows.append(dict(t=tt, out=x.out, pnl=x.pnl, worst=x.worst, d=d, tr=k_ + 1)); busy = x.out
+            stopped = x.pnl <= -stop + 0.5
+            if not stopped: break
+            i0, i1 = t.searchsorted(tt), t.searchsorted(x.out)
+            dropped = bool(((r[i0:i1 + 1] <= rsi_dn) if d == 1 else (r[i0:i1 + 1] >= 100 - rsi_dn)).any())
+            end = min(n, t.searchsorted(first + pd.Timedelta(hours=max_h))); nxt = None; dn = dropped; back = False
+            for i in range(i1 + 1, end):
+                if not dn and ((d == 1 and r[i] <= rsi_dn) or (d == -1 and r[i] >= 100 - rsi_dn)): dn = True
+                at = (h[i] + sp[i] >= line) if d == 1 else (l[i] <= line)
+                if not dropped and not dn and at:                   # no RSI 30 again: buy back at the line
+                    nxt = (t[i], max(line, o[i] + sp[i]) if d == 1 else min(line, o[i])); break
+                if dn:                                              # pattern repeats: back at the line, then RSI 70
+                    if at: back = True
+                    if back and ((d == 1 and r[i] >= rsi_buy) or (d == -1 and r[i] <= 100 - rsi_buy)) and i + 1 < n:
+                        nxt = (t[i + 1], o[i + 1] + (sp[i + 1] if d == 1 else 0)); break
+            if nxt is None or not (pd.Timestamp(S) <= nxt[0] < pd.Timestamp(E)): break
+            tt, e = nxt
+    return pd.DataFrame(rows)

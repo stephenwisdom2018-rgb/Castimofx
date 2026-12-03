@@ -594,3 +594,5 @@ Drawing rule as given (entries2, swings 45/55, RSI 70, stop under G max $20, tra
 SHORT pattern (entries3: any swing high F, sweep a low from the 4 h before F, RSI <= 30, back at the swept price, buy at RSI >= 70,
 stop $10, trail $15): 169 entries, 121 trades, 35% win, avg win $18.4 / loss $9.8, -$7, min bal $204.
 Entries on average $11 past the line; only those within $3 of the line: 21 trades, -$139.
+Re-entry rule (chains): after a stop, no RSI 30 again -> buy back at the line; RSI 30 again -> pattern repeats (back at line, RSI 70).
+January: 130 trades, 39% win, +$137 (avg win $18.1 / loss $10.0), min bal $141. 1st entries 68 -> +$187; re-entries 62 -> -$50.
