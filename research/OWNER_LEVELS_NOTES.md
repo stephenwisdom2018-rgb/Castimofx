@@ -573,3 +573,8 @@ Nov $130 (low $62); 45-87 trades a month. Must still be checked on the other mon
 Rule as given (RSI 35/65, C >= $3 under A, buy stop at line B, stop $1 under C max $20): trail $15 -10 (34 trades, 50% win), target $10 +$29.
 Stricter RSI 30/70: trail $15 +$102 (22 trades, 64% win, min bal $51); RSI 32/68 + target $10 +$101 (28 trades, 79% win).
 Waiting for E (3G-F) in November: +$163. Not better yet; only one month (many variants tried = over-fit risk).
+
+## A-B-C-D-E-F-G, break a low from G, buy back at that low (3 Dec 2026, `research/owner_abcdefg.py`), Nov 2026, 0.01
+Buy whenever RSI >= 68 comes after the return (often $7-$26 above the line): 35 trades, -$60. Wrong: owner buys AT the line.
+Buy only on the FIRST return to line L, closing within $5 of it with RSI >= 68 (near=5): 8 trades, 75% win, +$74 (trail $15), min bal $28.
+Within $3: 7 trades, +$69. Few trades; must be checked on May next.
