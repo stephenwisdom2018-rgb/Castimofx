@@ -25,7 +25,7 @@ def entries(m1, S, E, lo=35, hi=65, rsi_dn=30, rsi_buy=68, cap=20.0, max_h=24, k
         if g is None: continue
         end = min(n, t.searchsorted(t[g] + pd.Timedelta(hours=max_h)))
         piv = [(F_[1], F_[2])]                                     # lows known so far (F first)
-        L = None; H = None; down = False
+        L = None; H = None; down = False; tL = tH = None
         for i in range(g + 1, end):
             p = i - k                                              # pivot known at i
             if p > F_[2] + k:
@@ -34,9 +34,9 @@ def entries(m1, S, E, lo=35, hi=65, rsi_dn=30, rsi_buy=68, cap=20.0, max_h=24, k
                     piv.append((l[p] if d == 1 else h[p], p))
             if L is None:
                 lvl = max(x[0] for x in piv) if d == 1 else min(x[0] for x in piv)   # first low it meets coming down
-                if (d == 1 and l[i] < lvl) or (d == -1 and h[i] > lvl): L = lvl; H = l[i] if d == 1 else h[i]
+                if (d == 1 and l[i] < lvl) or (d == -1 and h[i] > lvl): L = lvl; H = l[i] if d == 1 else h[i]; tH = t[i]; tL = t[next(x[1] for x in piv if x[0] == lvl)]
                 continue
-            H = min(H, l[i]) if d == 1 else max(H, h[i])
+            if (d == 1 and l[i] < H) or (d == -1 and h[i] > H): H, tH = (l[i] if d == 1 else h[i]), t[i]
             if (d == 1 and r[i] <= rsi_dn) or (d == -1 and r[i] >= 100 - rsi_dn): down = True
             back = (c[i] >= L) if d == 1 else (c[i] <= L)
             if down and back:
@@ -46,7 +46,7 @@ def entries(m1, S, E, lo=35, hi=65, rsi_dn=30, rsi_buy=68, cap=20.0, max_h=24, k
                     if S <= tt < E and not any(a <= tt.hour <= z for a, z in skip):
                         e = o[i + 1] + (sp[i + 1] if d == 1 else 0); stp = H - d * 1.0
                         if abs(e - stp) > cap: stp = e - d * cap
-                        if (e - stp) * d > 0: out.append(dict(t=tt, d=d, e=e, stop=stp, line=L, H=H))
+                        if (e - stp) * d > 0: out.append(dict(t=tt, d=d, e=e, stop=stp, line=L, H=H, rsi=round(r[i]), tE=t[E_[2]], tF=t[F_[2]], tG=t[g], tL=tL, tH=tH))
                     break
                 if not down: continue
     return pd.DataFrame(out)
