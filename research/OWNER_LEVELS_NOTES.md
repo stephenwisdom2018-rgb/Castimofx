@@ -578,3 +578,9 @@ Waiting for E (3G-F) in November: +$163. Not better yet; only one month (many va
 Buy whenever RSI >= 68 comes after the return (often $7-$26 above the line): 35 trades, -$60. Wrong: owner buys AT the line.
 Buy only on the FIRST return to line L, closing within $5 of it with RSI >= 68 (near=5): 8 trades, 75% win, +$74 (trail $15), min bal $28.
 Within $3: 7 trades, +$69. Few trades; must be checked on May next.
+
+## Owner's drawing (3 Dec 2026): sweep a low from F, RSI <= 30 (G), back at the swept line -> buy when RSI >= 70
+`research/owner_abcdefg.py` entries2. A low, B high, C low, D high > B, E low, F high > D; line = any low swept on the way down
+from F; buy at the first RSI >= 70 after price is back at the line (inside or above). Stop $1 under G max $20. Nov 2026, 0.01:
+- A-F swings RSI 45/55: 73 entries (58 taken one at a time), trail $15: +$217, 59% win, min bal $130. Target $10: +$98.
+- RSI 40/60: 57 entries, +$103. RSI 35/65: 40 entries, -$27 (big swings = fewer, weaker).

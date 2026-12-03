@@ -57,3 +57,45 @@ if __name__ == '__main__':
         st = entries(m, '2026-11-01', '2026-11-26', rsi_buy=rb)
         for nm, kw in (('trail 15', dict(sl=30, trail=15, arm=15)), ('tp 10', dict(sl=30, tp=10)), ('tp 15', dict(sl=30, tp=15))):
             print('Nov RSI', rb, nm, R.stats(R.sim(m, st, **kw)), flush=True)
+
+
+def entries2(m1, S, E, lo=35, hi=65, rsi_dn=30, rsi_buy=70, cap=20.0, max_h=24, k=3, skip=((12, 15),)):
+    """Owner's drawing (3 Dec 2026), BUY (SELL = mirror): A low, B high, C low, D high above B, E low, F high above D.
+    Coming down from F price SWEEPS lows (any M1 pivot low, 3 bars each side, formed between A and F) and RSI reaches
+    <= 30 (bottom G). When price comes back up to the swept line (the last low it swept = the first it meets going up),
+    wait: BUY at the next M1 open as soon as RSI >= rsi_buy (inside or above the line). Stop $1 under G, max `cap` $.
+    The entry is always after F is confirmed (no look-ahead)."""
+    b = O.bars(m1, 1); sw = swings_conf(b, lo, hi); t = b.index; n = len(t)
+    o, h, l, c = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c')); r = M.W.rsi(c)
+    sp = m1.sp.reindex(t).fillna(0).to_numpy(); S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
+    for q in range(5, len(sw)):
+        A_, B_, C_, D_, E_, F_ = sw[q - 5:q + 1]
+        d = 1 if A_[0] == 'low' else -1
+        if d == 1 and not (D_[1] > B_[1] and F_[1] > D_[1]): continue
+        if d == -1 and not (D_[1] < B_[1] and F_[1] < D_[1]): continue
+        piv = []
+        for p in range(A_[2] + k, F_[2] - k + 1):                  # lows (highs for a sell) formed between A and F
+            w = l[p - k:p + k + 1] if d == 1 else h[p - k:p + k + 1]
+            if (d == 1 and l[p] == w.min()) or (d == -1 and h[p] == w.max()): piv.append(l[p] if d == 1 else h[p])
+        if not piv: continue
+        end = min(n, t.searchsorted(t[F_[2]] + pd.Timedelta(hours=max_h)))
+        swept = None; G = None; down = False; armed = False
+        for i in range(F_[2] + 1, end):
+            if d == 1:
+                hit = [x for x in piv if l[i] < x and (swept is None or x < swept)]
+                if hit and not armed: swept = min(hit) if swept is None else min(min(hit), swept)
+            else:
+                hit = [x for x in piv if h[i] > x and (swept is None or x > swept)]
+                if hit and not armed: swept = max(hit) if swept is None else max(max(hit), swept)
+            G = (l[i] if G is None else min(G, l[i])) if d == 1 else (h[i] if G is None else max(G, h[i]))
+            if swept is None: continue
+            if (d == 1 and r[i] <= rsi_dn) or (d == -1 and r[i] >= 100 - rsi_dn): down = True
+            if down and not armed and ((d == 1 and h[i] >= swept) or (d == -1 and l[i] <= swept)): armed = True   # back at the line
+            if armed and ((d == 1 and r[i] >= rsi_buy) or (d == -1 and r[i] <= 100 - rsi_buy)) and i + 1 < n and i >= F_[3]:
+                tt = t[i + 1]
+                if S <= tt < E and not any(a <= tt.hour <= z for a, z in skip):
+                    e = o[i + 1] + (sp[i + 1] if d == 1 else 0); stp = G - d * 1.0
+                    if abs(e - stp) > cap: stp = e - d * cap
+                    if (e - stp) * d > 0: out.append(dict(t=tt, d=d, e=e, stop=stp, line=swept, G=G, rsi=round(r[i])))
+                break
+    return pd.DataFrame(out).drop_duplicates('t') if out else pd.DataFrame(out)
