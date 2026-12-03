@@ -144,7 +144,8 @@ def entries3(m1, S, E, lo=45, hi=55, rsi_dn=30, rsi_buy=70, stop=10.0, look_h=4,
     return pd.DataFrame(out).drop_duplicates('t') if out else pd.DataFrame(out)
 
 
-def chains(m1, S, E, max_tries=5, stop=10.0, rsi_buy=70, rsi_dn=30, max_h=24, ex=None, **kw):
+def chains(m1, S, E, max_tries=5, stop=10.0, rsi_buy=70, rsi_dn=30, max_h=24, ex=None, trend=None, **kw):
+    """trend: None, 'h4' (H4 EMA50 side), 'm15' (M15 EMA200 side) or 'both': first entries only WITH that trend."""
     """Owner (3 Dec 2026) re-entries on the short pattern. After a STOP:
       - if RSI did NOT drop back to <= 30 (from the entry up to the stop): buy again as soon as price is back at the line
         (buy stop at the line);
@@ -153,6 +154,12 @@ def chains(m1, S, E, max_tries=5, stop=10.0, rsi_buy=70, rsi_dn=30, max_h=24, ex
     Trades never overlap (one at a time across all patterns). Returns the trade list (t, out, pnl, worst, d, try)."""
     ex = ex or dict(sl=30, trail=15, arm=15)
     st = entries3(m1, S, E, stop=stop, rsi_buy=rsi_buy, rsi_dn=rsi_dn, **kw)
+    if trend and len(st):
+        import research.owner_small_fvg as V
+        ok = pd.Series(True, index=st.index)
+        if trend in ('h4', 'both'): ok &= st.d == V.trend(m1, st.t, 240, 50)
+        if trend in ('m15', 'both'): ok &= st.d == V.trend(m1, st.t, 15, 200)
+        st = st[ok]
     b = O.bars(m1, 1); t = b.index; n = len(t); h, l, c, o = b.h.to_numpy(), b.l.to_numpy(), b.c.to_numpy(), b.o.to_numpy()
     r = M.W.rsi(c); sp = m1.sp.reindex(t).fillna(0).to_numpy(); busy = pd.Timestamp(0); rows = []
     for s in st.sort_values('t').itertuples():
@@ -161,7 +168,7 @@ def chains(m1, S, E, max_tries=5, stop=10.0, rsi_buy=70, rsi_dn=30, max_h=24, ex
         for k_ in range(max_tries):
             x = R.sim(m1, pd.DataFrame([dict(t=tt, d=d, e=e, stop=e - d * stop)]), **ex)
             if not len(x): break
-            x = x.iloc[0]; rows.append(dict(t=tt, out=x.out, pnl=x.pnl, worst=x.worst, d=d, tr=k_ + 1)); busy = x.out
+            x = x.iloc[0]; rows.append(dict(t=tt, out=x.out, pnl=x.pnl, worst=x.worst, d=d, tr=k_ + 1, line=line, e=e)); busy = x.out
             stopped = x.pnl <= -stop + 0.5
             if not stopped: break
             i0, i1 = t.searchsorted(tt), t.searchsorted(x.out)

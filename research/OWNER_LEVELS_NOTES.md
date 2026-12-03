@@ -596,3 +596,6 @@ stop $10, trail $15): 169 entries, 121 trades, 35% win, avg win $18.4 / loss $9.
 Entries on average $11 past the line; only those within $3 of the line: 21 trades, -$139.
 Re-entry rule (chains): after a stop, no RSI 30 again -> buy back at the line; RSI 30 again -> pattern repeats (back at line, RSI 70).
 January: 130 trades, 39% win, +$137 (avg win $18.1 / loss $10.0), min bal $141. 1st entries 68 -> +$187; re-entries 62 -> -$50.
+Cut the losers (January): January was an up-trend, sells lost (-$332). Trade only WITH the H4 EMA50 trend (chains(trend='h4')):
+130 trades +$137 (79 losers -$788) -> 91 trades +$416, 48% win (47 losers -$465), first +$220, re-entries +$196, min bal $73.
+M15 trend: +$302; both: +$337. Other splits (ADX, hour, distance) too weak to trust.
