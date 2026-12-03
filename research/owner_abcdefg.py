@@ -99,3 +99,13 @@ def entries2(m1, S, E, lo=35, hi=65, rsi_dn=30, rsi_buy=70, cap=20.0, max_h=24, 
                     if (e - stp) * d > 0: out.append(dict(t=tt, d=d, e=e, stop=stp, line=swept, G=G, rsi=round(r[i])))
                 break
     return pd.DataFrame(out).drop_duplicates('t') if out else pd.DataFrame(out)
+
+
+def filtered(m1, st, depth=3.0, h4_gap=40.0, cap=15.0):
+    """3 Dec 2026 improvement of entries2: sweep at least `depth` $ under the line (to G), price at least `h4_gap` $
+    from the H4 EMA50 in the trade direction, stop capped at `cap` $. Exit: target $40 (sim(sl=30, tp=40))."""
+    h4 = m1.c.resample('240min').last().dropna(); e50 = h4.ewm(span=50, adjust=False).mean()
+    x = st.copy(); x['depth'] = (x.line - x.G).abs(); x['h4d'] = x.d * ((h4 - e50).shift(1).reindex(x.t, method='ffill').to_numpy())
+    x = x[(x.depth >= depth) & (x.h4d > h4_gap)].copy()
+    x['stop'] = [s if abs(e - s) <= cap else e - d * cap for e, s, d in zip(x.e, x.stop, x.d)]
+    return x

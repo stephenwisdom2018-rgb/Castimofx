@@ -584,3 +584,7 @@ Within $3: 7 trades, +$69. Few trades; must be checked on May next.
 from F; buy at the first RSI >= 70 after price is back at the line (inside or above). Stop $1 under G max $20. Nov 2026, 0.01:
 - A-F swings RSI 45/55: 73 entries (58 taken one at a time), trail $15: +$217, 59% win, min bal $130. Target $10: +$98.
 - RSI 40/60: 57 entries, +$103. RSI 35/65: 40 entries, -$27 (big swings = fewer, weaker).
+Improvement (owner: "73 entries cannot make $217"): `filtered()` = sweep >= $3 + price >= $40 from the H4 EMA50 + stop max $15 + target $40.
+Picked on Nov/May/Jun/Oct, then checked on Jul/Sep (fresh). At 0.01, base (all entries, trail $15) -> improved:
+Nov +$217 (58t) -> +$334 (18t); May -$4 -> +$168; Jun +$237 -> +$218; Oct -$66 -> +$17; FRESH Jul +$152 -> -$17 (9t); Sep +$72 -> -$59 (20t, 20% win).
+6 months: base +$608 / 368 trades ($1.7 a trade) -> improved +$661 / 107 trades ($6.2 a trade). Fresh months lost: partly over-fit.
