@@ -588,3 +588,9 @@ Improvement (owner: "73 entries cannot make $217"): `filtered()` = sweep >= $3 +
 Picked on Nov/May/Jun/Oct, then checked on Jul/Sep (fresh). At 0.01, base (all entries, trail $15) -> improved:
 Nov +$217 (58t) -> +$334 (18t); May -$4 -> +$168; Jun +$237 -> +$218; Oct -$66 -> +$17; FRESH Jul +$152 -> -$17 (9t); Sep +$72 -> -$59 (20t, 20% win).
 6 months: base +$608 / 368 trades ($1.7 a trade) -> improved +$661 / 107 trades ($6.2 a trade). Fresh months lost: partly over-fit.
+
+## January only (3 Dec 2026, owner: one month at a time)
+Drawing rule as given (entries2, swings 45/55, RSI 70, stop under G max $20, trail $15): 92 entries, 59 trades, 49% win, -$34.
+SHORT pattern (entries3: any swing high F, sweep a low from the 4 h before F, RSI <= 30, back at the swept price, buy at RSI >= 70,
+stop $10, trail $15): 169 entries, 121 trades, 35% win, avg win $18.4 / loss $9.8, -$7, min bal $204.
+Entries on average $11 past the line; only those within $3 of the line: 21 trades, -$139.

@@ -109,3 +109,36 @@ def filtered(m1, st, depth=3.0, h4_gap=40.0, cap=15.0):
     x = x[(x.depth >= depth) & (x.h4d > h4_gap)].copy()
     x['stop'] = [s if abs(e - s) <= cap else e - d * cap for e, s, d in zip(x.e, x.stop, x.d)]
     return x
+
+
+def entries3(m1, S, E, lo=45, hi=55, rsi_dn=30, rsi_buy=70, stop=10.0, look_h=4, max_h=24, k=3, skip=((12, 15),)):
+    """Owner (3 Dec 2026) SHORT pattern, BUY (SELL = mirror): any swing high F (RSI swings lo/hi); coming down from F price
+    sweeps a low (M1 pivot low, 3 bars each side, formed in the `look_h` hours before F) and RSI reaches <= 30 (G);
+    price comes back to the swept low's price -> BUY as soon as RSI >= 70 (next M1 open). Fixed stop `stop` $.
+    After a stop the next pattern is simply the next one found (each F is its own pattern)."""
+    b = O.bars(m1, 1); sw = swings_conf(b, lo, hi); t = b.index; n = len(t)
+    o, h, l, c = (b[x].to_numpy() for x in ('o', 'h', 'l', 'c')); r = M.W.rsi(c)
+    sp = m1.sp.reindex(t).fillna(0).to_numpy(); S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
+    for F_ in sw:
+        d = 1 if F_[0] == 'high' else -1                            # top F -> buy setup; bottom F -> sell setup
+        f = F_[2]; p0 = max(k, t.searchsorted(t[f] - pd.Timedelta(hours=look_h)))
+        piv = []
+        for p in range(p0, f - k + 1):
+            w = l[p - k:p + k + 1] if d == 1 else h[p - k:p + k + 1]
+            if (d == 1 and l[p] == w.min()) or (d == -1 and h[p] == w.max()): piv.append(l[p] if d == 1 else h[p])
+        if not piv: continue
+        end = min(n, t.searchsorted(t[f] + pd.Timedelta(hours=max_h))); swept = None; down = armed = False
+        for i in range(f + 1, end):
+            if not armed:
+                hit = [x for x in piv if (l[i] < x if d == 1 else h[i] > x)]
+                if hit: swept = (min(hit) if d == 1 else max(hit)) if swept is None else (min(min(hit), swept) if d == 1 else max(max(hit), swept))
+            if swept is None: continue
+            if (d == 1 and r[i] <= rsi_dn) or (d == -1 and r[i] >= 100 - rsi_dn): down = True
+            if down and not armed and ((d == 1 and h[i] >= swept) or (d == -1 and l[i] <= swept)): armed = True
+            if armed and ((d == 1 and r[i] >= rsi_buy) or (d == -1 and r[i] <= 100 - rsi_buy)) and i + 1 < n and i >= F_[3]:
+                tt = t[i + 1]
+                if S <= tt < E and not any(a <= tt.hour <= z for a, z in skip):
+                    e = o[i + 1] + (sp[i + 1] if d == 1 else 0)
+                    out.append(dict(t=tt, d=d, e=e, stop=e - d * stop, line=swept, past=(e - swept) * d))
+                break
+    return pd.DataFrame(out).drop_duplicates('t') if out else pd.DataFrame(out)
