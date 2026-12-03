@@ -568,3 +568,8 @@ WHY October failed: a quiet month with a weak trend. Day range $58 (other months
 price only $37 from the H4 EMA50 (vs $63-$109). Across May/Jun/Oct/Nov the trades with price < $38 from the H4 EMA50 lost -$81, the rest won.
 Filter "price at least $40 from the H4 EMA50 in the trade direction": May $362 (low $93), Jun $333 (low $75), Oct $180 (low $86),
 Nov $130 (low $62); 45-87 trades a month. Must still be checked on the other months and 2025 (the $40 was picked looking at these 4).
+
+## A-B-C, buy at D without E (3 Dec 2026, `research/owner_abcd.py`), November 2026 at 0.01
+Rule as given (RSI 35/65, C >= $3 under A, buy stop at line B, stop $1 under C max $20): trail $15 -10 (34 trades, 50% win), target $10 +$29.
+Stricter RSI 30/70: trail $15 +$102 (22 trades, 64% win, min bal $51); RSI 32/68 + target $10 +$101 (28 trades, 79% win).
+Waiting for E (3G-F) in November: +$163. Not better yet; only one month (many variants tried = over-fit risk).
