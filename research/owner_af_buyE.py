@@ -9,13 +9,14 @@ import pandas as pd
 import research.owner_levels as O, research.owner_af_ideas as I, research.owner_af_run as R
 from research.owner_abcd import swings_conf
 
-def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8, abc=False):  # abc=True: also need C beyond A, E beyond B   # owner chart 1 Dec: RSI 32/68
+def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8, abc=False, second=False):  # second=True: E must have taken out the previous high (owner option 2)  # abc=True: also need C beyond A, E beyond B   # owner chart 1 Dec: RSI 32/68
     b = O.bars(m1, 1); sw = swings_conf(b, lo, hi); t = b.index
     o, h, l = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy(); sp = m1.sp.reindex(t).fillna(0).to_numpy()
     S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
     for k in range(3, len(sw)):
         A_, B_, C_, E_ = sw[k - 3], sw[k - 2], sw[k - 1], sw[k]
         d = 1 if A_[0] == 'low' else -1
+        if second and d * (E_[1] - B_[1]) <= 0: continue                   # E broke the previous high (B = high before)
         if abc and (d * (A_[1] - C_[1]) <= 0 or d * (E_[1] - B_[1]) <= 0): continue   # C beyond A, E beyond B
         lvl, j = E_[1], E_[3] + 1
         end = t.searchsorted(t[E_[3]] + pd.Timedelta(hours=max_h)); f = None
