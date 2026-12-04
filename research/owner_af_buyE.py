@@ -59,3 +59,35 @@ if __name__ == '__main__':
     for nm, kw in (('tp 10', dict(sl=30, tp=10)), ('tp 15', dict(sl=30, tp=15)), ('tp 20', dict(sl=30, tp=20)),
                    ('trail 15', dict(sl=30, tp=999, trail=15, arm=15))):
         r = R.sim(m, st, **kw); print(nm, R.stats(r), flush=True)
+
+def entries_piv(m1, S, E, tf=5, piv=3, hi=68, lo=32, hh=True, cap=20.0, max_h=8):
+    """Owner charts 2-3 Dec (M5): E = price pivot high (piv bars each side) with RSI >= hi at it, higher than the last
+    pivot high (hh); pull back with ANY RSI; BUY when price is back at E. Sell = mirror (RSI <= lo, lower low).
+    E is known piv bars after it; stop $1 under the pull back low, capped `cap`."""
+    import research.owner_af_more as M
+    b = O.bars(m1, tf); t = b.index; o, h, l = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy()
+    r = M.W.rsi(b.c.to_numpy()); sp = m1.sp.reindex(t).fillna(0).to_numpy()
+    mt, mh1, ml1, ms1, mo1 = m1.index, m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.o.to_numpy()
+    S, E = pd.Timestamp(S), pd.Timestamp(E); out = []; last = {1: None, -1: None}
+    for i in range(max(piv, 20), len(b) - piv):
+        for d in (1, -1):
+            x = h if d == 1 else l; w = x[i - piv:i + piv + 1]
+            if x[i] != (w.max() if d == 1 else w.min()): continue
+            prev = last[d]; last[d] = x[i]
+            rr = r[i - piv:i + 1]
+            if (d == 1 and rr.max() < hi) or (d == -1 and rr.min() > lo): continue
+            if hh and (prev is None or d * (x[i] - prev) <= 0): continue
+            lvl, j = x[i], i + piv + 1; end = t.searchsorted(t[i] + pd.Timedelta(hours=max_h))
+            f = (l[i + 1:j].min() if d == 1 else h[i + 1:j].max())
+            for k in range(j, min(end, len(t))):
+                if (h[k] + sp[k] >= lvl) if d == 1 else (l[k] <= lvl):
+                    if not (S <= t[k] < E): break
+                    te, e = t[k], (max(lvl, o[k] + sp[k]) if d == 1 else min(lvl, o[k]))
+                    for q in range(mt.searchsorted(t[k]), mt.searchsorted(t[k] + pd.Timedelta(minutes=tf))):
+                        if (mh1[q] + ms1[q] >= lvl) if d == 1 else (ml1[q] <= lvl):
+                            te = mt[q]; e = max(lvl, mo1[q] + ms1[q]) if d == 1 else min(lvl, mo1[q]); break
+                    stp = f - 1.0 if d == 1 else f + 1.0
+                    if abs(e - stp) > cap: stp = e - d * cap
+                    out.append(dict(t=te, d=d, e=e, stop=stp, E=lvl, F=f)); break
+                f = min(f, l[k]) if d == 1 else max(f, h[k])
+    return pd.DataFrame(out)
