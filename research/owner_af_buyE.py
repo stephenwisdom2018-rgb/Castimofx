@@ -7,7 +7,7 @@ import pandas as pd
 import research.owner_levels as O, research.owner_af_ideas as I, research.owner_af_run as R
 from research.owner_abcd import swings_conf
 
-def entries(m1, S, E, lo=30, hi=70, cap=20.0, max_h=4):
+def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8):   # owner chart 1 Dec: RSI 32/68
     b = O.bars(m1, 1); sw = swings_conf(b, lo, hi); t = b.index
     o, h, l = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy(); sp = m1.sp.reindex(t).fillna(0).to_numpy()
     S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
