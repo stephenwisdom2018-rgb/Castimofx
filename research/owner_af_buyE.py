@@ -1,20 +1,22 @@
 """Owner (4 Dec 2026, A-F drawing): A low RSI<=30, B high RSI>=70 (line B), C lower than A (RSI<=30),
 price breaks up over B to E (RSI>=70), pull back F (RSI<=30), then BUY when price goes back up to the E high.
-SELL = mirror. Swings confirmed by RSI crossing the other level (no look-ahead): E is known at the bar RSI hits 30
+SELL = mirror.
+OWNER CHOICE 4 Dec: SIMPLE version (abc=False) = E (RSI>=68) -> pull back F (RSI<=32) -> back to E; stop $1 beyond F
+(max $20), trail $15: 2026 +$1,591 at 0.01 (721 trades, 56% win, min bal $208). $10 fixed stop: +$676 (rejected). Swings confirmed by RSI crossing the other level (no look-ahead): E is known at the bar RSI hits 30
 (= start of F). F = lowest low from then to the entry. Stop $1 under F, capped `cap` $. One entry per shape."""
 import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
 import pandas as pd
 import research.owner_levels as O, research.owner_af_ideas as I, research.owner_af_run as R
 from research.owner_abcd import swings_conf
 
-def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8):   # owner chart 1 Dec: RSI 32/68
+def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8, abc=False):  # abc=True: also need C beyond A, E beyond B   # owner chart 1 Dec: RSI 32/68
     b = O.bars(m1, 1); sw = swings_conf(b, lo, hi); t = b.index
     o, h, l = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy(); sp = m1.sp.reindex(t).fillna(0).to_numpy()
     S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
     for k in range(3, len(sw)):
         A_, B_, C_, E_ = sw[k - 3], sw[k - 2], sw[k - 1], sw[k]
         d = 1 if A_[0] == 'low' else -1
-        if d * (A_[1] - C_[1]) <= 0 or d * (E_[1] - B_[1]) <= 0: continue   # C beyond A, E beyond B
+        if abc and (d * (A_[1] - C_[1]) <= 0 or d * (E_[1] - B_[1]) <= 0): continue   # C beyond A, E beyond B
         lvl, j = E_[1], E_[3] + 1
         end = t.searchsorted(t[E_[3]] + pd.Timedelta(hours=max_h)); f = None
         for i in range(j, min(end, len(t))):

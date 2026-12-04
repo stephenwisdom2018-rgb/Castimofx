@@ -602,3 +602,9 @@ M15 trend: +$302; both: +$337. Other splits (ADX, hour, distance) too weak to tr
 Fewer losing trades (January, H4 trend): stop to break-even at +$8 then trail $15 (ex=dict(sl=30, trail=15, arm=8)):
 89 trades = 30 wins / 30 break-even / 29 losses, +$407 (vs 43 wins / 46 losses, +$416), min bal $49 (vs $73).
 Half at +$10 + BE: 53 wins / 36 losses, +$284. Target $10: 55 / 39, +$151. BE at +$5: 19 losses but +$232.
+
+## Buy back at E (4 Dec 2026, `research/owner_af_buyE.py`)
+Owner charts 1 Dec (RSI 32/68): E high RSI>=68 -> pull back F RSI<=32 -> BUY when price is back at E (sell = mirror).
+Stop $1 beyond F (max $20), trail $15, 0.01, 2026: full A-F 0.9/day +$1,083; no C<A 2.4/day +$1,235;
+SIMPLE E-F-E (owner's choice) 4.6/day +$1,591 (402 wins +$6,840 / 319 losses -$5,249, min bal $208, Oct -$7 only red).
+Fixed $10 stop: +$676, 40% win (rejected). Owner: no loss-cutting filters (= trading the future). Not in an EA.
