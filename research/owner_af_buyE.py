@@ -9,8 +9,9 @@ import pandas as pd
 import research.owner_levels as O, research.owner_af_ideas as I, research.owner_af_run as R
 from research.owner_abcd import swings_conf
 
-def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8, abc=False, second=False):  # second=True: E must have taken out the previous high (owner option 2)  # abc=True: also need C beyond A, E beyond B   # owner chart 1 Dec: RSI 32/68
-    b = O.bars(m1, 1); sw = swings_conf(b, lo, hi); t = b.index
+def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8, abc=False, second=False, tf=1):  # tf=5: shapes on M5, entry refined to the M1 bar that touches E  # second=True: E must have taken out the previous high (owner option 2)  # abc=True: also need C beyond A, E beyond B   # owner chart 1 Dec: RSI 32/68
+    b = O.bars(m1, tf); sw = swings_conf(b, lo, hi); t = b.index
+    mt, mh1, ml1, ms1, mo1 = m1.index, m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.o.to_numpy()
     o, h, l = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy(); sp = m1.sp.reindex(t).fillna(0).to_numpy()
     S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
     for k in range(3, len(sw)):
@@ -24,10 +25,14 @@ def entries(m1, S, E, lo=32, hi=68, cap=20.0, max_h=8, abc=False, second=False):
             hit = (h[i] + sp[i] >= lvl) if d == 1 else (l[i] <= lvl)
             if hit and f is not None:
                 if not (S <= t[i] < E): break
-                e = max(lvl, o[i] + sp[i]) if d == 1 else min(lvl, o[i])
+                e = max(lvl, o[i] + sp[i]) if d == 1 else min(lvl, o[i]); te = t[i]
+                if tf > 1:                                                   # first M1 bar inside this bar that touches E
+                    for q in range(mt.searchsorted(t[i]), mt.searchsorted(t[i] + pd.Timedelta(minutes=tf))):
+                        if (mh1[q] + ms1[q] >= lvl) if d == 1 else (ml1[q] <= lvl):
+                            te = mt[q]; e = max(lvl, mo1[q] + ms1[q]) if d == 1 else min(lvl, mo1[q]); break
                 stp = f - 1.0 if d == 1 else f + 1.0
                 if abs(e - stp) > cap: stp = e - d * cap
-                out.append(dict(t=t[i], d=d, e=e, stop=stp, A=A_[1], B=B_[1], C=C_[1], E=lvl, F=f)); break
+                out.append(dict(t=te, d=d, e=e, stop=stp, A=A_[1], B=B_[1], C=C_[1], E=lvl, F=f)); break
             f = (l[i] if f is None else min(f, l[i])) if d == 1 else (h[i] if f is None else max(f, h[i]))
             if d * (C_[1] - f) >= 0: break                               # F went past C -> shape broken
     return pd.DataFrame(out)
