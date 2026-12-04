@@ -610,3 +610,4 @@ SIMPLE E-F-E (owner's choice) 4.6/day +$1,591 (402 wins +$6,840 / 319 losses -$5
 Fixed $10 stop: +$676, 40% win (rejected). Owner: no loss-cutting filters (= trading the future). Not in an EA.
 Owner option 2 (E must take out the previous high, then buy back at E; `second=True`): 2.4/day, 2026 +$1,235 (262 wins +$4,530 / 193 losses -$3,295, min bal $209, Jul & Oct red). Option 1 (any high) stays best: +$1,591.
 M5 version (tf=5, higher highs/lower lows, RSI 32/68, stop under F max $20, trail $15): only 0.3 setups/day, 2026 +$161 (69 trades, 58% win, losses mostly the $20 cap, 5 red months). M1 stays better.
+M5 re-check with owner chart 3 Dec (sell at 3726.28 after pull back RSI>=68): 'higher high' vs last price pivot (piv=3) = same as no HH rule: 0.57/day, 2026 +$349 (cap $30: +$559). Owner's chart itself shows 1 setup in ~19 h, so M5 is rare by nature.
