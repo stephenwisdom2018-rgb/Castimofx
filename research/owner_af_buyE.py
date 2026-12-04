@@ -91,3 +91,35 @@ def entries_piv(m1, S, E, tf=5, piv=3, hi=68, lo=32, hh=True, cap=20.0, max_h=8)
                     out.append(dict(t=te, d=d, e=e, stop=stp, E=lvl, F=f)); break
                 f = min(f, l[k]) if d == 1 else max(f, h[k])
     return pd.DataFrame(out)
+
+def entries_choch(m1, S, E, tf=5, piv=2, lo=32, hi=68, min_hh=2, cap=20.0, max_h=8):
+    """Owner 4 Dec (charts 6 Nov A/B): after an RSI extreme (<= lo for buys) price makes SMALL higher highs on M5
+    (pivots `piv` bars each side, >= min_hh rising highs since the low L), then a change of character = an M5 close
+    above the highest small high since L -> BUY at the next bar open. Stop $1 under L (cap `cap`). Sell = mirror."""
+    import research.owner_af_more as M
+    b = O.bars(m1, tf); t = b.index; o, h, l, c = b.o.to_numpy(), b.h.to_numpy(), b.l.to_numpy(), b.c.to_numpy()
+    r = M.W.rsi(c); sp = m1.sp.reindex(t).fillna(0).to_numpy(); S, E = pd.Timestamp(S), pd.Timestamp(E); out = []
+    for d in (1, -1):
+        X, Y = (l, h) if d == 1 else (h, l)          # X = side of the extreme L, Y = side of the small highs
+        st = None                                    # dict(L, Li, t0)
+        for i in range(20, len(b) - 1):
+            if (d == 1 and r[i] <= lo) or (d == -1 and r[i] >= hi):
+                if st is None or d * (st['L'] - X[i]) > 0 or i - st['Li'] > 0 and st.get('done'):
+                    st = dict(L=X[i], Li=i, done=False)
+            if st is None or st['done']: continue
+            if d * (st['L'] - X[i]) > 0: st.update(L=X[i], Li=i)                       # new extreme: restart
+            if t[i] - t[st['Li']] > pd.Timedelta(hours=max_h): st = None; continue
+            # small pivots fully confirmed by bar i, formed after L
+            hs = [Y[k] for k in range(st['Li'] + 1, i - piv + 1)
+                  if Y[k] == (Y[k - piv:k + piv + 1].max() if d == 1 else Y[k - piv:k + piv + 1].min())]
+            if len(hs) < 1: continue
+            rise = 1 + sum(1 for a, z in zip(hs, hs[1:]) if d * (z - a) > 0)
+            top = max(hs) if d == 1 else min(hs)
+            if rise >= min_hh and d * (c[i] - top) > 0:
+                tt = t[i + 1]
+                if S <= tt < E:
+                    e = o[i + 1] + (sp[i + 1] if d == 1 else 0); stp = st['L'] - d * 1.0
+                    if abs(e - stp) > cap: stp = e - d * cap
+                    if d * (e - stp) > 0.5: out.append(dict(t=tt, d=d, e=e, stop=stp, L=st['L'], top=top))
+                st['done'] = True
+    return pd.DataFrame(out).sort_values('t').reset_index(drop=True) if out else pd.DataFrame(out)
