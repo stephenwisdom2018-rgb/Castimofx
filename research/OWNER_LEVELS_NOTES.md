@@ -639,3 +639,4 @@ SnD October 2026 grid (M30): top entry -$178..+$101 (best $15 stop / $30 TP); mi
 SnD top/$15/$30 M30 on JANUARY 2026: +$71 (40 trades, 38% win, min $121). March +$415, Oct +$101, Jan +$71.
 SnD top/$15/$30 M30 MAY 2026: +$56 (44 trades, 36% win, min $93).
 SnD top/$15/$30 M30 FULL 2026: +$644 (464 trades, 37% win, min $257, red Apr/Jul/Aug/Nov). Far below the $24k rule and below M5 structure (+$2,037).
+MIX main bot + M5 structure (2026, 0.01, closed trades): main $13,022 (drop $673, worst day -$509, Jan red) + M5 $2,037 = $15,058, drop $670, worst day -$412, 0 red months (Jan -$36 -> +$760). Adds $2,037 < $24k rule.
