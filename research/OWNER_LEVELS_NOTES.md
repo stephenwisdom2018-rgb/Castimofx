@@ -634,3 +634,4 @@ Base before a BOS rally = zone (base low .. base candle high); buy first return 
 SnD March 2026, stop/target grid (sl under zone / $5 / $10 / $15 x TP 1:1,1:2,1:3,$10,$20,$40): M30 best (stop under zone +$120..+$312 every TP; stop $15 TP $30 +$415); M15 mostly red (-$196..+$51); H1 small (-$62..+$73).
 SnD M30 March break-even test: stop under zone 1:3 = $291 without BE, $291 BE at +1R (min bal $90 -> $54), $181 at +0.5R; $15/1:2 = $415 -> $235 / $205 with BE.
 SnD M30 March search (192 settings: pivot 2/3/5, wick/body zone, top/mid entry, all/full, stop zone/$15, 1:2/1:3, BE): best = pivot 3, wick zone, MIDDLE entry, all zones, stop $15, TP 1:2 ($30), BE at +1R: +$430 (45 trades, 51% win, min $52). Median of all settings only +$40 -> must check other months.
+SnD March-best settings on OCTOBER 2026 (M30): #1 mid/$15/$30/BE +$11 (43 t, 28% win); #2 top/$15/$30 +$101 (min $157); #3 mid no BE +$11; zone stop 1:3 BE -$73. March edge mostly gone.
