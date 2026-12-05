@@ -83,7 +83,7 @@ if __name__ == '__main__':
                 w, l = r[r.pnl > 0], r[r.pnl <= 0]
                 print(f"{how:7s} stop {sa} {nm} setups {len(st):3d}", R.stats(r), len(w), round(w.pnl.sum()), len(l), round(l.pnl.sum()), flush=True)
 
-def entries_rbr(m1, S, E, piv=3, strong=2.0, how='top', cap=25.0, max_h=24):
+def entries_rbr(m1, S, E, piv=3, strong=2.0, how='top', cap=25.0, max_h=24, zones=False):
     """Rally-Base-Rally (owner 5 Dec): A low -> B high -> C base (higher low) -> D high, rally C->D >= strong x (B-C)
     and D above B. Zone = C low .. high of the C base candle (M5). BUY on the first return into the zone
     (how: 'top' = limit at zone top, 'mid' = middle, 'rsi' = in zone + M1 RSI<=32 then > 50). Stop $1 under C. Sell mirror."""
@@ -100,6 +100,7 @@ def entries_rbr(m1, S, E, piv=3, strong=2.0, how='top', cap=25.0, max_h=24):
         lvl = top if how == 'top' else (top + C) / 2
         t0 = t5[dd[0] + piv] + pd.Timedelta(minutes=5)
         if not (S <= t0 < E): continue
+        if zones: out.append(dict(t0=t0, d=d, lvl=lvl, C=C, top=top)); continue
         j0, j1 = mt.searchsorted(t0), mt.searchsorted(t0 + pd.Timedelta(hours=max_h))
         e = te = None; inz = False; dip = False
         for j in range(j0, min(j1, len(mt) - 1)):
@@ -118,3 +119,27 @@ def entries_rbr(m1, S, E, piv=3, strong=2.0, how='top', cap=25.0, max_h=24):
         if abs(e - stp) > cap: stp = e - d * cap
         out.append(dict(t=te, d=d, e=e, stop=stp, C=C, top=top, D=dd[2]))
     return pd.DataFrame(out)
+
+def rbr_retry(m1, S, E, piv=3, how='mid', sl=5.0, tp=30.0, tries=5, max_h=24, **kw):
+    """Owner 5 Dec: always an entry - if a zone trade stops out, wait for price to come back to the zone level and
+    enter again, until it wins (max `tries`, within `max_h` h). Small fixed stop, bigger target. One trade at a time."""
+    zs = entries_rbr(m1, S, E, piv=piv, how=how, max_h=max_h, zones=True, **kw)
+    if not len(zs): return pd.DataFrame()
+    mt = m1.index; mh, ml, ms, mo = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.o.to_numpy()
+    busy = pd.Timestamp(0); rows = []
+    for zr in zs.sort_values('t0').itertuples():
+        d, lvl = zr.d, zr.lvl; tstart = max(zr.t0, busy); tend = zr.t0 + pd.Timedelta(hours=max_h)
+        n = 0; armed = tstart == zr.t0      # after a stop: price must leave the level first, then come back
+        j = mt.searchsorted(tstart); j1 = mt.searchsorted(tend)
+        while n < tries and j < min(j1, len(mt) - 1):
+            ask_lo, ask_hi = ml[j] + ms[j], mh[j] + ms[j]
+            touch = (ask_lo <= lvl <= ask_hi) if d == 1 else (ml[j] <= lvl <= mh[j])
+            if not touch: armed = True; j += 1; continue
+            if not armed: j += 1; continue
+            e = lvl; st = pd.DataFrame([dict(t=mt[j], d=d, e=e, stop=e - d * sl)])
+            r = R.sim(m1, st, sl=sl, tp=tp)
+            if not len(r): break
+            r['try'] = n + 1; rows.append(r.iloc[0].to_dict()); n += 1
+            busy = r.out.iloc[0]; j = mt.searchsorted(busy) + 1; armed = False
+            if r.pnl.iloc[0] > 0: break
+    return pd.DataFrame(rows)

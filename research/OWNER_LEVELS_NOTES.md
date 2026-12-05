@@ -625,3 +625,4 @@ Box breakD 2026 (stop under C): best medium swings (piv 5) + TP $20 = +$910 (435
 ## Rally-Base-Rally (owner 5 Dec, `owner_box.entries_rbr`)
 Zone = base low C .. high of the base M5 candle; rally C->D >= 2x (B-C); buy first return to zone, stop $1 under C (cap $25).
 March 2026 (worst month) at 0.01: zone top -$69 to -$250; middle of zone -$100 to +$58; RSI turn -$197 to $0. Win only 8-31% (stop under C too close). Weak.
+RBR retry-until-win (owner: re-enter the zone after each stop, max 5 tries / 24 h, small stop, bigger TP; `rbr_retry`), March 2026: stop $3/$5/$8 x TP $20/30/40 = -$339 to +$15; win 4-28%. Small stops get hit by noise.
