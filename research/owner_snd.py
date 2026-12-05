@@ -24,7 +24,7 @@ def zones(m1, S, E, tf=15, piv=3, full=False, life=100):
         if S <= t0 < E: out.append(dict(t0=t0, d=d, top=top, lo=lo, tend=t0 + pd.Timedelta(minutes=tf * life), tf=tf))
     return pd.DataFrame(out)
 
-def trades(m1, zs, rr=3.0, buf=0.5, min_risk=1.0, max_risk=30.0, sl_fix=None, tp_fix=None):
+def trades(m1, zs, rr=3.0, buf=0.5, min_risk=1.0, max_risk=30.0, sl_fix=None, tp_fix=None, be=None):  # be=x: stop to entry once +x R
     mt = m1.index; mh, ml, ms, mo = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.o.to_numpy()
     cand = []
     for z in zs.itertuples():                                   # first touch of each zone
@@ -40,13 +40,14 @@ def trades(m1, zs, rr=3.0, buf=0.5, min_risk=1.0, max_risk=30.0, sl_fix=None, tp
     cand.sort(); busy = pd.Timestamp(0); rows = []
     for t, j, d, e, stp, tp, tf in cand:
         if t <= busy: continue
-        k = j; worst = 0.0; px = None
+        k = j; worst = 0.0; px = None; stp0 = stp
         if (d == 1 and ml[j] <= stp) or (d == -1 and mh[j] + ms[j] >= stp): px = stp     # same bar: stop first
         while px is None and k + 1 < len(mt):
             k += 1; lo = ml[k] if d == 1 else mh[k] + ms[k]; hi = mh[k] if d == 1 else ml[k] + ms[k]
             if d * (lo - stp) <= 0: px = stp; break
             worst = min(worst, d * (lo - e))
             if d * (hi - tp) >= 0: px = tp; break
+            if be and d * (hi - e) >= be * abs(e - stp0): stp = e if d == 1 else e   # break-even
         if px is None: break
         rows.append(dict(t=t, out=mt[k], d=d, tf=tf, pnl=d * (px - e) - 0.10, worst=worst)); busy = mt[k]
     return pd.DataFrame(rows)

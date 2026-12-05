@@ -632,3 +632,4 @@ Search for genuine entries (5 Dec): RBR + trend filter (H1 EMA50 / H4 EMA50 / M1
 Base before a BOS rally = zone (base low .. base candle high); buy first return (limit at zone top), stop $0.5 under base, target 1:3. 'full' = zone on the old high B.
 2026 at 0.01, all zones: M5 -$53, M15 +$164, M30 +$329, H1 -$400, H4 +$436 (only 18 trades), MIX -$384. 'full' zones: -$325 to +$106. Win 22-27% at 1:3 = break-even (no edge). March: -$343 to +$291.
 SnD March 2026, stop/target grid (sl under zone / $5 / $10 / $15 x TP 1:1,1:2,1:3,$10,$20,$40): M30 best (stop under zone +$120..+$312 every TP; stop $15 TP $30 +$415); M15 mostly red (-$196..+$51); H1 small (-$62..+$73).
+SnD M30 March break-even test: stop under zone 1:3 = $291 without BE, $291 BE at +1R (min bal $90 -> $54), $181 at +0.5R; $15/1:2 = $415 -> $235 / $205 with BE.
