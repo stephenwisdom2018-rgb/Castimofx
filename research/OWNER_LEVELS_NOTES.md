@@ -637,3 +637,4 @@ SnD M30 March search (192 settings: pivot 2/3/5, wick/body zone, top/mid entry, 
 SnD March-best settings on OCTOBER 2026 (M30): #1 mid/$15/$30/BE +$11 (43 t, 28% win); #2 top/$15/$30 +$101 (min $157); #3 mid no BE +$11; zone stop 1:3 BE -$73. March edge mostly gone.
 SnD October 2026 grid (M30): top entry -$178..+$101 (best $15 stop / $30 TP); middle entry -$66..+$156 (best $20 stop / $20 TP). No setting good in both March and October except top $15/$30 (+$415 / +$101).
 SnD top/$15/$30 M30 on JANUARY 2026: +$71 (40 trades, 38% win, min $121). March +$415, Oct +$101, Jan +$71.
+SnD top/$15/$30 M30 MAY 2026: +$56 (44 trades, 36% win, min $93).
