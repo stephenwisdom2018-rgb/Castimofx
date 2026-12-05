@@ -568,3 +568,62 @@ WHY October failed: a quiet month with a weak trend. Day range $58 (other months
 price only $37 from the H4 EMA50 (vs $63-$109). Across May/Jun/Oct/Nov the trades with price < $38 from the H4 EMA50 lost -$81, the rest won.
 Filter "price at least $40 from the H4 EMA50 in the trade direction": May $362 (low $93), Jun $333 (low $75), Oct $180 (low $86),
 Nov $130 (low $62); 45-87 trades a month. Must still be checked on the other months and 2025 (the $40 was picked looking at these 4).
+
+## A-B-C, buy at D without E (3 Dec 2026, `research/owner_abcd.py`), November 2026 at 0.01
+Rule as given (RSI 35/65, C >= $3 under A, buy stop at line B, stop $1 under C max $20): trail $15 -10 (34 trades, 50% win), target $10 +$29.
+Stricter RSI 30/70: trail $15 +$102 (22 trades, 64% win, min bal $51); RSI 32/68 + target $10 +$101 (28 trades, 79% win).
+Waiting for E (3G-F) in November: +$163. Not better yet; only one month (many variants tried = over-fit risk).
+
+## A-B-C-D-E-F-G, break a low from G, buy back at that low (3 Dec 2026, `research/owner_abcdefg.py`), Nov 2026, 0.01
+Buy whenever RSI >= 68 comes after the return (often $7-$26 above the line): 35 trades, -$60. Wrong: owner buys AT the line.
+Buy only on the FIRST return to line L, closing within $5 of it with RSI >= 68 (near=5): 8 trades, 75% win, +$74 (trail $15), min bal $28.
+Within $3: 7 trades, +$69. Few trades; must be checked on May next.
+
+## Owner's drawing (3 Dec 2026): sweep a low from F, RSI <= 30 (G), back at the swept line -> buy when RSI >= 70
+`research/owner_abcdefg.py` entries2. A low, B high, C low, D high > B, E low, F high > D; line = any low swept on the way down
+from F; buy at the first RSI >= 70 after price is back at the line (inside or above). Stop $1 under G max $20. Nov 2026, 0.01:
+- A-F swings RSI 45/55: 73 entries (58 taken one at a time), trail $15: +$217, 59% win, min bal $130. Target $10: +$98.
+- RSI 40/60: 57 entries, +$103. RSI 35/65: 40 entries, -$27 (big swings = fewer, weaker).
+Improvement (owner: "73 entries cannot make $217"): `filtered()` = sweep >= $3 + price >= $40 from the H4 EMA50 + stop max $15 + target $40.
+Picked on Nov/May/Jun/Oct, then checked on Jul/Sep (fresh). At 0.01, base (all entries, trail $15) -> improved:
+Nov +$217 (58t) -> +$334 (18t); May -$4 -> +$168; Jun +$237 -> +$218; Oct -$66 -> +$17; FRESH Jul +$152 -> -$17 (9t); Sep +$72 -> -$59 (20t, 20% win).
+6 months: base +$608 / 368 trades ($1.7 a trade) -> improved +$661 / 107 trades ($6.2 a trade). Fresh months lost: partly over-fit.
+
+## January only (3 Dec 2026, owner: one month at a time)
+Drawing rule as given (entries2, swings 45/55, RSI 70, stop under G max $20, trail $15): 92 entries, 59 trades, 49% win, -$34.
+SHORT pattern (entries3: any swing high F, sweep a low from the 4 h before F, RSI <= 30, back at the swept price, buy at RSI >= 70,
+stop $10, trail $15): 169 entries, 121 trades, 35% win, avg win $18.4 / loss $9.8, -$7, min bal $204.
+Entries on average $11 past the line; only those within $3 of the line: 21 trades, -$139.
+Re-entry rule (chains): after a stop, no RSI 30 again -> buy back at the line; RSI 30 again -> pattern repeats (back at line, RSI 70).
+January: 130 trades, 39% win, +$137 (avg win $18.1 / loss $10.0), min bal $141. 1st entries 68 -> +$187; re-entries 62 -> -$50.
+Cut the losers (January): January was an up-trend, sells lost (-$332). Trade only WITH the H4 EMA50 trend (chains(trend='h4')):
+130 trades +$137 (79 losers -$788) -> 91 trades +$416, 48% win (47 losers -$465), first +$220, re-entries +$196, min bal $73.
+M15 trend: +$302; both: +$337. Other splits (ADX, hour, distance) too weak to trust.
+Fewer losing trades (January, H4 trend): stop to break-even at +$8 then trail $15 (ex=dict(sl=30, trail=15, arm=8)):
+89 trades = 30 wins / 30 break-even / 29 losses, +$407 (vs 43 wins / 46 losses, +$416), min bal $49 (vs $73).
+Half at +$10 + BE: 53 wins / 36 losses, +$284. Target $10: 55 / 39, +$151. BE at +$5: 19 losses but +$232.
+
+## Buy back at E (4 Dec 2026, `research/owner_af_buyE.py`)
+Owner charts 1 Dec (RSI 32/68): E high RSI>=68 -> pull back F RSI<=32 -> BUY when price is back at E (sell = mirror).
+Stop $1 beyond F (max $20), trail $15, 0.01, 2026: full A-F 0.9/day +$1,083; no C<A 2.4/day +$1,235;
+SIMPLE E-F-E (owner's choice) 4.6/day +$1,591 (402 wins +$6,840 / 319 losses -$5,249, min bal $208, Oct -$7 only red).
+Fixed $10 stop: +$676, 40% win (rejected). Owner: no loss-cutting filters (= trading the future). Not in an EA.
+Owner option 2 (E must take out the previous high, then buy back at E; `second=True`): 2.4/day, 2026 +$1,235 (262 wins +$4,530 / 193 losses -$3,295, min bal $209, Jul & Oct red). Option 1 (any high) stays best: +$1,591.
+M5 version (tf=5, higher highs/lower lows, RSI 32/68, stop under F max $20, trail $15): only 0.3 setups/day, 2026 +$161 (69 trades, 58% win, losses mostly the $20 cap, 5 red months). M1 stays better.
+M5 re-check with owner chart 3 Dec (sell at 3726.28 after pull back RSI>=68): 'higher high' vs last price pivot (piv=3) = same as no HH rule: 0.57/day, 2026 +$349 (cap $30: +$559). Owner's chart itself shows 1 setup in ~19 h, so M5 is rare by nature.
+Owner M5 charts 2-3 Dec: highs RSI>=68 making higher highs, pull back with ANY RSI (~37), buy at break of the last high. `entries_piv` (price pivot 3 bars, RSI>=68 at the high, higher high; stop under pull back max $20, trail $15): M5 5.9 setups/day, 2026 +$1,572 (838 trades, 53% win, min bal $339, Apr -$13 / Oct -$156 red). piv5 +$1,157; M1 piv5 27/day +$1,204 (min $579).
+Owner 4 Dec (charts 6 Nov A/B): RSI extreme -> small higher highs on M5 (pivot 2) -> change of character (M5 close above the highest small high since the low) -> buy; sell mirror. `entries_choch`: finds both 6 Nov trades (buy 09:55 @4054.8, sell 13:00 @4064.3). 2026 at 0.01: 2.9/day, trail $15 +$32 (min bal $530), trail $40 +$272 (min $608); 1 higher high: -$658 / +$691 (min ~$1,050). Weak.
+
+## Box structure (owner drawing 5 Dec, `research/owner_box.py`)
+A low, B high, C higher low, D higher high, E pull back into box [C..B] = buy, stop under C (cap $25). M5 zigzag pivots.
+October 2026 at 0.01, 5 entry ways (touch B, middle of box, M5 green close, M1 RSI<=32 then >50, M1 CHoCH), piv 3/5/8, trail 15/40:
+all about break-even (-$312 to +$206). Best: piv 5 + RSI M1 + trail 40 = +$206 (23 trades, min $98); middle of box piv 8 trail 40 +$95.
+Box 2026 (trail $40): piv5 RSI $256 (min $830, Oct best was luck); piv8 middle $793 (min $295); piv3 RSI $1,334 (min $602, 4 red months); piv8 RSI $219. All weaker than M5 structure ($2,037).
+Box breakD (owner 5 Dec: after E pull back, buy stop at D, target $10), October 2026 at 0.01: -$117 to +$10 for all swing sizes / stops (win 35-61%, losses bigger than the $10 wins).
+Box breakD 2026 (stop under C): best medium swings (piv 5) + TP $20 = +$910 (435 trades, 56% win, min $259, red Feb -$2 / Jul -$88). TP $40 (October's best) only +$109 to +$300 over the year. Small swings trail 40 +$1,001 but min $743.
+
+## Rally-Base-Rally (owner 5 Dec, `owner_box.entries_rbr`)
+Zone = base low C .. high of the base M5 candle; rally C->D >= 2x (B-C); buy first return to zone, stop $1 under C (cap $25).
+March 2026 (worst month) at 0.01: zone top -$69 to -$250; middle of zone -$100 to +$58; RSI turn -$197 to $0. Win only 8-31% (stop under C too close). Weak.
+RBR retry-until-win (owner: re-enter the zone after each stop, max 5 tries / 24 h, small stop, bigger TP; `rbr_retry`), March 2026: stop $3/$5/$8 x TP $20/30/40 = -$339 to +$15; win 4-28%. Small stops get hit by noise.
+Search for genuine entries (5 Dec): RBR + trend filter (H1 EMA50 / H4 EMA50 / M15 EMA200), 2026: best +$571 (no filter, trail 40, min $328); filters give +$41 to +$510, win only 10-21%. Trend filter on M5 structure: +$1,700 to +$1,772 (vs +$2,037 without). BEST STAYS: M5 structure (entries_piv tf=5 piv=3, trail $40): 2026 +$2,037, min $321, 1 red month.
