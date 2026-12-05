@@ -8,19 +8,21 @@ import numpy as np, pandas as pd
 import research.owner_levels as O, research.owner_af_ideas as I
 from research.owner_box import zigzag
 
-def zones(m1, S, E, tf=15, piv=3, full=False, life=100):
+def zones(m1, S, E, tf=15, piv=3, full=False, life=100, body=False, at='top'):
     S, E = pd.Timestamp(S), pd.Timestamp(E)
     b = O.bars(m1, tf); t = b.index; H, L = b.h.to_numpy(), b.l.to_numpy(); z = zigzag(b, piv); out = []
+    Bo, Bc = b.o.to_numpy(), b.c.to_numpy()
     for k in range(2, len(z)):
         p0, e, f = z[k - 2], z[k - 1], z[k]                    # p0 = B (prior pivot), e = base, f = BOS swing
         d = 1 if e[1] == 'L' else -1
         if d * (f[2] - p0[2]) <= 0: continue                    # F must break B
-        lo = e[2]; top = H[e[0]] if d == 1 else L[e[0]]
+        lo = e[2]; top = (H[e[0]] if d == 1 else L[e[0]]) if not body else (max(Bo[e[0]], Bc[e[0]]) if d == 1 else min(Bo[e[0]], Bc[e[0]]))
         if abs(top - lo) < 0.3: top = lo + d * 0.3
         if full:
             h = abs(top - lo)
             if not (min(lo, top) - h <= p0[2] <= max(lo, top) + h): continue
         t0 = t[min(f[0] + piv + 1, len(t) - 1)]
+        if at == 'mid': top = (top + lo) / 2
         if S <= t0 < E: out.append(dict(t0=t0, d=d, top=top, lo=lo, tend=t0 + pd.Timedelta(minutes=tf * life), tf=tf))
     return pd.DataFrame(out)
 
