@@ -24,15 +24,17 @@ def zones(m1, S, E, tf=15, piv=3, full=False, life=100):
         if S <= t0 < E: out.append(dict(t0=t0, d=d, top=top, lo=lo, tend=t0 + pd.Timedelta(minutes=tf * life), tf=tf))
     return pd.DataFrame(out)
 
-def trades(m1, zs, rr=3.0, buf=0.5, min_risk=1.0, max_risk=30.0):
+def trades(m1, zs, rr=3.0, buf=0.5, min_risk=1.0, max_risk=30.0, sl_fix=None, tp_fix=None):
     mt = m1.index; mh, ml, ms, mo = m1.h.to_numpy(), m1.l.to_numpy(), m1.sp.to_numpy(), m1.o.to_numpy()
     cand = []
     for z in zs.itertuples():                                   # first touch of each zone
         j, j1 = mt.searchsorted(z.t0), mt.searchsorted(z.tend); d = z.d
         while j < min(j1, len(mt) - 1):
             if (ml[j] + ms[j] <= z.top) if d == 1 else (mh[j] >= z.top):
-                e = min(z.top, mo[j] + ms[j]) if d == 1 else max(z.top, mo[j]); stp = z.lo - d * buf; risk = d * (e - stp)
-                if min_risk <= risk <= max_risk: cand.append((mt[j], j, d, e, stp, e + d * rr * risk, z.tf))
+                e = min(z.top, mo[j] + ms[j]) if d == 1 else max(z.top, mo[j]); stp = z.lo - d * buf
+                if sl_fix: stp = e - d * sl_fix
+                risk = d * (e - stp); tgt = e + d * (tp_fix if tp_fix else rr * risk)
+                if min_risk <= risk <= max_risk: cand.append((mt[j], j, d, e, stp, tgt, z.tf))
                 break
             j += 1
     cand.sort(); busy = pd.Timestamp(0); rows = []
