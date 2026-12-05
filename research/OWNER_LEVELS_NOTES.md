@@ -613,3 +613,8 @@ M5 version (tf=5, higher highs/lower lows, RSI 32/68, stop under F max $20, trai
 M5 re-check with owner chart 3 Dec (sell at 3726.28 after pull back RSI>=68): 'higher high' vs last price pivot (piv=3) = same as no HH rule: 0.57/day, 2026 +$349 (cap $30: +$559). Owner's chart itself shows 1 setup in ~19 h, so M5 is rare by nature.
 Owner M5 charts 2-3 Dec: highs RSI>=68 making higher highs, pull back with ANY RSI (~37), buy at break of the last high. `entries_piv` (price pivot 3 bars, RSI>=68 at the high, higher high; stop under pull back max $20, trail $15): M5 5.9 setups/day, 2026 +$1,572 (838 trades, 53% win, min bal $339, Apr -$13 / Oct -$156 red). piv5 +$1,157; M1 piv5 27/day +$1,204 (min $579).
 Owner 4 Dec (charts 6 Nov A/B): RSI extreme -> small higher highs on M5 (pivot 2) -> change of character (M5 close above the highest small high since the low) -> buy; sell mirror. `entries_choch`: finds both 6 Nov trades (buy 09:55 @4054.8, sell 13:00 @4064.3). 2026 at 0.01: 2.9/day, trail $15 +$32 (min bal $530), trail $40 +$272 (min $608); 1 higher high: -$658 / +$691 (min ~$1,050). Weak.
+
+## Box structure (owner drawing 5 Dec, `research/owner_box.py`)
+A low, B high, C higher low, D higher high, E pull back into box [C..B] = buy, stop under C (cap $25). M5 zigzag pivots.
+October 2026 at 0.01, 5 entry ways (touch B, middle of box, M5 green close, M1 RSI<=32 then >50, M1 CHoCH), piv 3/5/8, trail 15/40:
+all about break-even (-$312 to +$206). Best: piv 5 + RSI M1 + trail 40 = +$206 (23 trades, min $98); middle of box piv 8 trail 40 +$95.
