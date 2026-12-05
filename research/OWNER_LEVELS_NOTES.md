@@ -627,3 +627,7 @@ Zone = base low C .. high of the base M5 candle; rally C->D >= 2x (B-C); buy fir
 March 2026 (worst month) at 0.01: zone top -$69 to -$250; middle of zone -$100 to +$58; RSI turn -$197 to $0. Win only 8-31% (stop under C too close). Weak.
 RBR retry-until-win (owner: re-enter the zone after each stop, max 5 tries / 24 h, small stop, bigger TP; `rbr_retry`), March 2026: stop $3/$5/$8 x TP $20/30/40 = -$339 to +$15; win 4-28%. Small stops get hit by noise.
 Search for genuine entries (5 Dec): RBR + trend filter (H1 EMA50 / H4 EMA50 / M15 EMA200), 2026: best +$571 (no filter, trail 40, min $328); filters give +$41 to +$510, win only 10-21%. Trend filter on M5 structure: +$1,700 to +$1,772 (vs +$2,037 without). BEST STAYS: M5 structure (entries_piv tf=5 piv=3, trail $40): 2026 +$2,037, min $321, 1 red month.
+
+## Supply & demand zones (owner book pages, 5 Dec; `research/owner_snd.py`)
+Base before a BOS rally = zone (base low .. base candle high); buy first return (limit at zone top), stop $0.5 under base, target 1:3. 'full' = zone on the old high B.
+2026 at 0.01, all zones: M5 -$53, M15 +$164, M30 +$329, H1 -$400, H4 +$436 (only 18 trades), MIX -$384. 'full' zones: -$325 to +$106. Win 22-27% at 1:3 = break-even (no edge). March: -$343 to +$291.
