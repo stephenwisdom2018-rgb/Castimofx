@@ -4,6 +4,7 @@ Structure from M5 price pivots (piv bars each side, zigzag), known piv bars afte
  touchB  : limit at B          mid : limit at the middle of the box
  green5  : after B touched, first M5 candle closing up (close > open) -> next bar open
  rsi1    : after B touched, M1 RSI went <= 32 and crosses back above 50 -> next bar
+ breakD  : after the pull back into the box (E), buy stop at D (owner 5 Dec, target $10)
  choch1  : after B touched, M1 close above the last M1 small high (2-bar pivot) made after the touch -> next bar
 Cancel if price trades below C before entry, or after max_h hours."""
 import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.')
@@ -44,6 +45,11 @@ def entries(m1, S, E, how='touchB', piv=3, cap=25.0, max_h=8, stop_at='C'):
             if how == 'mid' and ((d == 1 and ask_lo <= mid) or (d == -1 and bid_hi >= mid)):
                 e, te = (min(mid, mo[j] + ms[j]) if d == 1 else max(mid, mo[j])), mt[j]; break
             if not touched: continue
+            if how == 'breakD' and ((d == 1 and mh[j] + ms[j] >= dd[2]) or (d == -1 and ml[j] <= dd[2])):
+                if (d == 1 and low <= ml[j]) or (d == -1 and low >= mh[j]) or True:
+                    e, te = (max(dd[2], mo[j] + ms[j]) if d == 1 else min(dd[2], mo[j])), mt[j]
+                    if j > j0: break
+                    e = None; break
             low = min(low, ml[j]) if d == 1 else max(low, mh[j])
             nxt = j + 1; go = False
             if how == 'green5' and (mt[nxt].minute % 5 == 0):                   # an M5 candle just closed
