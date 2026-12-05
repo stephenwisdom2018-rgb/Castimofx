@@ -640,3 +640,4 @@ SnD top/$15/$30 M30 on JANUARY 2026: +$71 (40 trades, 38% win, min $121). March 
 SnD top/$15/$30 M30 MAY 2026: +$56 (44 trades, 36% win, min $93).
 SnD top/$15/$30 M30 FULL 2026: +$644 (464 trades, 37% win, min $257, red Apr/Jul/Aug/Nov). Far below the $24k rule and below M5 structure (+$2,037).
 MIX main bot + M5 structure (2026, 0.01, closed trades): main $13,022 (drop $673, worst day -$509, Jan red) + M5 $2,037 = $15,058, drop $670, worst day -$412, 0 red months (Jan -$36 -> +$760). Adds $2,037 < $24k rule.
+Lot plan (InpLotPer 500, capped 1.00 lot), closed trades 2026: $300 start main ALONE falls to -$43 in Jan (blown) vs MIX low $147, Jan $895, Feb $9,533; $1,000 start: main Jan $488 (low $364) vs mix Jan $1,930 (low $742). Year-end numbers (~$0.9-1.2M) unrealistic (compounding).
