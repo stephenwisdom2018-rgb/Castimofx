@@ -618,3 +618,4 @@ Owner 4 Dec (charts 6 Nov A/B): RSI extreme -> small higher highs on M5 (pivot 2
 A low, B high, C higher low, D higher high, E pull back into box [C..B] = buy, stop under C (cap $25). M5 zigzag pivots.
 October 2026 at 0.01, 5 entry ways (touch B, middle of box, M5 green close, M1 RSI<=32 then >50, M1 CHoCH), piv 3/5/8, trail 15/40:
 all about break-even (-$312 to +$206). Best: piv 5 + RSI M1 + trail 40 = +$206 (23 trades, min $98); middle of box piv 8 trail 40 +$95.
+Box 2026 (trail $40): piv5 RSI $256 (min $830, Oct best was luck); piv8 middle $793 (min $295); piv3 RSI $1,334 (min $602, 4 red months); piv8 RSI $219. All weaker than M5 structure ($2,037).
