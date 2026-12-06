@@ -33,6 +33,12 @@
 //|   v1.21 double bottom: one entry per bar (no stacked copies).    |
 //|   v1.22 Robust+ (default): + 3-micro after main and zone stops.  |
 //|   v1.23 InpLegs: leg trades inside the pattern (ON = final best). |
+//|   v1.32 MIX (owner 6 Dec): + M5 STRUCTURE engine (magic +5) from  |
+//|         ANY balance; ladder B: below $300 only M5 structure +    |
+//|         normal legs, all engines from $300. Prop: day/max stop    |
+//|         keeps closing until flat; day start survives restarts.   |
+//|   v1.31 chart shows why the last small leg was skipped; broker  |
+//|         min stop over $3 -> small leg uses it (max $6).          |
 //|   v1.30 PROP (owner): tradable balance = 10% of the funded start, |
 //|         owner lot plan on it, constant (100k -> 0.20, 25k ->      |
 //|         0.05, 10k -> 0.02); -3% equity in a day closes all and    |
@@ -65,9 +71,9 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.30"
-// E8 $10K CHALLENGE copy of CastimofxSweep.mq5: defaults = Prop, start 10000, share 6, max stop 5, fixed lot 0.02.
-// When FUNDED: set InpFixedLot = 0 in the Inputs tab (lot becomes 0.01).
+#property version   "1.32"
+//  PROP copy of CastimofxSweep.mq5 (v1.32 mix): defaults = Prop, start 10000, share 6 (lot 0.01), day stop 2.5%, max stop 5%.
+//  Do NOT use a fixed lot of 0.02 on a $10K account: the 2026 worst day at 0.02 is about -10%.
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -99,6 +105,8 @@ input bool             InpLadder    = true;          // Ladder: small legs alway
 input bool             InpAllAt300  = false;         // Ladder variant: everything at once from $300 (v1.28 way)
 input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
+input bool             InpM5S       = true;          // v1.32 M5 structure engine (magic +5), trades from ANY balance
+input bool             InpLadderB   = true;          // v1.32 ladder B: below $300 only M5 structure + normal legs; all engines from $300
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -108,7 +116,7 @@ input bool             InpBrokerDST = true;          // Broker moves its clock +
 input group "Prop firm protection"
 input double           InpPropStart      = 10000;       // Prop: starting balance of the funded account
 input double           InpPropShare      = 6.0;         // Prop: tradable balance = this % of the start, CONSTANT lot (10% of 100k = $10,000 -> 0.20; 10k -> 0.02)
-input double           InpPropDailyStop  = 3.0;          // Prop: stop for the day at this % loss
+input double           InpPropDailyStop  = 2.5;          // Prop: stop for the day at this % loss
 input double           InpPropMaxStop    = 5.0;          // Prop: stop trading at this % drawdown
 
 input group "General"
@@ -116,7 +124,7 @@ input long             InpMagic          = 26112601;     // Magic number
 input int              InpWarmDays       = 31;           // History replayed at start (days)
 input bool             InpTrade          = true;         // Trading on (false = only log signals)
 input bool             InpLog            = true;         // Log signals in the Experts tab
-input double           InpFixedLot       = 0.02;            // Test only: fixed lot (0 = automatic lot plan)
+input double           InpFixedLot       = 0;            // Test only: fixed lot (0 = automatic lot plan)
 
 //--- lot settings (automatic, not inputs)
 // The lot grows with the balance, but more slowly as the account gets bigger (less risk on big money):
@@ -1059,7 +1067,7 @@ int Stage()
   {
    if(!InpLadder || InpAccount == CFX_PROP) return 4;
    double b = AccountInfoDouble(ACCOUNT_BALANCE);
-   if(InpAllAt300) return b < 300 ? 0 : 4;
+   if(InpAllAt300 || InpLadderB) return b < 300 ? 0 : 4;
    return b < 200 ? 0 : b < 300 ? 1 : b < 400 ? 2 : b < 500 ? 3 : 4;
   }
 int    lg_k[3]; double lg_p[3]; int lg_n = 0;
@@ -1078,34 +1086,43 @@ bool LegOpen(long mg)
   }
 // v1.27 (owner 29 Nov, research/legs_both.py): small legs (stop $3, magic +4) ALWAYS, normal legs (stop up to $10,
 // magic +1) from $300 as well; each one at a time. 0.01: 2026 ALL $11,483 -> $13,548 (drop $579 -> $565), 2025 $2,004 -> $2,363.
+string   g_legWhy = "waiting for a leg pattern";                 // v1.31: why the last small leg was skipped (on the chart)
+void LegWhy(string w) { g_legWhy = w + " " + TimeToString(TimeCurrent(), TIME_MINUTES); }
 void LegTry(int t, int d, double ext)
   {
-   if(!InpLegs || !g_live || !InpTrade || g_dayStop || g_hardStop) return;
+   if(!InpLegs || !g_live || !InpTrade || g_dayStop || g_hardStop) { LegWhy("legs off / trading off"); return; }
    if(Tt(t) < iTime(_Symbol, PERIOD_M1, 1)) return;                 // only on the bar that just closed
    double r = Rr(t);                                                // same filters as the other trades (next bar)
-   if(d == 1 && r < 50) return;
-   if(d == -1 && r > 50) return;
+   if(d == 1 && r < 50) { LegWhy("buy skipped: RSI side < 50"); return; }
+   if(d == -1 && r > 50) { LegWhy("sell skipped: RSI side > 50"); return; }
    MqlDateTime dt; TimeToStruct(RefTime(Tt(t) + 60), dt);
-   if(dt.hour == 15 || dt.hour == 23) return;
-   if(InpQuality && dt.hour >= 8 && dt.hour <= 13) return;
+   if(dt.hour == 15 || dt.hour == 23) { LegWhy("skipped: hour 15/23"); return; }
+   if(InpQuality && dt.hour >= 8 && dt.hour <= 13) { LegWhy("skipped: quality hours 08-13"); return; }
    double rr = RangeRatio(t);
-   if(rr != EMPTY_VALUE && rr < 0.6) return;
+   if(rr != EMPTY_VALUE && rr < 0.6) { LegWhy("skipped: tight market (range)"); return; }
    double ad = ADXB[IX(t)];
-   if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) return;
+   if(ad != EMPTY_VALUE && ad > 25 && ad <= 35) { LegWhy("skipped: ADX 25-35"); return; }
    for(int kind = 0; kind < 2; kind++)                              // 0 = small legs, 1 = normal legs
      {
-      if(kind == 1 && Stage() < 2) continue;                       // normal legs from $300
+      if(kind == 1 && Stage() < 2 && !InpLadderB) continue;        // normal legs from $300 (ladder B: always)
+      if(kind == 0 && InpLadderB) continue;                        // ladder B (tested mix): no small legs
       long mg = InpMagic + (kind == 0 ? 4 : 1);
-      if(LegOpen(mg)) continue;
+      if(LegOpen(mg)) { if(kind == 0) LegWhy("small leg already open"); continue; }
       double e = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
       double risk = MathMin(MathMax(MathAbs(e - ext) + 1.0, 5.0), kind == 0 ? 3.0 : LEG_MAXSL);
-      if(risk <= SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point) continue;   // v1.28: broker minimum stop distance
+      double minStop = (SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) + SymbolInfoInteger(_Symbol, SYMBOL_SPREAD)) * _Point;
+      if(risk <= minStop)                                          // v1.31: broker minimum stop above $3 -> use it (up to $6) instead of skipping
+        {
+         if(kind == 0 && minStop + 0.3 <= 6.0) risk = minStop + 0.3;
+         else { if(kind == 0) LegWhy(StringFormat("skipped: broker min stop $%.2f", minStop)); continue; }
+        }
       double sl = NormalizeDouble(e - d * risk, _Digits), tp = NormalizeDouble(e + d * LEG_TP, _Digits);
       double lot = LotNow();
-      if(!MarginOk(d, lot, e)) continue;
+      if(!MarginOk(d, lot, e)) { if(kind == 0) LegWhy("skipped: not enough margin"); continue; }
       CTrade *tr = kind == 0 ? GetPointer(smallTrade) : GetPointer(legTrade);
       string tag = kind == 0 ? "CFX LS" : "CFX LG";
       bool ok = d == 1 ? tr.Buy(lot, _Symbol, 0, sl, tp, tag) : tr.Sell(lot, _Symbol, 0, sl, tp, tag);
+      if(kind == 0) LegWhy(ok ? "small leg OPENED" : StringFormat("small leg FAILED: %s", tr.ResultRetcodeDescription()));
       if(InpLog) PrintFormat("%s %s lot %.2f stop $%.1f target $%.0f %s", tag, d == 1 ? "BUY" : "SELL", lot, risk, LEG_TP, ok ? "sent" : "FAILED");
      }
   }
@@ -1148,7 +1165,7 @@ void LegStep(int t)
 //+------------------------------------------------------------------+
 #define CAP5   4096
 #define I5(i)  ((i) & (CAP5 - 1))
-double M5O[CAP5], M5H[CAP5], M5L[CAP5], M5C[CAP5], M5R[CAP5], M5M[CAP5];
+double M5O[CAP5], M5H[CAP5], M5L[CAP5], M5C[CAP5], M5R[CAP5], M5M[CAP5]; datetime M5T[CAP5];
 int    M5N = 0;
 datetime m5_blk = 0; bool m5_open = false; double m5o, m5h, m5l, m5c;
 double m5_au = 0, m5_ad = 0, m5_sum = 0;
@@ -1156,7 +1173,7 @@ bool   m5_new = false;                      // a new M5 bar was finished on this
 void M5Close()
   {
    int k = M5N, x = I5(k);
-   M5O[x] = m5o; M5H[x] = m5h; M5L[x] = m5l; M5C[x] = m5c;
+   M5O[x] = m5o; M5H[x] = m5h; M5L[x] = m5l; M5C[x] = m5c; M5T[x] = m5_blk;
    if(k == 0) M5R[x] = 50;
    else
      {
@@ -1400,6 +1417,140 @@ void EnginesStep(int t)
    ArrayResize(g5, w, 50);
   }
 
+//+------------------------------------------------------------------+
+//| v1.32 M5 STRUCTURE (research/owner_af_buyE.py entries_piv, owner  |
+//| charts 2-3 Dec 2026), magic +5, from ANY balance, no day rule,    |
+//| no other filters. M5 pivot high (3 bars each side) with M5 RSI   |
+//| >= 68 in its last 4 bars that is HIGHER than the last M5 pivot   |
+//| high; pull back with any RSI; BUY when price is back at that     |
+//| high (buy stop at it). Stop $1 under the pull back low (max $20),|
+//| no target: from +$40 the stop goes to break-even and trails $40. |
+//| One trade at a time; a setup lives 8 h. Sell = mirror (RSI <= 32,|
+//| lower low). Backtest 0.01: 2026 +$2,037 (517 trades, 32% win).   |
+//+------------------------------------------------------------------+
+#define MS_PIV   3
+#define MS_CAP   20.0
+#define MS_TRAIL 40.0
+struct MsSet { int d; double lvl, f; datetime end; bool placed; ulong ticket; };
+MsSet  ms[];
+double ms_last[2]; bool ms_has[2] = {false, false};
+CTrade msTrade;
+long   ms_pos = -1; double ms_best = 0;
+bool MsBusy() { return LegOpen(InpMagic + 5); }
+bool MsOn()   { return InpM5S && g_live && InpTrade && !g_dayStop && !g_hardStop; }
+void MsUnplace(MsSet &z)
+  {
+   if(z.placed && z.ticket > 0 && OrderSelect(z.ticket)) msTrade.OrderDelete(z.ticket);
+   z.placed = false; z.ticket = 0;
+  }
+void MsNewBar5()                              // an M5 bar was finished: is bar k-3 a pivot that makes a setup?
+  {
+   int k = M5N - 1, i = k - MS_PIV;
+   if(i < 20) return;
+   for(int d = 1; d >= -1; d -= 2)
+     {
+      double x = d == 1 ? M5H[I5(i)] : M5L[I5(i)];
+      bool piv = true;
+      for(int j = i - MS_PIV; j <= i + MS_PIV; j++)
+        { double y = d == 1 ? M5H[I5(j)] : M5L[I5(j)]; if((d == 1 && y > x) || (d == -1 && y < x)) { piv = false; break; } }
+      if(!piv) continue;
+      int s = d == 1 ? 0 : 1;
+      bool had = ms_has[s]; double prev = ms_last[s]; ms_has[s] = true; ms_last[s] = x;
+      double rx = d == 1 ? -1.0 : 101.0;
+      for(int j = i - MS_PIV; j <= i; j++) rx = d == 1 ? MathMax(rx, M5R[I5(j)]) : MathMin(rx, M5R[I5(j)]);
+      if((d == 1 && rx < 68) || (d == -1 && rx > 32)) continue;
+      if(!had || (x - prev) * d <= 0) continue;                    // must be a higher high (lower low)
+      MsSet z; ZeroMemory(z); z.d = d; z.lvl = x; z.end = M5T[I5(i)] + 8 * 3600; z.placed = false; z.ticket = 0;
+      z.f = M5L[I5(i + 1)]; if(d == -1) z.f = M5H[I5(i + 1)];
+      for(int j = i + 2; j <= k; j++) z.f = d == 1 ? MathMin(z.f, M5L[I5(j)]) : MathMax(z.f, M5H[I5(j)]);
+      int n = ArraySize(ms); ArrayResize(ms, n + 1, 20); ms[n] = z;
+      if(InpLog && g_live) PrintFormat("CFX MS setup %s at %.2f (pull back %.2f)", d == 1 ? "BUY" : "SELL", x, z.f);
+     }
+  }
+void MsPlace(MsSet &z, bool &busy)
+  {
+   int d = z.d, dg = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double stp = d == 1 ? z.f - 1.0 : z.f + 1.0;
+   if(MathAbs(z.lvl - stp) > MS_CAP) stp = z.lvl - d * MS_CAP;
+   double lot = LotNow();
+   double now = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_ASK) : SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   if((now - z.lvl) * d >= 0)                                       // already at / past the high: market (as the backtest)
+     {
+      MsUnplace(z); z.end = 0;                                      // setup used
+      if(MathAbs(now - stp) > MS_CAP) stp = now - d * MS_CAP;
+      if((now - stp) * d <= 0 || !MarginOk(d, lot, now)) return;
+      bool ok = d == 1 ? msTrade.Buy(lot, _Symbol, 0, NormalizeDouble(stp, dg), 0, "CFX MS") : msTrade.Sell(lot, _Symbol, 0, NormalizeDouble(stp, dg), 0, "CFX MS");
+      if(ok) busy = true;
+      if(InpLog) PrintFormat("CFX MS %s market lot %.2f stop %.2f %s", d == 1 ? "BUY" : "SELL", lot, stp, ok ? "sent" : "FAILED");
+      return;
+     }
+   double px = NormalizeDouble(z.lvl, dg), sl = NormalizeDouble(stp, dg);
+   double minD = MathMax(SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL), SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL)) * _Point;
+   if((px - now) * d < minD) return;                                // too close for this broker: wait a bar
+   if(z.placed && OrderSelect(z.ticket))
+     {
+      if(MathAbs(OrderGetDouble(ORDER_SL) - sl) > _Point) msTrade.OrderModify(z.ticket, px, sl, 0, ORDER_TIME_GTC, 0);
+      return;
+     }
+   if(!MarginOk(d, lot, px)) return;
+   bool ok = d == 1 ? msTrade.BuyStop(lot, px, _Symbol, sl, 0, ORDER_TIME_GTC, 0, "CFX MS") : msTrade.SellStop(lot, px, _Symbol, sl, 0, ORDER_TIME_GTC, 0, "CFX MS");
+   if(ok) { z.ticket = msTrade.ResultOrder(); z.placed = true; }
+   if(InpLog) PrintFormat("CFX MS %s stop at %.2f lot %.2f stop %.2f %s", d == 1 ? "BUY" : "SELL", px, lot, sl, ok ? "placed" : "FAILED");
+  }
+void MsStep(int t)
+  {
+   if(!InpM5S) return;
+   int w = 0;
+   for(int q = 0; q < ArraySize(ms); q++)                           // this M1 bar against the waiting setups
+     {
+      int d = ms[q].d;
+      bool touch = d == 1 ? Hh(t) + Sp(t) >= ms[q].lvl : Ll(t) <= ms[q].lvl;
+      if(touch || Tt(t) >= ms[q].end) { MsUnplace(ms[q]); continue; }   // touched (taken or skipped while busy) / too old
+      ms[q].f = d == 1 ? MathMin(ms[q].f, Ll(t)) : MathMax(ms[q].f, Hh(t));
+      ms[w++] = ms[q];
+     }
+   ArrayResize(ms, w, 20);
+   if(m5_new) MsNewBar5();
+   if(!g_live || !Live1(t)) return;
+   bool busy = MsBusy();
+   for(int q = 0; q < ArraySize(ms); q++)
+     {
+      if(busy || !MsOn()) { MsUnplace(ms[q]); continue; }
+      MsPlace(ms[q], busy);
+     }
+  }
+void MsTrail()                                                      // on every tick: break-even + trail $40 from +$40
+  {
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong tk = PositionGetTicket(i);
+      if(PositionGetInteger(POSITION_MAGIC) != InpMagic + 5 || PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      // one at a time: drop any other M5 structure pending order
+      for(int q = 0; q < ArraySize(ms); q++) MsUnplace(ms[q]);
+      int d = PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1 : -1;
+      double e = PositionGetDouble(POSITION_PRICE_OPEN), sl = PositionGetDouble(POSITION_SL), tp = PositionGetDouble(POSITION_TP);
+      long id = PositionGetInteger(POSITION_IDENTIFIER);
+      if(id != ms_pos)                                              // new (or after a restart): best price since the open
+        {
+         ms_pos = id; ms_best = e;
+         datetime ot = (datetime)PositionGetInteger(POSITION_TIME);
+         int n = Bars(_Symbol, PERIOD_M1, ot, TimeCurrent());
+         if(n > 1)
+           {
+            if(d == 1) ms_best = MathMax(e, iHigh(_Symbol, PERIOD_M1, iHighest(_Symbol, PERIOD_M1, MODE_HIGH, n - 1, 1)));
+            else ms_best = MathMin(e, iLow(_Symbol, PERIOD_M1, iLowest(_Symbol, PERIOD_M1, MODE_LOW, n - 1, 1)) + (SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID)));
+           }
+        }
+      double px = d == 1 ? SymbolInfoDouble(_Symbol, SYMBOL_BID) : SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+      ms_best = d == 1 ? MathMax(ms_best, px) : MathMin(ms_best, px);
+      if((ms_best - e) * d < MS_TRAIL) continue;
+      double nsl = d == 1 ? MathMax(e, ms_best - MS_TRAIL) : MathMin(e, ms_best + MS_TRAIL);
+      nsl = NormalizeDouble(nsl, (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS));
+      double minD = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+      if((sl == 0 || (nsl - sl) * d > _Point) && (px - nsl) * d > minD) msTrade.PositionModify(tk, nsl, tp);
+     }
+  }
+
 void ProcessBar(int t)
   {
    UpdIndicators(t);
@@ -1409,6 +1560,7 @@ void ProcessBar(int t)
    Pivots3(t);
    LegStep(t);
    EnginesStep(t);
+   MsStep(t);
    // main
    MainSignal sig; MainTriggers(t, sig);
    nNewA = 0;
@@ -1569,22 +1721,42 @@ void CloseAll(string why)
      {
       ulong tk = PositionGetTicket(i);
       long mg = PositionGetInteger(POSITION_MAGIC);
-      if(mg >= InpMagic && mg <= InpMagic + 4 && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
+      if(mg >= InpMagic && mg <= InpMagic + 5 && PositionGetString(POSITION_SYMBOL) == _Symbol) trade.PositionClose(tk);
      }
    DeleteAllPendings();
    Print("CFX: closed everything - ", why);
   }
 
+int OursOpen()
+  {
+   int n = 0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong tk = PositionGetTicket(i); long mg = PositionGetInteger(POSITION_MAGIC);
+      if(mg >= InpMagic && mg <= InpMagic + 5 && PositionGetString(POSITION_SYMBOL) == _Symbol) n++;
+     }
+   return n;
+  }
+// v1.32: the day start equity is saved in the terminal (survives an EA / MT5 restart during the day), and the
+// day / max stop keep closing on every tick until no trade of ours is left (a close can fail on a fast move).
 void Protect()
   {
    if(InpAccount != CFX_PROP) return;
    MqlDateTime dt; TimeToStruct(TimeCurrent(), dt);
    double eq = AccountInfoDouble(ACCOUNT_EQUITY);
-   if(dt.day_of_year != g_day) { g_day = dt.day_of_year; g_dayStartEquity = MathMax(eq, AccountInfoDouble(ACCOUNT_BALANCE)); g_dayStop = false; }
+   if(dt.day_of_year != g_day)
+     {
+      g_day = dt.day_of_year; g_dayStop = false;
+      string gd = StringFormat("CFX_%I64d_%I64d_day", AccountInfoInteger(ACCOUNT_LOGIN), InpMagic), ge = StringFormat("CFX_%I64d_%I64d_dse", AccountInfoInteger(ACCOUNT_LOGIN), InpMagic);
+      double stamp = dt.year * 1000 + dt.day_of_year;
+      if(GlobalVariableCheck(gd) && GlobalVariableGet(gd) == stamp && GlobalVariableCheck(ge)) g_dayStartEquity = GlobalVariableGet(ge);
+      else { g_dayStartEquity = MathMax(eq, AccountInfoDouble(ACCOUNT_BALANCE)); GlobalVariableSet(gd, stamp); GlobalVariableSet(ge, g_dayStartEquity); }
+     }
    if(!g_hardStop && eq <= InpPropStart * (1.0 - InpPropMaxStop / 100.0))
      { g_hardStop = true; CloseAll("prop max drawdown stop reached"); }
    if(!g_dayStop && eq <= g_dayStartEquity - InpPropStart * InpPropDailyStop / 100.0)
      { g_dayStop = true; CloseAll("prop daily loss stop reached"); }
+   if((g_dayStop || g_hardStop) && OursOpen() > 0) CloseAll("prop stop: closing what is still open");
   }
 
 // v1.18 day rule (research/day_stop.py): stop opening trades for the day when today's closed profit reaches
@@ -1658,7 +1830,7 @@ void DeleteAllPendings()                     // v1.25: main + M5 engine pending 
      {
       ulong tk = OrderGetTicket(i);
       long mg = OrderGetInteger(ORDER_MAGIC);
-      if(mg >= InpMagic && mg <= InpMagic + 3 && OrderGetString(ORDER_SYMBOL) == _Symbol) trade.OrderDelete(tk);
+      if(mg >= InpMagic && mg <= InpMagic + 5 && OrderGetString(ORDER_SYMBOL) == _Symbol) trade.OrderDelete(tk);
      }
    ArrayResize(g5, 0);
   }
@@ -1944,7 +2116,7 @@ string SmallInfo()
    double bal = AccountInfoDouble(ACCOUNT_BALANCE), need = SAFE_PER_001 * MathMax(1.0, MathRound(LotNow() / 0.01));
    string st[5] = {"small legs", "small legs + Robust+", "+ normal legs", "+ 3-green", "FULL (all modes)"};
    string s = InpLadder && InpAccount != CFX_PROP ? " | ladder: " + st[Stage()] : "";
-   if(s != "") return s;                                          // the ladder protects small balances itself
+   if(s != "") return s + " | last leg: " + g_legWhy;            // the ladder protects small balances itself (v1.31: + leg reason)
    return bal < need ? StringFormat(" | WARNING: balance below safe $%.0f for this lot", need) : "";
   }
 
@@ -1956,6 +2128,7 @@ int OnInit()
    smallTrade.SetExpertMagicNumber(InpMagic + 4); smallTrade.SetTypeFillingBySymbol(_Symbol);
    g3Trade.SetExpertMagicNumber(InpMagic + 2); g3Trade.SetTypeFillingBySymbol(_Symbol);
    chTrade.SetExpertMagicNumber(InpMagic + 3); chTrade.SetTypeFillingBySymbol(_Symbol);
+   msTrade.SetExpertMagicNumber(InpMagic + 5); msTrade.SetTypeFillingBySymbol(_Symbol);
    trade.SetTypeFillingBySymbol(_Symbol);
    if(StringFind(_Symbol, "XAU") < 0 && StringFind(_Symbol, "GOLD") < 0)
       Print("CFX: warning - this bot was built and tested on gold (XAUUSD)");
@@ -1975,6 +2148,7 @@ void OnTick()
   {
    if(!g_live) { if(N == 0) Warm(); return; }
    Protect();
+   MsTrail();
    MainOpposite();
    datetime last_closed = iTime(_Symbol, PERIOD_M1, 1);
    if(last_closed <= g_lastBar) return;

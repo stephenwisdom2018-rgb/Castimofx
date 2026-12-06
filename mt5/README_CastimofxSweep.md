@@ -75,3 +75,10 @@ Full mix of `research/OWNER_LEVELS_NOTES.md` (bottom): 4 MAIN engines (swings 35
 pause after 3 losses a day. Magic 730100 + engine (0-10), pyramid lots +100. Python 2026 at 0.01: +$6,807 (min $718).
 Test: Strategy Tester, XAUUSD (any suffix), any chart timeframe (logic uses M1), 2026.01.01-2026.11.25, $1,000,
 InpFixedLot 0.01, "Every tick based on real ticks". Positions opened before a restart are not trailed.
+
+## v1.32 MIX (6 Dec 2026)
+- New engine: **M5 structure** (magic +5), trades from any balance. M5 pivot high (3 bars each side) with M5 RSI >= 68 that is a higher high -> buy stop back at that high; stop $1 under the pull back low (max $20); from +$40 break-even + trail $40; one at a time; 8 h per setup. Sells mirror (RSI <= 32, lower low).
+- `InpLadderB` (default on): below $300 only M5 structure + normal legs; all engines from $300.
+- Prop: day/max stop keep closing on every tick until flat; the day-start equity is saved, so a restart during the day does not forget the loss.
+- Profiles: `CastimofxMix_real.set` (real account), `CastimofxMix_prop10k.set` (prop $10K, lot 0.01, day stop 2.5%, max 5%). `CastimofxSweep_E8.mq5` = prop copy with the same defaults.
+- Never run a fixed 0.02 lot on a $10K prop: the 2026 worst day at 0.02 is about -10%.
