@@ -80,5 +80,5 @@ InpFixedLot 0.01, "Every tick based on real ticks". Positions opened before a re
 - New engine: **M5 structure** (magic +5), trades from any balance. M5 pivot high (3 bars each side) with M5 RSI >= 68 that is a higher high -> buy stop back at that high; stop $1 under the pull back low (max $20); from +$40 break-even + trail $40; one at a time; 8 h per setup. Sells mirror (RSI <= 32, lower low).
 - `InpLadderB` (default on): M5 structure + normal legs from any balance; + 3-green + chain at $250; + main at $300.
 - Prop: day/max stop keep closing on every tick until flat; the day-start equity is saved, so a restart during the day does not forget the loss.
-- Profiles: `CastimofxMix_real.set` (real account), `CastimofxMix_prop10k.set` (prop $10K challenge: fixed 0.02, day stop 3%, max 5%; funded: InpFixedLot=0 -> 0.01). `CastimofxSweep_E8.mq5` = prop copy with the same defaults.
+- Profiles: `CastimofxMix_REAL.set (EA CastimofxMix_REAL.mq5)` (real account), `CastimofxMix_PROP.set (EA CastimofxMix_PROP.mq5)` (prop $10K challenge: fixed 0.02, day stop 3%, max 5%; funded: InpFixedLot=0 -> 0.01). `CastimofxSweep_E8.mq5` = prop copy with the same defaults.
 - Never run a fixed 0.02 lot on a $10K prop: the 2026 worst day at 0.02 is about -10%.
