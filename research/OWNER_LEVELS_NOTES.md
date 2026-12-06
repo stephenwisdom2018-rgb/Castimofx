@@ -627,3 +627,17 @@ Zone = base low C .. high of the base M5 candle; rally C->D >= 2x (B-C); buy fir
 March 2026 (worst month) at 0.01: zone top -$69 to -$250; middle of zone -$100 to +$58; RSI turn -$197 to $0. Win only 8-31% (stop under C too close). Weak.
 RBR retry-until-win (owner: re-enter the zone after each stop, max 5 tries / 24 h, small stop, bigger TP; `rbr_retry`), March 2026: stop $3/$5/$8 x TP $20/30/40 = -$339 to +$15; win 4-28%. Small stops get hit by noise.
 Search for genuine entries (5 Dec): RBR + trend filter (H1 EMA50 / H4 EMA50 / M15 EMA200), 2026: best +$571 (no filter, trail 40, min $328); filters give +$41 to +$510, win only 10-21%. Trend filter on M5 structure: +$1,700 to +$1,772 (vs +$2,037 without). BEST STAYS: M5 structure (entries_piv tf=5 piv=3, trail $40): 2026 +$2,037, min $321, 1 red month.
+
+## Supply & demand zones (owner book pages, 5 Dec; `research/owner_snd.py`)
+Base before a BOS rally = zone (base low .. base candle high); buy first return (limit at zone top), stop $0.5 under base, target 1:3. 'full' = zone on the old high B.
+2026 at 0.01, all zones: M5 -$53, M15 +$164, M30 +$329, H1 -$400, H4 +$436 (only 18 trades), MIX -$384. 'full' zones: -$325 to +$106. Win 22-27% at 1:3 = break-even (no edge). March: -$343 to +$291.
+SnD March 2026, stop/target grid (sl under zone / $5 / $10 / $15 x TP 1:1,1:2,1:3,$10,$20,$40): M30 best (stop under zone +$120..+$312 every TP; stop $15 TP $30 +$415); M15 mostly red (-$196..+$51); H1 small (-$62..+$73).
+SnD M30 March break-even test: stop under zone 1:3 = $291 without BE, $291 BE at +1R (min bal $90 -> $54), $181 at +0.5R; $15/1:2 = $415 -> $235 / $205 with BE.
+SnD M30 March search (192 settings: pivot 2/3/5, wick/body zone, top/mid entry, all/full, stop zone/$15, 1:2/1:3, BE): best = pivot 3, wick zone, MIDDLE entry, all zones, stop $15, TP 1:2 ($30), BE at +1R: +$430 (45 trades, 51% win, min $52). Median of all settings only +$40 -> must check other months.
+SnD March-best settings on OCTOBER 2026 (M30): #1 mid/$15/$30/BE +$11 (43 t, 28% win); #2 top/$15/$30 +$101 (min $157); #3 mid no BE +$11; zone stop 1:3 BE -$73. March edge mostly gone.
+SnD October 2026 grid (M30): top entry -$178..+$101 (best $15 stop / $30 TP); middle entry -$66..+$156 (best $20 stop / $20 TP). No setting good in both March and October except top $15/$30 (+$415 / +$101).
+SnD top/$15/$30 M30 on JANUARY 2026: +$71 (40 trades, 38% win, min $121). March +$415, Oct +$101, Jan +$71.
+SnD top/$15/$30 M30 MAY 2026: +$56 (44 trades, 36% win, min $93).
+SnD top/$15/$30 M30 FULL 2026: +$644 (464 trades, 37% win, min $257, red Apr/Jul/Aug/Nov). Far below the $24k rule and below M5 structure (+$2,037).
+MIX main bot + M5 structure (2026, 0.01, closed trades): main $13,022 (drop $673, worst day -$509, Jan red) + M5 $2,037 = $15,058, drop $670, worst day -$412, 0 red months (Jan -$36 -> +$760). Adds $2,037 < $24k rule.
+Lot plan (InpLotPer 500, capped 1.00 lot), closed trades 2026: $300 start main ALONE falls to -$43 in Jan (blown) vs MIX low $147, Jan $895, Feb $9,533; $1,000 start: main Jan $488 (low $364) vs mix Jan $1,930 (low $742). Year-end numbers (~$0.9-1.2M) unrealistic (compounding).
