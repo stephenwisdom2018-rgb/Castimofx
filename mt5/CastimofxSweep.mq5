@@ -104,7 +104,7 @@ input bool             InpAllAt300  = false;         // Ladder variant: everythi
 input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpM5S       = true;          // v1.32 M5 structure engine (magic +5), trades from ANY balance
-input bool             InpLadderB   = true;          // v1.32 ladder B: below $300 only M5 structure + normal legs; all engines from $300
+input bool             InpLadderB   = true;          // v1.32 ladder B: M5 structure + normal legs from any balance, + 3-green + chain at $250, + main at $300
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -1243,6 +1243,8 @@ bool   Live1(int t) { return Tt(t) >= iTime(_Symbol, PERIOD_M1, 1); }   // the b
 bool   EngOn(int eng)
   {
    if(!g_live || !InpTrade || g_dayStop || g_hardStop) return false;
+   if(InpLadderB && InpLadder && InpAccount != CFX_PROP)          // ladder B: 3-green + chain from $250
+      return (eng == 2 ? InpG3 : InpChain) && AccountInfoDouble(ACCOUNT_BALANCE) >= 250;
    return eng == 2 ? (InpG3 && Stage() >= 3) : (InpChain && Stage() >= 4);
   }
 void StartGhi(Trk5 &x, int from, int len, double cap, double rr)

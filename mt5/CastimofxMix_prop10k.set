@@ -1,4 +1,4 @@
-; Castimofx MIX v1.32 - PROP $10K (lot 0.01, day stop 2.5%, max stop 5%). Never fixed lot 0.02 on $10K.
+; Castimofx MIX v1.32 - PROP $10K CHALLENGE (fixed lot 0.02, day stop 3%, max stop 5%). FUNDED: InpFixedLot=0 -> lot 0.01.
 ; Load in MT5: EA properties -> Inputs -> Load -> this file.
 InpAccount=1
 InpVersion=4
@@ -18,10 +18,10 @@ InpBrokerUTC=-99
 InpBrokerDST=true
 InpPropStart=10000.0
 InpPropShare=6.0
-InpPropDailyStop=2.5
+InpPropDailyStop=3.0
 InpPropMaxStop=5.0
 InpMagic=26112601
 InpWarmDays=31
 InpTrade=true
 InpLog=true
-InpFixedLot=0.0
+InpFixedLot=0.02

@@ -72,7 +72,7 @@
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
 #property version   "1.32"
-//  PROP copy of CastimofxSweep.mq5 (v1.32 mix): defaults = Prop, start 10000, share 6 (lot 0.01), day stop 2.5%, max stop 5%.
+//  PROP copy of CastimofxSweep.mq5 (v1.32 mix): defaults = Prop, start 10000, share 6 (lot 0.01), day stop 3%, max stop 5%, challenge fixed lot 0.02 (funded: set InpFixedLot = 0 -> 0.01).
 //  Do NOT use a fixed lot of 0.02 on a $10K account: the 2026 worst day at 0.02 is about -10%.
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
@@ -106,7 +106,7 @@ input bool             InpAllAt300  = false;         // Ladder variant: everythi
 input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpM5S       = true;          // v1.32 M5 structure engine (magic +5), trades from ANY balance
-input bool             InpLadderB   = true;          // v1.32 ladder B: below $300 only M5 structure + normal legs; all engines from $300
+input bool             InpLadderB   = true;          // v1.32 ladder B: M5 structure + normal legs from any balance, + 3-green + chain at $250, + main at $300
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -116,7 +116,7 @@ input bool             InpBrokerDST = true;          // Broker moves its clock +
 input group "Prop firm protection"
 input double           InpPropStart      = 10000;       // Prop: starting balance of the funded account
 input double           InpPropShare      = 6.0;         // Prop: tradable balance = this % of the start, CONSTANT lot (10% of 100k = $10,000 -> 0.20; 10k -> 0.02)
-input double           InpPropDailyStop  = 2.5;          // Prop: stop for the day at this % loss
+input double           InpPropDailyStop  = 3.0;          // Prop: stop for the day at this % loss
 input double           InpPropMaxStop    = 5.0;          // Prop: stop trading at this % drawdown
 
 input group "General"
@@ -124,7 +124,7 @@ input long             InpMagic          = 26112601;     // Magic number
 input int              InpWarmDays       = 31;           // History replayed at start (days)
 input bool             InpTrade          = true;         // Trading on (false = only log signals)
 input bool             InpLog            = true;         // Log signals in the Experts tab
-input double           InpFixedLot       = 0;            // Test only: fixed lot (0 = automatic lot plan)
+input double           InpFixedLot       = 0.02;            // Test only: fixed lot (0 = automatic lot plan)
 
 //--- lot settings (automatic, not inputs)
 // The lot grows with the balance, but more slowly as the account gets bigger (less risk on big money):
@@ -1245,6 +1245,8 @@ bool   Live1(int t) { return Tt(t) >= iTime(_Symbol, PERIOD_M1, 1); }   // the b
 bool   EngOn(int eng)
   {
    if(!g_live || !InpTrade || g_dayStop || g_hardStop) return false;
+   if(InpLadderB && InpLadder && InpAccount != CFX_PROP)          // ladder B: 3-green + chain from $250
+      return (eng == 2 ? InpG3 : InpChain) && AccountInfoDouble(ACCOUNT_BALANCE) >= 250;
    return eng == 2 ? (InpG3 && Stage() >= 3) : (InpChain && Stage() >= 4);
   }
 void StartGhi(Trk5 &x, int from, int len, double cap, double rr)
