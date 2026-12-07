@@ -13,6 +13,7 @@ InpG3=true
 InpChain=true
 InpM5S=true
 InpLadderB=true
+InpLotLinear=false
 InpSafeLot=false
 InpBrokerUTC=-99
 InpBrokerDST=true

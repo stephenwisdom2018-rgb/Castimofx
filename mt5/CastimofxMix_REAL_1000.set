@@ -1,0 +1,28 @@
+; Castimofx MIX v1.33 - REAL account, LOT +0.01 PER $1,000 (any balance; M5 structure + legs from any balance, + 3-green + chain at $250, + main at $300)
+; Load in MT5: EA properties -> Inputs -> Load -> this file.
+InpAccount=0
+InpVersion=4
+InpQuality=true
+InpDayRule=true
+InpDayTarget=20.0
+InpLegs=true
+InpLotPer=1000.0
+InpLadder=true
+InpAllAt300=false
+InpG3=true
+InpChain=true
+InpM5S=true
+InpLadderB=true
+InpLotLinear=true
+InpSafeLot=false
+InpBrokerUTC=-99
+InpBrokerDST=true
+InpPropStart=100000.0
+InpPropShare=10.0
+InpPropDailyStop=3.0
+InpPropMaxStop=8.0
+InpMagic=26112601
+InpWarmDays=31
+InpTrade=true
+InpLog=true
+InpFixedLot=0.0

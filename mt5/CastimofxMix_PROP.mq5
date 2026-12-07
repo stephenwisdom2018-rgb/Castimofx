@@ -71,7 +71,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.32"
+#property version   "1.33"
 //  PROP copy of CastimofxSweep.mq5 (v1.32 mix): defaults = Prop, start 10000, share 6 (lot 0.01), day stop 3%, max stop 5%, challenge fixed lot 0.02 (funded: set InpFixedLot = 0 -> 0.01).
 //  Do NOT use a fixed lot of 0.02 on a $10K account: the 2026 worst day at 0.02 is about -10%.
 #property description "CASTIMOFX MIX - PROP FIRM (v1.32). For real accounts use CastimofxMix_REAL."
@@ -107,6 +107,7 @@ input bool             InpG3        = true;          // v1.25 M5 3-green engine 
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpM5S       = true;          // v1.32 M5 structure engine (magic +5), trades from ANY balance
 input bool             InpLadderB   = true;          // v1.32 ladder B: M5 structure + normal legs from any balance, + 3-green + chain at $250, + main at $300
+input bool             InpLotLinear = false;         // v1.33: lot = 0.01 x (1 + balance / InpLotPer) (1000: 0.01 below $1,000, 0.02 at $1,000, 0.03 at $2,000 ...)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -1688,6 +1689,7 @@ double LotNow()
    // v1.24 owner plan (InpLotPer 500): 0.01 below $500, 0.02 from $500 up to $1,499, 0.03 at $1,500, +0.01 per $500
    double k = InpLotPer > 0 ? MathFloor(bal / InpLotPer + 1e-9) : 0;
    double units = InpLotPer > 0 ? (k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) : LotUnits(bal);
+   if(InpLotLinear && InpLotPer > 0) units = 1.0 + k;
    if(LOT_HALF_AFTER > 0 && LossesInARow() >= LOT_HALF_AFTER) units = MathMax(1.0, MathFloor(units / 2));
    if(InpSafeLot) units = MathMin(units, MathMax(1.0, MathFloor(bal / SAFE_PER_001 + 1e-9)));
    return NormLot(units * 0.01);
