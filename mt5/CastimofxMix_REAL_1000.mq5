@@ -71,8 +71,8 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.33"
-#property description "CASTIMOFX MIX - REAL ACCOUNT, LOT +0.01 PER $1,000 (v1.33)."
+#property version   "1.34"
+#property description "CASTIMOFX MIX - REAL ACCOUNT, LOT 0.01 PER $1,000 ($2,000 0.02, $6,000 0.06), NO CAP (v1.34)."
 
 #include <Trade/Trade.mqh>
 
@@ -105,7 +105,7 @@ input bool             InpG3        = true;          // v1.25 M5 3-green engine 
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpM5S       = true;          // v1.32 M5 structure engine (magic +5), trades from ANY balance
 input bool             InpLadderB   = true;          // v1.32 ladder B: M5 structure + normal legs from any balance, + 3-green + chain at $250, + main at $300
-input bool             InpLotLinear = true;          // v1.33: lot = 0.01 x (1 + balance / InpLotPer) (1000: 0.01 below $1,000, 0.02 at $1,000, 0.03 at $2,000 ...)
+input bool             InpLotLinear = true;          // v1.34: lot = 0.01 per InpLotPer of balance, min 0.01, no cap (1000: $1,000 0.01, $2,000 0.02, $6,000 0.06)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -1687,7 +1687,7 @@ double LotNow()
    // v1.24 owner plan (InpLotPer 500): 0.01 below $500, 0.02 from $500 up to $1,499, 0.03 at $1,500, +0.01 per $500
    double k = InpLotPer > 0 ? MathFloor(bal / InpLotPer + 1e-9) : 0;
    double units = InpLotPer > 0 ? (k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) : LotUnits(bal);
-   if(InpLotLinear && InpLotPer > 0) units = 1.0 + k;
+   if(InpLotLinear && InpLotPer > 0) units = MathMax(1.0, k);      // owner 7 Dec: $1,000 0.01, $2,000 0.02, $6,000 0.06 ... no cap
    if(LOT_HALF_AFTER > 0 && LossesInARow() >= LOT_HALF_AFTER) units = MathMax(1.0, MathFloor(units / 2));
    if(InpSafeLot) units = MathMin(units, MathMax(1.0, MathFloor(bal / SAFE_PER_001 + 1e-9)));
    return NormLot(units * 0.01);

@@ -1,4 +1,4 @@
-; Castimofx MIX v1.33 - REAL account, LOT +0.01 PER $1,000 (any balance; M5 structure + legs from any balance, + 3-green + chain at $250, + main at $300)
+; Castimofx MIX v1.34 - REAL account, LOT 0.01 PER $1,000 ($2,000 0.02, $6,000 0.06), no cap (any balance; M5 structure + legs from any balance, + 3-green + chain at $250, + main at $300)
 ; Load in MT5: EA properties -> Inputs -> Load -> this file.
 InpAccount=0
 InpVersion=4
