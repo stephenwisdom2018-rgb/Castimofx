@@ -71,10 +71,9 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.34"
-//  PROP copy of CastimofxSweep.mq5 (v1.32 mix): defaults = Prop, start 10000, share 6 (lot 0.01), day stop 3%, max stop 5%, challenge fixed lot 0.02 (funded: set InpFixedLot = 0 -> 0.01).
-//  Do NOT use a fixed lot of 0.02 on a $10K account: the 2026 worst day at 0.02 is about -10%.
-#property description "CASTIMOFX MIX - PROP FIRM (v1.32). For real accounts use CastimofxMix_REAL."
+#property version   "1.35"
+//  PROP (owner 7 Dec): $100K, challenge InpPropShare 10 (lot 0.10), funded InpPropShare 5 (lot 0.05); day stop 3%, max stop 5%.
+#property description "CASTIMOFX MIX - PROP FIRM (v1.35): lot 0.01 per $1,000 of the share. Challenge share 10%, funded 5%."
 
 #include <Trade/Trade.mqh>
 
@@ -100,14 +99,14 @@ input bool             InpQuality   = true;          // Quality: no new trades 0
 input bool             InpDayRule   = true;          // Day rule: stop new trades at the day target, or at $0 after a red start
 input double           InpDayTarget = 20.0;          // Day target in $ per 0.01 lot (20 = +$20 at 0.01, +$40 at 0.02 ...)
 input bool             InpLegs      = true;          // Leg trades inside the pattern ($10 target, own magic +1, not in the day rule)
-input double           InpLotPer    = 500;           // Lot step (500: 0.01 below $500, 0.02 $500-$1,499, 0.03 at $1,500, 0.04 at $2,000 ...)
+input double           InpLotPer    = 1000;           // Lot step (500: 0.01 below $500, 0.02 $500-$1,499, 0.03 at $1,500, 0.04 at $2,000 ...)
 input bool             InpLadder    = true;          // Ladder: small legs always; $200 +Robust+, $300 +legs, $400 +3-green, $500 +chain
 input bool             InpAllAt300  = false;         // Ladder variant: everything at once from $300 (v1.28 way)
 input bool             InpG3        = true;          // v1.25 M5 3-green engine (own magic +2)
 input bool             InpChain     = true;          // v1.25 M5 chain engine (own magic +3)
 input bool             InpM5S       = true;          // v1.32 M5 structure engine (magic +5), trades from ANY balance
 input bool             InpLadderB   = true;          // v1.32 ladder B: M5 structure + normal legs from any balance, + 3-green + chain at $250, + main at $300
-input bool             InpLotLinear = false;         // v1.34: lot = 0.01 per InpLotPer of balance, min 0.01, no cap (1000: $1,000 0.01, $2,000 0.02, $6,000 0.06)
+input bool             InpLotLinear = true;          // v1.34: lot = 0.01 per InpLotPer of balance, min 0.01, no cap (1000: $1,000 0.01, $2,000 0.02, $6,000 0.06)
 input bool             InpSafeLot   = false;         // v1.24: cap the lot at 0.01 per $640 (OFF: owner plan 0.01 per $500 rise)
 
 input group "Broker clock (all time rules follow HF Markets time, as in the backtest)"
@@ -115,8 +114,8 @@ input int              InpBrokerUTC = -99;           // Broker server hours from
 input bool             InpBrokerDST = true;          // Broker moves its clock +1h in US summer (HF/IC = true, Exness = false)
 
 input group "Prop firm protection"
-input double           InpPropStart      = 10000;       // Prop: starting balance of the funded account
-input double           InpPropShare      = 6.0;         // Prop: tradable balance = this % of the start, CONSTANT lot (10% of 100k = $10,000 -> 0.20; 10k -> 0.02)
+input double           InpPropStart      = 100000;       // Prop: starting balance of the funded account
+input double           InpPropShare      = 10.0;         // Prop: tradable balance = this % of the start, CONSTANT lot (10% of 100k = $10,000 -> 0.20; 10k -> 0.02)
 input double           InpPropDailyStop  = 3.0;          // Prop: stop for the day at this % loss
 input double           InpPropMaxStop    = 5.0;          // Prop: stop trading at this % drawdown
 
@@ -125,7 +124,7 @@ input long             InpMagic          = 26112601;     // Magic number
 input int              InpWarmDays       = 31;           // History replayed at start (days)
 input bool             InpTrade          = true;         // Trading on (false = only log signals)
 input bool             InpLog            = true;         // Log signals in the Experts tab
-input double           InpFixedLot       = 0.02;            // Test only: fixed lot (0 = automatic lot plan)
+input double           InpFixedLot       = 0;            // Test only: fixed lot (0 = automatic lot plan)
 
 //--- lot settings (automatic, not inputs)
 // The lot grows with the balance, but more slowly as the account gets bigger (less risk on big money):
@@ -1683,6 +1682,7 @@ double LotNow()
    if(InpAccount == CFX_PROP)   // funded: constant lot = 0.01 per InpLotPer of InpPropShare % of the start (never grows)
      {                         // v1.30: owner lot plan on the tradable balance (InpPropShare % of the start), constant
       double k = MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9);
+      if(InpLotLinear) return NormLot(MathMax(1.0, k) * 0.01);       // v1.35: 0.01 per InpLotPer of the share (100k: 10% -> 0.10, 5% -> 0.05)
       return NormLot((k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) * 0.01);
      }
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);

@@ -71,7 +71,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.34"
+#property version   "1.35"
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
 
 #include <Trade/Trade.mqh>
@@ -1681,6 +1681,7 @@ double LotNow()
    if(InpAccount == CFX_PROP)   // funded: constant lot = 0.01 per InpLotPer of InpPropShare % of the start (never grows)
      {                         // v1.30: owner lot plan on the tradable balance (InpPropShare % of the start), constant
       double k = MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9);
+      if(InpLotLinear) return NormLot(MathMax(1.0, k) * 0.01);       // v1.35: 0.01 per InpLotPer of the share (100k: 10% -> 0.10, 5% -> 0.05)
       return NormLot((k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) * 0.01);
      }
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);

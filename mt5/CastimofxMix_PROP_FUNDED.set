@@ -1,0 +1,28 @@
+; Castimofx MIX v1.35 - PROP $100K FUNDED: trades 5% of the account -> lot 0.05. Day stop 3%, max 5%. Other size: change InpPropStart.
+; Load in MT5: EA properties -> Inputs -> Load -> this file.
+InpAccount=1
+InpVersion=4
+InpQuality=true
+InpDayRule=true
+InpDayTarget=20.0
+InpLegs=true
+InpLotPer=1000.0
+InpLadder=true
+InpAllAt300=false
+InpG3=true
+InpChain=true
+InpM5S=true
+InpLadderB=true
+InpLotLinear=true
+InpSafeLot=false
+InpBrokerUTC=-99
+InpBrokerDST=true
+InpPropStart=100000.0
+InpPropShare=5.0
+InpPropDailyStop=3.0
+InpPropMaxStop=5.0
+InpMagic=26112601
+InpWarmDays=31
+InpTrade=true
+InpLog=true
+InpFixedLot=0.0

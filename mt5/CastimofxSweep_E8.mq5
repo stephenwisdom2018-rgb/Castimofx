@@ -71,7 +71,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Castimofx.com"
 #property link      "https://castimofx.com"
-#property version   "1.34"
+#property version   "1.35"
 //  PROP copy of CastimofxSweep.mq5 (v1.32 mix): defaults = Prop, start 10000, share 6 (lot 0.01), day stop 3%, max stop 5%, challenge fixed lot 0.02 (funded: set InpFixedLot = 0 -> 0.01).
 //  Do NOT use a fixed lot of 0.02 on a $10K account: the 2026 worst day at 0.02 is about -10%.
 #property description "Castimofx gold sweep bot: Chosen / +Both (double bottom). Logic on M1, any chart timeframe."
@@ -1683,6 +1683,7 @@ double LotNow()
    if(InpAccount == CFX_PROP)   // funded: constant lot = 0.01 per InpLotPer of InpPropShare % of the start (never grows)
      {                         // v1.30: owner lot plan on the tradable balance (InpPropShare % of the start), constant
       double k = MathFloor(InpPropStart * InpPropShare / 100.0 / (InpLotPer > 0 ? InpLotPer : 500.0) + 1e-9);
+      if(InpLotLinear) return NormLot(MathMax(1.0, k) * 0.01);       // v1.35: 0.01 per InpLotPer of the share (100k: 10% -> 0.10, 5% -> 0.05)
       return NormLot((k < 1 ? 1.0 : (k < 3 ? 2.0 : k)) * 0.01);
      }
    double bal = AccountInfoDouble(ACCOUNT_BALANCE);
