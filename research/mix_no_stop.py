@@ -20,6 +20,14 @@ import research.m5_three as T, research.m5_chain as C, research.basket_hedge as 
 import research.owner_af_buyE as B, research.owner_af_run as OR, research.owner_af_ideas as I
 
 FILE = os.environ['CASTIMO_FILES']
+MID = os.environ.get('MID') == '1'   # owner idea: no stop, but CLOSE EVERY OPEN TRADE AT MIDNIGHT (last bar of the server day)
+
+def day_end(ix):
+    d = ix.normalize().to_numpy(); last = np.empty(len(d), int); j = len(d) - 1
+    for i in range(len(d) - 1, -1, -1):
+        if i < len(d) - 1 and d[i] != d[i + 1]: j = i
+        last[i] = j
+    return last
 S, E = DS.S, DS.E
 
 # ---------- normal build (reference) ----------
@@ -32,13 +40,15 @@ ref = {'main engines': sum(q[2] for q in base0 + L0 + G30 + CH0), 'M5 structure'
 # ---------- no-stop build: every trade as (engine, entry time, d, entry, target price or None, exit time, pnl, done) ----
 TR = []
 o, h, l, c, sp, idx, *_ = MR.ARR[0]
-n = len(h)
+n = len(h); DE = day_end(idx)
 
 def hold(i0, d, e, T_):
     """from bar after i0 until price reaches target T_ (sell side pays spread). -> (exit bar, done)"""
-    if d == 1: hit = np.nonzero(h[i0 + 1:] >= T_)[0]
-    else: hit = np.nonzero(l[i0 + 1:] + sp[i0 + 1:] <= T_)[0]
-    return (i0 + 1 + hit[0], True) if len(hit) else (n - 1, False)
+    z = DE[i0] + 1 if MID else n
+    if d == 1: hit = np.nonzero(h[i0 + 1:z] >= T_)[0]
+    else: hit = np.nonzero(l[i0 + 1:z] + sp[i0 + 1:z] <= T_)[0]
+    if len(hit): return i0 + 1 + hit[0], True
+    return (DE[i0], 'mid') if MID else (n - 1, False)
 
 # Robust+ base: first entries only, day rule on the result
 bl = []
@@ -46,7 +56,7 @@ for x in MR.MAIN + MR.EAZ + O.MZd + MR.DB:
     t, p, fi, d, e, T_, ex = x
     if not (S <= str(t) < E): continue
     i0 = idx.get_loc(pd.Timestamp(t)); j, done = hold(i0, d, e, T_)
-    pnl = (T_ - e) * d if done else (c[j] - e) * d
+    pnl = (T_ - e) * d if done is True else (c[j] - e) * d
     bl.append((pd.Timestamp(t), idx[j], pnl, d, e, done))
 bl.sort(key=lambda q: q[0])
 keep = R.kept([(a, b, p) for a, b, p, *_ in bl])
@@ -58,7 +68,7 @@ for a, b, p, d, e, done in bl:
 def legs_ns(fi=0, steps=1, tp=10):
     from castimofx.sweep import Swing
     df, spp = RV.prep[fi][0], RV.prep[fi][1]; oo, hh, ll = df.open.to_numpy(), df.high.to_numpy(), df.low.to_numpy()
-    ix = df.index; N = len(hh); out = []; busy = -1; ev = []
+    ix = df.index; N = len(hh); out = []; busy = -1; ev = []; de = day_end(ix); cc = df.close.to_numpy()
     for i in range(3, N - 3):
         if hh[i] == hh[i-3:i+4].max(): ev.append(Swing('H', hh[i], i, i + 3))
         if ll[i] == ll[i-3:i+4].min(): ev.append(Swing('L', ll[i], i, i + 3))
@@ -76,9 +86,11 @@ def legs_ns(fi=0, steps=1, tp=10):
         u = s.confirmed + 1
         if u >= N or u <= busy or not LT.keepf(fi, ix[u], d, 'all'): continue
         e = oo[u] + (spp[u] if d == 1 else 0); tgt = e + d * tp
-        w = None
-        for v in range(u + 1, N):
+        w = None; z = de[u] + 1 if MID else N
+        for v in range(u + 1, z):
             if (hh[v] >= tgt) if d == 1 else (ll[v] + spp[v] <= tgt): w = v; break
+        if w is None and MID:
+            out.append((ix[u], d, e, ix[de[u]], (cc[de[u]] - e) * d - 0.1, 'mid')); busy = de[u]; continue
         if w is None:
             out.append((ix[u], d, e, ix[N - 1], (c[N - 1] - e) * d, False)); busy = N; continue
         out.append((ix[u], d, e, ix[w], tp - 0.1, True)); busy = w
@@ -90,11 +102,19 @@ for a, d, e, b, p, done in legs_ns():
 REC = []
 def run_ns(fi, d, u, entry, risk, tgt):
     df, spp = RV.prep[fi][0], RV.prep[fi][1]; hh, ll = df.high.to_numpy(), df.low.to_numpy(); N = len(hh)
+    if MID:
+        z = DEP[fi][u]
+        for w in range(u + 1, z + 1):
+            if (hh[w] >= tgt) if d == 1 else (ll[w] + spp[w] <= tgt):
+                REC.append((df.index[u], d, entry, df.index[w], abs(tgt - entry) - 0.1, True)); return w, abs(tgt - entry) - 0.1
+        REC.append((df.index[u], d, entry, df.index[z], (df.close.iat[z] - entry) * d - 0.1, 'mid'))
+        return z, 0.0          # a midnight close is not a stop: no stop re-entry
     for w in range(u + 1, N):
         if (hh[w] >= tgt) if d == 1 else (ll[w] + spp[w] <= tgt):
             REC.append((df.index[u], d, entry, df.index[w], abs(tgt - entry) - 0.1, True)); return w, abs(tgt - entry) - 0.1
     REC.append((df.index[u], d, entry, df.index[N - 1], (df.close.iat[N - 1] - entry) * d, False))
     return N - 1, 0.0
+DEP = [day_end(pp[0].index) for pp in RV.prep]
 C.run_trade = run_ns
 REC.clear(); g3 = T.trades(30, '3g', 'above', 68, 5, None, re=1, rr_re=5, overlap=True)
 times = set(q[0] for q in g3)
@@ -107,11 +127,14 @@ for a, d, e, b, p, done in REC:
 
 # M5 structure: no stop until +$40, then trail $40 (stop never below entry), one at a time
 mh, ml, ms, mt, mc = m.h.to_numpy(), m.l.to_numpy(), m.sp.to_numpy(), m.index, m.c.to_numpy()
-busy = pd.Timestamp(0)
+busy = pd.Timestamp(0); DEM = day_end(mt)
 for r in st.sort_values('t', kind='stable').itertuples():
     if r.t <= busy: continue
     d, e = r.d, r.e; j = mt.searchsorted(r.t); stop = None; best = e; k = j + 1; px = None
-    while k < len(mt):
+    zz = DEM[j] + 1 if MID else len(mt)
+    if MID and j == DEM[j]:
+        TR.append(('M5', r.t, d, e, mt[j], (mc[j] - e) * d - 0.1, 'mid')); busy = mt[j]; continue
+    while k < zz:
         hi, lo = (mh[k], ml[k]) if d == 1 else (ml[k] + ms[k], mh[k] + ms[k])
         if stop is not None and ((d == 1 and lo <= stop) or (d == -1 and lo >= stop)): px = stop; break
         best = max(best, hi) if d == 1 else min(best, hi)
@@ -119,7 +142,9 @@ for r in st.sort_values('t', kind='stable').itertuples():
             s2 = max(e, best - 40) if d == 1 else min(e, best + 40)
             stop = s2 if stop is None else (max(stop, s2) if d == 1 else min(stop, s2))
         k += 1
-    if px is None:
+    if px is None and MID:
+        k = DEM[j]; TR.append(('M5', r.t, d, e, mt[k], (mc[k] - e) * d - 0.1, 'mid')); busy = mt[k]
+    elif px is None:
         k = len(mt) - 1; TR.append(('M5', r.t, d, e, mt[k], (mc[k] - e) * d, False)); busy = mt[k]
     else:
         TR.append(('M5', r.t, d, e, mt[k], (px - e) * d - 0.1, True)); busy = mt[k]
@@ -127,6 +152,7 @@ for r in st.sort_values('t', kind='stable').itertuples():
 # ---------- report ----------
 df = pd.DataFrame(TR, columns=['eng', 't', 'd', 'e', 'x', 'pnl', 'done'])
 df['t'] = pd.to_datetime(df.t); df['x'] = pd.to_datetime(df.x)
+df['mid'] = df.done.astype(str) == 'mid'; df['tp'] = df.done.astype(str) == 'True'; df['done'] = df.tp | df.mid
 days = DS.DAYS
 ends = [mt.searchsorted(dd + pd.Timedelta(hours=23, minutes=59)) - 1 for dd in days]
 closed = np.zeros(len(days)); fl = np.zeros(len(days)); nopen = np.zeros(len(days), int)
@@ -146,6 +172,13 @@ g = df.groupby('eng').agg(trades=('pnl', 'size'), took_profit=('done', 'mean'), 
 g['took_profit'] = (100 * g.took_profit).round(0)
 print(g.round(0).to_string())
 tot_closed = df[df.done].pnl.sum(); tot_open = df[~df.done].pnl.sum()
+if MID:
+    dser = pd.Series(closed, index=days); w = dser.resample('W-FRI').sum()
+    print('MIDNIGHT CLOSE: took profit %.0f%%, closed at midnight %d (profit %d, loss %d) sum $%.0f | TP sum $%.0f | worst day $%.0f | best day $%.0f | red days %d of %d | worst week $%.0f' % (
+        100 * df.tp.mean(), df.mid.sum(), (df.mid & (df.pnl > 0)).sum(), (df.mid & (df.pnl <= 0)).sum(), df[df.mid].pnl.sum(), df[df.tp].pnl.sum(),
+        dser.min(), dser.max(), (dser < 0).sum(), len(dser), w.min()))
+    print('weeks', [(str(k.date()), round(v)) for k, v in w.items()])
+    print(df.groupby('eng').pnl.agg(['count', 'sum']).round(0).to_string())
 print(f'NO STOP total: trades {len(df)} | took profit {100*df.done.mean():.0f}% | still open {(~df.done).sum()} | '
       f'closed ${tot_closed:,.0f} | open loss at end ${tot_open:,.0f} | net ${tot_closed+tot_open:,.0f} | '
       f'worst open loss ${fl.min():,.0f} | most open trades {nopen.max()} | drawdown (min bal) ${dd_:,.0f} | safe ${1.5*dd_:,.0f}')
@@ -153,4 +186,4 @@ mo = pd.Series(closed + np.r_[fl[0], np.diff(fl)], index=days).resample('ME').su
 print('months (closed + change in open loss):', [(str(k)[:7], round(v)) for k, v in mo.items()])
 od = df[~df.done].sort_values('t')
 print(od[['eng', 't', 'd', 'e', 'pnl']].round(1).to_string(index=False))
-df.to_csv(f'research/mix_no_stop_{Y}.csv', index=False)
+df.to_csv(f'research/mix_no_stop_{Y}{"_mid" if MID else ""}.csv', index=False)
