@@ -2368,3 +2368,8 @@ Never-bought zones only (owner 20 Dec: forget a G zone once the old buy above G 
 fell back below G first): 124 trades in 2026 / 78 in 2025 (vs 856 / 556). Win 19-27% (vs 15-20%), positive in
 every setting both years. Net 2026 / 2025: TP50 +560/+480, TP50+re A +610/+590, TP50+re B +880/+570,
 TP60 +370/+410, TP60+re A +430/+700. ~$7-9 per trade vs ~$3 for all zones, but less total.
+G1 AND G2 swept (owner 20 Dec: G1 swept, the next RSI swing low below it is G2, G2 swept too, then buy the small
+H/I break below G2; `zone_reentry.find_gg`), stop $10, 2026 / 2025:
+all zones (816 / 523 trades): TP50 +1,200/+374, TP50+re A +1,680/+1,695 (best, steady), TP60+re A +890/+1,965,
+TP50+re B +490/+1,253. Never-bought zones (117 / 73): TP50+re A +540/+330, TP60+re A +620/+490.
+First-trade win 16-24%. With two sweeps, zones that already bought above G still give good trades below G2.

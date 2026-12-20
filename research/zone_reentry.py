@@ -49,17 +49,57 @@ def reentry(ts, d, lvl, how, h, l, ph, pl):
     return None
 
 
-def run(df, start, tps=(40, 50, 60), unbought_only=False, combos=None):
+def find_gg(t0, d, g1, h, l, ph, pl, sw_by_conf, end):
+    """Owner rule: G1 swept, the next RSI swing low below G1 is G2, G2 swept too, then below G2:
+    small high H (under G2), pullback I, buy the wick break of H. Returns (bar, level) or None."""
+    lowk = 'L' if d == 1 else 'H'
+    below = lambda a, b: a < b if d == 1 else a > b
+    stage, g2 = 0, None
+    H = I = None
+    hi, lo = (ph, pl) if d == 1 else (pl, ph)
+    for t in range(t0, end):
+        if stage == 0:                                  # wait for G1 to be swept
+            if below(l[t] if d == 1 else h[t], g1):
+                stage = 1
+            continue
+        if stage == 1:                                  # G2 = the next confirmed RSI swing low past G1
+            for s in sw_by_conf.get(t, []):
+                if s.kind == lowk and s.index >= t0 and below(s.price, g1):
+                    g2, stage = s.price, 2
+            continue
+        if stage == 2:                                  # wait for G2 to be swept
+            if below(l[t] if d == 1 else h[t], g2):
+                stage = 3
+            continue
+        if H and I and I[0] > H[0] and ((h[t] > H[1]) if d == 1 else (l[t] < H[1])):
+            return t, H[1]
+        p = hi.get(t)
+        if p and below(p[1], g2):
+            H, I = p, None
+        q = lo.get(t)
+        if q and H and q[0] > H[0]:
+            I = q
+    return None
+
+
+def run(df, start, tps=(40, 50, 60), unbought_only=False, combos=None, gg=False):
     h, l = df['high'].to_numpy(float), df['low'].to_numpy(float)
     ph, pl = z.pivots(h, l, 3)
     z.MAX_DAYS = 90
+    from castimofx.sweep import rsi, rsi_swings
+    sw_by_conf = {}
+    for s_ in rsi_swings(h, l, rsi(df['close'].to_numpy(float)), 68, 32, True):
+        sw_by_conf.setdefault(s_.confirmed, []).append(s_)
     trades = []
     for conf, d, lvl, kind, gi in z.zones(df):
         m = 'G2' if kind == 'G' else 'F1'
         end = min(len(df), conf + 1 + 90 * 1440)
         if unbought_only and kind == 'G' and z.find_trade(conf + 1, d, lvl, 'OLD', h, l, ph, pl, end):
             continue  # owner: a zone that already bought (old buy above G) is forgotten
-        tr = z.find_trade(conf + 1, d, lvl, m, h, l, ph, pl, end)
+        if gg and kind == 'G':
+            tr = find_gg(conf + 1, d, lvl, h, l, ph, pl, sw_by_conf, end)
+        else:
+            tr = z.find_trade(conf + 1, d, lvl, m, h, l, ph, pl, end)
         if tr and df.index[tr[0]] >= pd.Timestamp(start):
             trades.append((m, d, tr[0], tr[1]))
     rows = []
@@ -94,7 +134,8 @@ if __name__ == '__main__':
         print('\n', fp)
         df = load_csv(fp)
         best = {(50, 'none', 0), (60, 'none', 0), (60, 'A', 60), (50, 'B', 50), (50, 'A', 50)}
-        for u in (False, True):
-            r = run(df, start, (50, 60), u, best)
-            print('NEVER-BOUGHT ZONES ONLY' if u else 'ALL ZONES')
+        best |= {(40, 'none', 0), (40, 'B', 40)}
+        for u, gg in ((True, False), (False, True), (True, True)):
+            r = run(df, start, (40, 50, 60), u, best, gg)
+            print(('G1+G2 SWEPT, ' if gg else 'ONE SWEEP, ') + ('NEVER-BOUGHT ZONES' if u else 'ALL ZONES'))
             print(r[r.zone == 'below G2'].to_string(index=False))
