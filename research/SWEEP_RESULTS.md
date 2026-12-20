@@ -2398,3 +2398,8 @@ same time). Valid sell = back down to G1 before breaking the high above F. Sell 
 ONE MONTH, the owner's two model pictures (20 Dec, `research/month_test.py 2026-11`, finder `research/picture_v3.py`,
 H/I = real RSI 68/32 swings; stop $10, TP $50, 1 re-entry at the same price): Nov 2026 (1-25 Nov, gold 4149 -> 3427)
 11 trades, first trade won 1, total -$50 at 0.01, valid (reached F / G1 first) 1 of 11. 3 entries at 01:00 = day-open gaps.
++ NEWEST STRUCTURE LEADS (owner 20 Dec: look for buys only if the most recent structure on the left is a buy structure;
+a new sell structure drops the buy setups, and mirror; picture_v3.LEAD). Gap at the open fills at the open price.
+2026 months with F trades: 2-6 trades a month, every month negative (Nov -$50, 0 of 6 valid). Without F trades:
+0-4 trades a month, total about -$200 for 2026. The finder sees only ~1 A-F a day; the owner sees 3-4 -> my A-F is
+too big/strict compared with the owner's eye. Next: check real examples together before more tests.

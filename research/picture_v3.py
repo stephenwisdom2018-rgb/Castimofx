@@ -15,6 +15,8 @@ from castimofx import load_csv
 import picture_fresh as pf
 
 MEM = 30 * 1440
+FTRADE = True  # Model 2: trade back past F (sell above F of a buy structure, buy below F of a sell structure)
+LEAD = True   # only look for buys when the most recent structure on the left is a buy structure (and mirror)
 
 
 def sell_above_f(a, t):
@@ -42,6 +44,8 @@ def find(df):
                                            else (p[0] > p[2] > p[4] and p[1] > p[3] > p[5]))
                     if ok and (d, k6[5][2]) not in seen:
                         seen.add((d, k6[5][2]))
+                        if LEAD:   # owner: the newest structure leads; drop the other side's setups
+                            active = [x for x in active if x['d'] == d]
                         active.append(dict(d=d, pts={n: (x[2], x[1]) for n, x in zip('ABCDEF', k6)},
                                            E=p[4], F=p[5], st='g1', born=t))
         keep, spawn = [], []
@@ -64,7 +68,7 @@ def find(df):
                 if bl(lo_t, a['G1'][1]): a.update(st='g2', g1_broken=t)
                 elif bl(a['F'], hi_t) or (a['H0'] is not None and bl(a['H0'], hi_t)):
                     a.update(st='below', Z=a['G1'], case='G1')
-                    if bl(a['F'], hi_t):
+                    if FTRADE and bl(a['F'], hi_t):
                         spawn.append(sell_above_f(a, t))
             elif st == 'g2':
                 for s in new:
@@ -72,7 +76,7 @@ def find(df):
             elif st == 'sweepG2':
                 if bl(lo_t, a['Z'][1]): a.update(st='wait', zone_in=t, H=None, I=None)
             elif st == 'below':
-                if not a.get('fs') and bl(a['F'], hi_t):
+                if FTRADE and not a.get('fs') and bl(a['F'], hi_t):
                     spawn.append(sell_above_f(a, t))
                 if bl(lo_t, a['Z'][1]): a.update(st='wait', zone_in=t, H=None, I=None)
             elif st == 'wait':

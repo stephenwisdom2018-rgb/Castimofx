@@ -11,12 +11,16 @@ from zone_reentry import play, reentry
 import zone_structure as z
 
 month = sys.argv[1] if len(sys.argv) > 1 else '2026-11'
+if len(sys.argv) > 2: v3.LEAD = sys.argv[2] == '1'
+if len(sys.argv) > 3: v3.FTRADE = sys.argv[3] == '1'
 df = load_csv('data/XAUUSDb_M1_2025-12_2026-11.csv')
 h, l = df.high.to_numpy(float), df.low.to_numpy(float)
 ph, pl = z.pivots(h, l, 3)
 rows, seen = [], set()
 for a in sorted(v3.find(df), key=lambda a: a['buy'][0]):
     t, e = a['buy']; d = a['d']
+    o = df.open.iat[t]
+    e = max(e, o) if d == 1 else min(e, o)   # a gap at the open fills at the open price
     if df.index[t].strftime('%Y-%m') != month or (t, d) in seen:
         continue
     seen.add((t, d))
