@@ -1,0 +1,27 @@
+I am sending you a CSV file of gold 1-minute bars.
+
+FILE: XAUUSD_M1_2026-11.csv
+SYMBOL: XAUUSD, 1-minute bars (M1)
+DATES: 2 Nov 2026 01:00 to 25 Nov 2026 18:13
+BARS: 24,494 rows
+COLUMNS: Date, Time, Open, High, Low, Close
+DATE FORMAT: 2026.11.02 and 01:00:00
+TIME ZONE: MT5 server time (UTC+2 in winter). The market opens around 01:00 each day.
+PRICES: US dollars per ounce. A $1.00 move = $1 profit or loss at 0.01 lot.
+Use RSI 14 on the Close price (Wilder's method, same as MT5).
+
+MY STRUCTURE (BUY; the SELL is the exact mirror):
+1. A to F staircase: lows A < C < E, highs B < D < F. A high counts when RSI reaches 68+, a low when RSI reaches 32 or less.
+2. Price comes down from F and a wick sweeps E. That low is G1.
+3. MODEL 1: if price breaks G1 BEFORE it gets back to F or breaks any high, G1 is dead. The next swing low is G2. Once price is back below G2, the buy can only happen below G2.
+4. MODEL 2: if price goes back up first (to F or breaks a high) without breaking G1, G1 stays valid. Above F: a low, a higher high, then a wick breaks that low = SELL (target back to G1). The buy below G1 stays in memory while the sell runs.
+5. Below the valid zone (G2 in model 1, G1 in model 2) let price do anything, for any time. Lower highs that never break = no trade. When a REAL swing high H forms below the zone (RSI 68), then a low I (RSI 32), and a wick breaks H = BUY. H and I are real RSI swings, not tiny 3-candle highs and lows.
+6. Only look for buys when the newest structure on the left is a buy structure (mirror for sells). A new structure on the other side takes over.
+
+TRADE: stop loss $10, take profit $40 or more. If the stop is hit, re-enter once at the same price, or at the next sweep of a previous high (for a buy). Test at a fixed 0.01 lot.
+
+REAL EXAMPLE (server time): 15 Dec, E = 3710.74 swept, G1 about 3703. 16 Dec: G1 broken, G2 = 3670.85. Price fell to 3613 with only lower highs (no trade). Then high 3629.71, low about 3615, break of 3629.71 = BUY.
+
+HOW TO WORK: one step at a time. Do only what I ask, then wait. Check the trades are valid before any money figures.
+
+FIRST TASK: pick ONE day from the file. Mark A, B, C, D, E, F, G1, G2, H, I with their times and prices, and show me. I see this structure 3 to 4 times a day. Do not test the whole file yet. Wait for me.
