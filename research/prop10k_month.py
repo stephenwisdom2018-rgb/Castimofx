@@ -12,6 +12,15 @@ m = I.load(os.environ['CASTIMO_FILES']); st = B.entries_piv(m, DS.S, DS.E, tf=5,
 r = OR.sim(m, st, sl=30, tp=999, trail=40, arm=40)
 X = [q[:3] for q in base + L + G3 + CH] + [(pd.Timestamp(a), pd.Timestamp(b), float(p)) for a, b, p in zip(r.t, r.out, r.pnl)]
 LOT = float(os.environ.get('LOT', '2')); FUNDED = os.environ.get('FUNDED') == '1'   # funded: no +8% target
+PAUSE = float(os.environ['PAUSE']) if os.environ.get('PAUSE') else None   # owner: no NEW trades once the day's closed loss <= -PAUSE
+if PAUSE:
+    X.sort(key=lambda q: q[0]); kept = []; skipped = 0
+    for q in X:
+        day = q[0].normalize()
+        lost = sum(LOT * k[2] for k in kept if k[1].normalize() == day and k[1] <= q[0])
+        if lost <= -PAUSE: skipped += 1; continue
+        kept.append(q)
+    print('paused trades skipped', skipped); X = kept
 s = pd.Series([LOT * q[2] for q in X], index=[pd.Timestamp(q[1]) for q in X]).sort_index()
 d = s.groupby(s.index.normalize()).agg(['sum', 'size']).reindex(DS.DAYS, fill_value=0)
 d = d[d.index.strftime('%Y-%m') == M]
