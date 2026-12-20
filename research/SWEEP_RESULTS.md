@@ -2354,3 +2354,8 @@ Accuracy (win % before the stop, within 1 day), 2026 / 2025 Jan-Aug:
 82% of G zones get a buy below G within 5 days (median wait 6.6 h). Below G beats random by ~+5 points and beats the
 old way; the old way is no better than random. Money at 0.01 alone (TP $20): 2026 +$690, 2025 +$518. Avg stop $8.8,
 so 32% at TP $20 is only just above break-even (~31%). Requiring I to sweep a low under G (G2) changed nothing.
+Long memory (20 Dec, same script with MAX_DAYS 30/90/400): 2026 94% of G zones and 94% of F zones end up trading
+(2025 file only 7 months: 92%). Win at TP $20 by how long the zone waited (2026 / 2025):
+below G: < 1 day 30% / 20%, 1-5 days 40% / 29%, 5-30 days 52% / 10%, 30-90 days 34% / -.
+above F: < 1 day 32% / 19%, 1-5 days 32% / 19%, 5-30 days 38% / 22%, 30-90 days 30% / -.
+Only "below G after 1-5 days" is better in BOTH years. 5-30 days flips (52% in 2026, 10% in 2025, ~50 trades each).
