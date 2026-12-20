@@ -2383,3 +2383,7 @@ OWNER-APPROVED PICTURE (20 Dec, `research/zone_picture.py`): old buy fails, G1 s
 break = buy; stop $10. 2026: 117 setups (~2.5/week), win 21-26%; TP50 +$510, TP50+re A +$540 (drop $230, safe ~$375,
 4 red months), TP60+re A +$620 (drop $190). 2025 Jan-Jul: 73 setups; TP50+re A +$330 (drop $300, safe ~$490),
 TP60+re A +$490. Small but positive both years; far below the $24,000/year bar.
+FRESH standalone test of the picture (20 Dec, `research/picture_fresh.py`, no other strategy code; strict RSI 68/32
+A-F staircase, G1 sweeps E, old buy fails, G2, back below G2, 3-bar h/i break; stop $10): 2026 59 trades
+(39 buys / 20 sells): win TP20 41%, TP30 34%, TP50 20%, TP60 19% (break-even 33/25/17/14%), net +$110 to +$210.
+2025 Jan-Jul 38 trades: win TP20 29%, TP30 26%, TP50 17%, TP60 11% -> break-even, net -$80 to +$20.
