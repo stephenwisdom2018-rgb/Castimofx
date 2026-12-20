@@ -2387,3 +2387,8 @@ FRESH standalone test of the picture (20 Dec, `research/picture_fresh.py`, no ot
 A-F staircase, G1 sweeps E, old buy fails, G2, back below G2, 3-bar h/i break; stop $10): 2026 59 trades
 (39 buys / 20 sells): win TP20 41%, TP30 34%, TP50 20%, TP60 19% (break-even 33/25/17/14%), net +$110 to +$210.
 2025 Jan-Jul 38 trades: win TP20 29%, TP30 26%, TP50 17%, TP60 11% -> break-even, net -$80 to +$20.
+PICTURE v2, VALIDITY only (20 Dec, `research/picture_v2.py`). Owner: all earlier setups lost on real trading -> fresh
+start on this picture only. Rule: G1 broken first -> buy below G2 (after G2 swept); price up first -> buy below G1.
+Valid = after the buy, price reaches F before breaking the lowest low under the zone. M1, 2026 / 2025 Jan-Aug:
+RSI 68/32: A-F 1.2-1.4/day, buys 0.5/day, valid 26% / 17% (below G1 31%/24%, below G2 19%/4%).
+RSI 65/35: A-F 1.7-1.8/day, buys 0.6/day, valid 27% / 25%.  RSI 60/40: A-F 2.9-3.0/day, buys 1.0/day, valid 28% / 22%.
