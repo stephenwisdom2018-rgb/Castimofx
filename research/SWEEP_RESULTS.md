@@ -2373,3 +2373,9 @@ H/I break below G2; `zone_reentry.find_gg`), stop $10, 2026 / 2025:
 all zones (816 / 523 trades): TP50 +1,200/+374, TP50+re A +1,680/+1,695 (best, steady), TP60+re A +890/+1,965,
 TP50+re B +490/+1,253. Never-bought zones (117 / 73): TP50+re A +540/+330, TP60+re A +620/+490.
 First-trade win 16-24%. With two sweeps, zones that already bought above G still give good trades below G2.
+Valid zone (owner 20 Dec, `research/zone_valid.py`: G valid until swept, then the next low G2; buy on every return,
+all zones): buy at the touch (T1) 2026 +$1,290 / 2025 -$808 (TP50) -> no. Touch + small H/I break (T2) TP40+re A
++$410 / +$647. BEST OF THE DAY (`research/zone_best.py`), with risk: G1+G2 all zones TP50+re A makes +$1,680 / +$1,695
+but closed drop $1,640 / $860, up to 22 trades open at once, 2026 Aug-Nov all red; one trade at a time it LOSES
+(2026 -$690). Never-bought zones, below G, TP50 + re B: +$880 / +$570, closed drop $210 / $220 (safe ~$350),
+max 3-4 open, 2 red months each year -> the best. Still far below the $24,000/year bar.
