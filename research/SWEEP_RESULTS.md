@@ -2379,3 +2379,7 @@ all zones): buy at the touch (T1) 2026 +$1,290 / 2025 -$808 (TP50) -> no. Touch 
 but closed drop $1,640 / $860, up to 22 trades open at once, 2026 Aug-Nov all red; one trade at a time it LOSES
 (2026 -$690). Never-bought zones, below G, TP50 + re B: +$880 / +$570, closed drop $210 / $220 (safe ~$350),
 max 3-4 open, 2 red months each year -> the best. Still far below the $24,000/year bar.
+OWNER-APPROVED PICTURE (20 Dec, `research/zone_picture.py`): old buy fails, G1 swept, G2, back below G2, small H/I
+break = buy; stop $10. 2026: 117 setups (~2.5/week), win 21-26%; TP50 +$510, TP50+re A +$540 (drop $230, safe ~$375,
+4 red months), TP60+re A +$620 (drop $190). 2025 Jan-Jul: 73 setups; TP50+re A +$330 (drop $300, safe ~$490),
+TP60+re A +$490. Small but positive both years; far below the $24,000/year bar.
