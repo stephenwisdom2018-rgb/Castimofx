@@ -2395,3 +2395,6 @@ RSI 65/35: A-F 1.7-1.8/day, buys 0.6/day, valid 27% / 25%.  RSI 60/40: A-F 2.9-3
 + SELL ABOVE F (owner: price stops at G1, goes back up past F -> sell above F; the buy below G1 stays active at the
 same time). Valid sell = back down to G1 before breaking the high above F. Sell above F valid 20% / 20% (68/32),
 29% / 27% (60/40). All trades together: 68/32 0.7/day, 24% / 18% valid; 60/40 1.5/day, 28% / 24% valid.
+ONE MONTH, the owner's two model pictures (20 Dec, `research/month_test.py 2026-11`, finder `research/picture_v3.py`,
+H/I = real RSI 68/32 swings; stop $10, TP $50, 1 re-entry at the same price): Nov 2026 (1-25 Nov, gold 4149 -> 3427)
+11 trades, first trade won 1, total -$50 at 0.01, valid (reached F / G1 first) 1 of 11. 3 entries at 01:00 = day-open gaps.

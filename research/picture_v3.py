@@ -17,6 +17,13 @@ import picture_fresh as pf
 MEM = 30 * 1440
 
 
+def sell_above_f(a, t):
+    """Model 2: G1 held and price went back above F -> sell structure above F (mirror of the buy below the zone)."""
+    a['fs'] = True
+    return dict(d=-a['d'], pts=a['pts'], G1=a['G1'], F=a['G1'][1], E=None, Z=(a['pts']['F'][0], a['F']),
+                case='F sell', st='wait', zone_in=t, H=None, I=None, born=t)
+
+
 def find(df):
     h, l, c = (df[k].to_numpy(float) for k in ('high', 'low', 'close'))
     sw = pf.swings(h, l, pf.rsi(c))
@@ -37,7 +44,7 @@ def find(df):
                         seen.add((d, k6[5][2]))
                         active.append(dict(d=d, pts={n: (x[2], x[1]) for n, x in zip('ABCDEF', k6)},
                                            E=p[4], F=p[5], st='g1', born=t))
-        keep = []
+        keep, spawn = [], []
         for a in active:
             d = a['d']; lowk, highk = ('L', 'H') if d == 1 else ('H', 'L')
             bl = (lambda x, y: x < y) if d == 1 else (lambda x, y: x > y)
@@ -57,12 +64,16 @@ def find(df):
                 if bl(lo_t, a['G1'][1]): a.update(st='g2', g1_broken=t)
                 elif bl(a['F'], hi_t) or (a['H0'] is not None and bl(a['H0'], hi_t)):
                     a.update(st='below', Z=a['G1'], case='G1')
+                    if bl(a['F'], hi_t):
+                        spawn.append(sell_above_f(a, t))
             elif st == 'g2':
                 for s in new:
                     if s[0] == lowk: a.update(G2=(s[2], s[1]), st='sweepG2', case='G2', Z=(s[2], s[1]))
             elif st == 'sweepG2':
                 if bl(lo_t, a['Z'][1]): a.update(st='wait', zone_in=t, H=None, I=None)
             elif st == 'below':
+                if not a.get('fs') and bl(a['F'], hi_t):
+                    spawn.append(sell_above_f(a, t))
                 if bl(lo_t, a['Z'][1]): a.update(st='wait', zone_in=t, H=None, I=None)
             elif st == 'wait':
                 if a['H'] is not None and bl(a['H'][1], hi_t):
@@ -80,7 +91,7 @@ def find(df):
                 found.append(a)
             elif a['st'] != 'dead':
                 keep.append(a)
-        active = keep
+        active = keep + spawn
     return found
 
 
