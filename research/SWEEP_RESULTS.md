@@ -2340,3 +2340,17 @@ REAL lines 43,075 approaches vs FAKE lines (same lines moved +-$5 / +-$10) 169,3
 X/Y (e.g. 5/5: 55% / 45% both; 10/10: 51% / 47% both; 20/10: 29% / 62% both; median bounce $17.7 vs $17.8).
 Strong lines (2+ hits): also identical to their fakes. 3-candle signals (M5 then M15, break, 5R) at real lines +$1,067
 vs fake lines -$398 / +$107 / +$1,266 / -$344. => Price always reacts by $5-$20 after ANY price; the lines add no edge here.
+
+## Zone structure: buy BELOW G, sell ABOVE F (owner idea 20 Dec 2026, `research/zone_structure.py`)
+Save G and F of every sweep. Buy only after price trades below G: small high H (3-bar pivot, under G), pullback I,
+buy the wick break of H. Sell = same above F (mirror for sell structures). Stop $1 past I (max $20), memory 5 days.
+Accuracy (win % before the stop, within 1 day), 2026 / 2025 Jan-Aug:
+| Mode | trades | TP $10 | TP $20 | TP $30 |
+|---|---|---|---|---|
+| OLD (H, I above G) | 776 / 522 | 41% / 30% | 24% / 17% | 18% / 11% |
+| Below G | 759 / 505 | 45% / 33% | 32% / 21% | 23% / 13% |
+| Above F (opposite side) | 728 / 505 | 48% / 28% | 32% / 19% | 20% / 14% |
+| Control: same structure anywhere | 21,573 / 14,025 | 40% / 27% | 26% / 17% | 19% / 12% |
+82% of G zones get a buy below G within 5 days (median wait 6.6 h). Below G beats random by ~+5 points and beats the
+old way; the old way is no better than random. Money at 0.01 alone (TP $20): 2026 +$690, 2025 +$518. Avg stop $8.8,
+so 32% at TP $20 is only just above break-even (~31%). Requiring I to sweep a low under G (G2) changed nothing.
