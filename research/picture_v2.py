@@ -44,7 +44,7 @@ def run(df):
                     if ok and (d, k6[5][2]) not in seen:
                         seen.add((d, k6[5][2])); stair += 1
                         active.append(dict(d=d, E=p[4], F=p[5], st='g1', born=t, t0=t))
-        keep = []
+        keep, new_sells = [], []
         for a in active:
             d = a['d']; lowk, highk = ('L', 'H') if d == 1 else ('H', 'L')
             bl = (lambda x, y: x < y) if d == 1 else (lambda x, y: x > y)   # x is beyond y on the low side
@@ -53,6 +53,10 @@ def run(df):
                 out.append(dict(d=d, stage=a['st'], t0=a['t0']))
                 continue
             st = a['st']
+            if st == 'back' and a.get('case') == 'G1' and not a.get('fs') and bl(a['F'], hi_t):
+                a['fs'] = True                                                # F taken later (after an H sweep)
+                new_sells.append(dict(d=-d, E=None, F=a['G1'], Z=a['F'], st='struct', hh=None, ii=None,
+                                      bot=hi_t, born=t, t0=a['t0'], case='F sell'))
             if st == 'g1':
                 for s in new:
                     if s[0] == highk and bl(a['F'], s[1]): a['F'] = s[1]
@@ -66,6 +70,10 @@ def run(df):
                     a.update(st='g2', case='G2')                              # G1 broken first: invalid
                 elif bl(a['F'], hi_t) or (a['H'] is not None and bl(a['H'], hi_t)):
                     a.update(st='back', Z=a['G1'], case='G1')                 # went up first: G1 stays valid
+                    a['fs'] = bl(a['F'], hi_t)
+                    if a['fs']:                                       # owner: back above F -> SELL there
+                        new_sells.append(dict(d=-d, E=None, F=a['G1'], Z=a['F'], st='struct', hh=None, ii=None,
+                                              bot=hi_t, born=t, t0=a['t0'], case='F sell'))
             elif st == 'g2':
                 for s in new:
                     if s[0] == lowk: a.update(G2=s[1], st='sweepG2')
@@ -91,7 +99,7 @@ def run(df):
                                 end=a.get('end'), entry=a.get('entry'), F=a['F'], Z=a.get('Z'), bot=a.get('bot')))
             else:
                 keep.append(a)
-        active = keep
+        active = keep + new_sells
     for a in active:
         out.append(dict(d=a['d'], stage=a['st'], case=a.get('case'), t0=a['t0']))
     return pd.DataFrame(out), stair
@@ -103,15 +111,15 @@ if __name__ == '__main__':
         r, _ = run(df)
         r = r[[df.index[i] >= pd.Timestamp(start) for i in r.t0]]
         days = df.index[df.index >= pd.Timestamp(start)].normalize().nunique()
-        n = len(r); sweep = (r.stage != 'nosweep').sum()
+        rr = r[r.case != 'F sell']; n = len(rr); sweep = (rr.stage != 'nosweep').sum()
         bought = r.stage.isin(['bought', 'valid', 'wrong']).sum()
         v, w = (r.stage == 'valid').sum(), (r.stage == 'wrong').sum()
         print(f'\n{fp} (RSI {LV:.0f}/{100-LV:.0f}, {days} trading days)')
         print(f'  A-F structures   : {n}  ({n/days:.1f} a day)')
         print(f'  swept E (G1)     : {sweep}  ({sweep/days:.1f} a day)')
-        for cs in ('G1', 'G2'):
+        for cs in ('G1', 'G2', 'F sell'):
             x = r[r.case == cs]
             b = x.stage.isin(['bought', 'valid', 'wrong']).sum(); vv = (x.stage == 'valid').sum(); ww = (x.stage == 'wrong').sum()
-            print(f'  buy below {cs}     : setups {len(x)}, bought {b}, reached F {vv}, broke the bottom {ww}, '
+            print(f'  {("sell above F" if cs == "F sell" else "buy below " + cs):16}: setups {len(x)}, bought {b}, reached F {vv}, broke the bottom {ww}, '
                   f'valid {100*vv/max(vv+ww,1):.0f}%')
         print(f'  ALL buys/sells   : {bought} ({bought/days:.1f} a day), valid {v}, wrong {w} -> {100*v/max(v+w,1):.0f}% valid')
