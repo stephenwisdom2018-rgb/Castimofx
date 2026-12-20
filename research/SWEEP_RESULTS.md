@@ -2359,3 +2359,8 @@ Long memory (20 Dec, same script with MAX_DAYS 30/90/400): 2026 94% of G zones a
 below G: < 1 day 30% / 20%, 1-5 days 40% / 29%, 5-30 days 52% / 10%, 30-90 days 34% / -.
 above F: < 1 day 32% / 19%, 1-5 days 32% / 19%, 5-30 days 38% / 22%, 30-90 days 30% / -.
 Only "below G after 1-5 days" is better in BOTH years. 5-30 days flips (52% in 2026, 10% in 2025, ~50 trades each).
+Small stop / big target (20 Dec, `research/zone_reentry.py`, memory 90 days, stop $10, 1 re-entry after a stop):
+net $ at 0.01, 2026 / 2025 Jan-Aug. Below G2: no re-entry TP40 +640/+46, TP50 +1,520/+85, TP60 +1,380/-195;
+re-entry with $10 target (wins ~50%, adds ~0): TP50 +1,780/-95; re-entry A (same price) with the big target:
+TP50 +1,480/+1,112, TP60 +1,410/+1,572; re-entry B (new sweep of the small high) big target: TP50 +2,380/+588,
+TP60 +2,150/+838. First-trade win 17-21%. Above F: weak, negative in 2025 in every setting -> drop the F sells.
