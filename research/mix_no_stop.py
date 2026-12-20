@@ -20,7 +20,8 @@ import research.m5_three as T, research.m5_chain as C, research.basket_hedge as 
 import research.owner_af_buyE as B, research.owner_af_run as OR, research.owner_af_ideas as I
 
 FILE = os.environ['CASTIMO_FILES']
-MID = os.environ.get('MID') == '1'   # owner idea: no stop, but CLOSE EVERY OPEN TRADE AT MIDNIGHT (last bar of the server day)
+MID = os.environ.get('MID') == '1'
+BIG = float(os.environ['STOP']) if os.environ.get('STOP') else None   # owner: very big stop $ on every first entry   # owner idea: no stop, but CLOSE EVERY OPEN TRADE AT MIDNIGHT (last bar of the server day)
 
 def day_end(ix):
     d = ix.normalize().to_numpy(); last = np.empty(len(d), int); j = len(d) - 1
@@ -47,6 +48,10 @@ def hold(i0, d, e, T_):
     z = DE[i0] + 1 if MID else n
     if d == 1: hit = np.nonzero(h[i0 + 1:z] >= T_)[0]
     else: hit = np.nonzero(l[i0 + 1:z] + sp[i0 + 1:z] <= T_)[0]
+    if BIG:
+        if d == 1: sh = np.nonzero(l[i0 + 1:z] <= e - BIG)[0]
+        else: sh = np.nonzero(h[i0 + 1:z] + sp[i0 + 1:z] >= e + BIG)[0]
+        if len(sh) and (not len(hit) or sh[0] <= hit[0]): return i0 + 1 + sh[0], 'sl'
     if len(hit): return i0 + 1 + hit[0], True
     return (DE[i0], 'mid') if MID else (n - 1, False)
 
@@ -56,7 +61,7 @@ for x in MR.MAIN + MR.EAZ + O.MZd + MR.DB:
     t, p, fi, d, e, T_, ex = x
     if not (S <= str(t) < E): continue
     i0 = idx.get_loc(pd.Timestamp(t)); j, done = hold(i0, d, e, T_)
-    pnl = (T_ - e) * d if done is True else (c[j] - e) * d
+    pnl = (T_ - e) * d if done is True else (-BIG if done == 'sl' else (c[j] - e) * d)
     bl.append((pd.Timestamp(t), idx[j], pnl, d, e, done))
 bl.sort(key=lambda q: q[0])
 keep = R.kept([(a, b, p) for a, b, p, *_ in bl])
@@ -87,8 +92,12 @@ def legs_ns(fi=0, steps=1, tp=10):
         if u >= N or u <= busy or not LT.keepf(fi, ix[u], d, 'all'): continue
         e = oo[u] + (spp[u] if d == 1 else 0); tgt = e + d * tp
         w = None; z = de[u] + 1 if MID else N
+        slh = None
         for v in range(u + 1, z):
+            if BIG and ((ll[v] <= e - BIG) if d == 1 else (hh[v] + spp[v] >= e + BIG)): slh = v; break
             if (hh[v] >= tgt) if d == 1 else (ll[v] + spp[v] <= tgt): w = v; break
+        if slh is not None:
+            out.append((ix[u], d, e, ix[slh], -BIG - 0.1, 'sl')); busy = slh; continue
         if w is None and MID:
             out.append((ix[u], d, e, ix[de[u]], (cc[de[u]] - e) * d - 0.1, 'mid')); busy = de[u]; continue
         if w is None:
@@ -110,6 +119,8 @@ def run_ns(fi, d, u, entry, risk, tgt):
         REC.append((df.index[u], d, entry, df.index[z], (df.close.iat[z] - entry) * d - 0.1, 'mid'))
         return z, 0.0          # a midnight close is not a stop: no stop re-entry
     for w in range(u + 1, N):
+        if BIG and ((ll[w] <= entry - BIG) if d == 1 else (hh[w] + spp[w] >= entry + BIG)):
+            REC.append((df.index[u], d, entry, df.index[w], -BIG - 0.1, 'sl')); return w, 0.0   # first entries only
         if (hh[w] >= tgt) if d == 1 else (ll[w] + spp[w] <= tgt):
             REC.append((df.index[u], d, entry, df.index[w], abs(tgt - entry) - 0.1, True)); return w, abs(tgt - entry) - 0.1
     REC.append((df.index[u], d, entry, df.index[N - 1], (df.close.iat[N - 1] - entry) * d, False))
@@ -130,7 +141,7 @@ mh, ml, ms, mt, mc = m.h.to_numpy(), m.l.to_numpy(), m.sp.to_numpy(), m.index, m
 busy = pd.Timestamp(0); DEM = day_end(mt)
 for r in st.sort_values('t', kind='stable').itertuples():
     if r.t <= busy: continue
-    d, e = r.d, r.e; j = mt.searchsorted(r.t); stop = None; best = e; k = j + 1; px = None
+    d, e = r.d, r.e; j = mt.searchsorted(r.t); stop = (e - d * BIG) if BIG else None; best = e; k = j + 1; px = None
     zz = DEM[j] + 1 if MID else len(mt)
     if MID and j == DEM[j]:
         TR.append(('M5', r.t, d, e, mt[j], (mc[j] - e) * d - 0.1, 'mid')); busy = mt[j]; continue
@@ -147,12 +158,17 @@ for r in st.sort_values('t', kind='stable').itertuples():
     elif px is None:
         k = len(mt) - 1; TR.append(('M5', r.t, d, e, mt[k], (mc[k] - e) * d, False)); busy = mt[k]
     else:
-        TR.append(('M5', r.t, d, e, mt[k], (px - e) * d - 0.1, True)); busy = mt[k]
+        TR.append(('M5', r.t, d, e, mt[k], (px - e) * d - 0.1, 'sl' if (px - e) * d < 0 else True)); busy = mt[k]
 
 # ---------- report ----------
 df = pd.DataFrame(TR, columns=['eng', 't', 'd', 'e', 'x', 'pnl', 'done'])
 df['t'] = pd.to_datetime(df.t); df['x'] = pd.to_datetime(df.x)
-df['mid'] = df.done.astype(str) == 'mid'; df['tp'] = df.done.astype(str) == 'True'; df['done'] = df.tp | df.mid
+df['mid'] = df.done.astype(str) == 'mid'; df['tp'] = df.done.astype(str) == 'True'; df['sl'] = df.done.astype(str) == 'sl'
+df['done'] = df.tp | df.mid | df.sl
+if BIG:
+    dser0 = df[df.done].groupby(df.x.dt.normalize()).pnl.sum()
+    print('BIG STOP $%.0f: trades %d | hit target %d | stopped %d (sum $%.0f) | still open %d (sum $%.0f) | net $%.0f | worst day $%.0f' % (
+        BIG, len(df), df.tp.sum(), df.sl.sum(), df[df.sl].pnl.sum(), (~df.done).sum(), df[~df.done].pnl.sum(), df.pnl.sum(), dser0.min()))
 days = DS.DAYS
 ends = [mt.searchsorted(dd + pd.Timedelta(hours=23, minutes=59)) - 1 for dd in days]
 closed = np.zeros(len(days)); fl = np.zeros(len(days)); nopen = np.zeros(len(days), int)
@@ -186,4 +202,4 @@ mo = pd.Series(closed + np.r_[fl[0], np.diff(fl)], index=days).resample('ME').su
 print('months (closed + change in open loss):', [(str(k)[:7], round(v)) for k, v in mo.items()])
 od = df[~df.done].sort_values('t')
 print(od[['eng', 't', 'd', 'e', 'pnl']].round(1).to_string(index=False))
-df.to_csv(f'research/mix_no_stop_{Y}{"_mid" if MID else ""}.csv', index=False)
+df.to_csv(f'research/mix_no_stop_{Y}{"_mid" if MID else ""}{"_sl%d" % BIG if BIG else ""}.csv', index=False)
