@@ -49,7 +49,7 @@ def reentry(ts, d, lvl, how, h, l, ph, pl):
     return None
 
 
-def run(df, start, tps=(40, 50, 60)):
+def run(df, start, tps=(40, 50, 60), unbought_only=False, combos=None):
     h, l = df['high'].to_numpy(float), df['low'].to_numpy(float)
     ph, pl = z.pivots(h, l, 3)
     z.MAX_DAYS = 90
@@ -57,6 +57,8 @@ def run(df, start, tps=(40, 50, 60)):
     for conf, d, lvl, kind, gi in z.zones(df):
         m = 'G2' if kind == 'G' else 'F1'
         end = min(len(df), conf + 1 + 90 * 1440)
+        if unbought_only and kind == 'G' and z.find_trade(conf + 1, d, lvl, 'OLD', h, l, ph, pl, end):
+            continue  # owner: a zone that already bought (old buy above G) is forgotten
         tr = z.find_trade(conf + 1, d, lvl, m, h, l, ph, pl, end)
         if tr and df.index[tr[0]] >= pd.Timestamp(start):
             trades.append((m, d, tr[0], tr[1]))
@@ -64,6 +66,8 @@ def run(df, start, tps=(40, 50, 60)):
     for tp in tps:
         for how in ('none', 'A', 'B'):
             for rtp in ((10, tp) if how != 'none' else (0,)):
+                if combos and (tp, how, rtp) not in combos:
+                    continue
                 for m in ('G2', 'F1'):
                     n = w = re_n = re_w = 0
                     pnl = []
@@ -88,4 +92,9 @@ if __name__ == '__main__':
     pd.set_option('display.width', 200)
     for fp, start in (('data/XAUUSDb_M1_2025-12_2026-11.csv', '2026-01-01'), ('data/XAUUSDb_M1_2025-01_2025-08.csv', '2025-01-01')):
         print('\n', fp)
-        print(run(load_csv(fp), start).to_string(index=False))
+        df = load_csv(fp)
+        best = {(50, 'none', 0), (60, 'none', 0), (60, 'A', 60), (50, 'B', 50), (50, 'A', 50)}
+        for u in (False, True):
+            r = run(df, start, (50, 60), u, best)
+            print('NEVER-BOUGHT ZONES ONLY' if u else 'ALL ZONES')
+            print(r[r.zone == 'below G2'].to_string(index=False))

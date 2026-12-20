@@ -2364,3 +2364,7 @@ net $ at 0.01, 2026 / 2025 Jan-Aug. Below G2: no re-entry TP40 +640/+46, TP50 +1
 re-entry with $10 target (wins ~50%, adds ~0): TP50 +1,780/-95; re-entry A (same price) with the big target:
 TP50 +1,480/+1,112, TP60 +1,410/+1,572; re-entry B (new sweep of the small high) big target: TP50 +2,380/+588,
 TP60 +2,150/+838. First-trade win 17-21%. Above F: weak, negative in 2025 in every setting -> drop the F sells.
+Never-bought zones only (owner 20 Dec: forget a G zone once the old buy above G happened; keep it only if price
+fell back below G first): 124 trades in 2026 / 78 in 2025 (vs 856 / 556). Win 19-27% (vs 15-20%), positive in
+every setting both years. Net 2026 / 2025: TP50 +560/+480, TP50+re A +610/+590, TP50+re B +880/+570,
+TP60 +370/+410, TP60+re A +430/+700. ~$7-9 per trade vs ~$3 for all zones, but less total.
