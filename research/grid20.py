@@ -3,7 +3,9 @@ Assumptions (owner did not say): grid lines every $20 (price multiple of 20); pr
 -> BUY there, rising to a line -> SELL there; one buy and one sell per line at a time; each trade
 takes profit at the next line ($20). 0.01 lot each ($1 move = $1). Open trades at month end are
 shown at their floating value. Ticks per bar: Open, Low/High (Low first on an up bar), Close.
-Usage: python research/grid20.py 2026.11
+--closeall: when a trade on one side hits its TP while the other side has open trades
+(= opposite trade confirmed), close ALL open trades at that price.
+Usage: python research/grid20.py 2026.11 [--closeall]
 """
 import sys, math
 import pandas as pd
@@ -13,11 +15,11 @@ from meta_ea_test import load
 STEP = 20.0
 
 
-def run(month, step=STEP):
+def run(month, step=STEP, close_all=False):
     df, start = load(month)
     df = df[df.t >= start].reset_index(drop=True)
     buys, sells = {}, {}          # line -> entry
-    closed = []; prev = None
+    closed = []; prev = None; nall = 0
     peak = 0.0; maxdd = 0.0; low = 0.0; maxopen = 0; worst_float = 0.0
     for r in df.itertuples():
         spr = r.spread * 0.01
@@ -25,10 +27,17 @@ def run(month, step=STEP):
         for px in path:
             if prev is not None:
                 # take profits
+                hit_s = hit_b = False
                 for L in [L for L, e in buys.items() if px >= L + step]:
                     closed.append(dict(t=r.t, side='BUY', pnl=L + step - buys.pop(L)))
+                    if close_all and sells: hit_b = True
                 for L in [L for L, e in sells.items() if px + spr <= L - step]:
                     closed.append(dict(t=r.t, side='SELL', pnl=sells.pop(L) - (L - step)))
+                    if close_all and buys: hit_s = True
+                if close_all and (hit_s or hit_b):
+                    for L in list(buys): closed.append(dict(t=r.t, side='BUY', pnl=px - buys.pop(L), all=1))
+                    for L in list(sells): closed.append(dict(t=r.t, side='SELL', pnl=sells.pop(L) - px - spr, all=1))
+                    hit_s = hit_b = False; nall += 1
                 # lines crossed
                 if px < prev:
                     L = math.floor(prev / step) * step
@@ -48,12 +57,14 @@ def run(month, step=STEP):
             peak = max(peak, eq); maxdd = max(maxdd, peak - eq); low = min(low, eq)
             maxopen = max(maxopen, len(buys) + len(sells)); worst_float = min(worst_float, fl)
     c = pd.DataFrame(closed)
-    return c, buys, sells, prev, maxdd, low, maxopen, worst_float
+    return c, buys, sells, prev, maxdd, low, maxopen, worst_float, nall
 
 
 if __name__ == '__main__':
     m = sys.argv[1] if len(sys.argv) > 1 else '2026.11'
-    c, buys, sells, last, maxdd, low, maxopen, wf = run(m)
+    ca = '--closeall' in sys.argv
+    c, buys, sells, last, maxdd, low, maxopen, wf, nall = run(m, close_all=ca)
+    print('close-all events', nall)
     fl = sum(last - e for e in buys.values()) + sum(e - last for e in sells.values())
     c['day'] = c.t.dt.date
     print(c.groupby('day').pnl.agg(['count', 'sum']).to_string())
