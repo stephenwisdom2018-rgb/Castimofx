@@ -30,8 +30,20 @@ def signal(g, kind, L, z0, z1):
     return None
 
 
+import os
+NEWZONE = os.environ.get('NEWZONE') == '1'   # owner 23 Dec: when price closes back past the higher high (lower low), the old line is dead
+                                              # and that high (low) becomes the new zone line, broken the other way
+def segments(s, z0, z1):
+    g = -s['d']; L = s['low'][1]; far = s['top'][1]; a = z0; out_ = []
+    while NEWZONE:
+        flip = next((k for k in range(a + 1, z1) if (g == -1 and c[k] > far) or (g == 1 and c[k] < far)), None)
+        if flip is None: break
+        ext = l[a:flip + 1].min() if g == -1 else h[a:flip + 1].max()   # extreme reached in the old segment = next far level
+        out_.append((g, L, a, flip)); g, L, far, a = -g, far, ext, flip
+    out_.append((g, L, a, z1)); return out_
 for n, s in enumerate(S):
-    g = -s['d']; L = s['low'][1]; z0 = s['done']; z1 = S[n + 1]['done'] if n + 1 < len(S) else len(c) - 1
+  z0_ = s['done']; z1_ = S[n + 1]['done'] if n + 1 < len(S) else len(c) - 1
+  for sg, (g, L, z0, z1) in enumerate(segments(s, z0_, z1_)):
     sigs = [x for x in (signal(g, 'continuation', L, z0, z1), signal(g, 'reversal', L, z0, z1)) if x]
     if not sigs: continue
     e, t, x = min(sigs, key=lambda q: q[1]); kind = 'continuation' if x == g else 'reversal'
@@ -39,7 +51,7 @@ for n, s in enumerate(S):
     for k in range(t + 1, min(len(c), t + 288)):
         worst = max(worst, (E - l[k]) if x == 1 else (h[k] - E))
         if (x == 1 and h[k] >= E + 10) or (x == -1 and l[k] <= E - 10): hit = k; break
-    out.append(dict(n=n + 1, kind=kind, side='BUY' if x == 1 else 'SELL', eng=ix[e], entry=ix[t], tp=ix[hit] if hit else None, against=round(worst, 1), s=s, e=e, t=t, hit=hit, x=x, E=E))
+    out.append(dict(z0=z0, z1=z1, L=L, seg=sg, n=(n + 1) * 10 + sg if NEWZONE else n + 1, kind=kind, side='BUY' if x == 1 else 'SELL', eng=ix[e], entry=ix[t], tp=ix[hit] if hit else None, against=round(worst, 1), s=s, e=e, t=t, hit=hit, x=x, E=E))
 T = pd.DataFrame(out)
 print(month, 'zones', len(S), 'trades', len(T), T.kind.value_counts().to_dict(), '| reached $10', T.tp.notna().sum(),
       '| against before $10: <=5', (T.against <= 5).sum(), '5-20', ((T.against > 5) & (T.against <= 20)).sum(), '>20', (T.against > 20).sum())

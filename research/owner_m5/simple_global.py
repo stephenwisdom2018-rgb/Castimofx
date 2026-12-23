@@ -26,6 +26,9 @@ RELOOK=1 (owner: after the $50 run, back at the line the first sign decides): De
   16-17 Dec: no engulfing + 3 at the line on the way back. Floating -$132, safe $151.
 FIX 23 Dec: switch kept a wrong line (bug: whole-history max); now the switch keeps the SAME line; touch tolerance $2.
   Dec: 17 Dec 03:30 BUY at the line 3670.95 (owner saw it), 4 revisit trades, 75 TP, 100%, floating -$132, safe $151.
+NEWZONE=1 (owner 23 Dec, simple_signs: close back past the higher high / lower low -> old line dead, that level = new zone, broken the other way):
+  Dec: 17 Dec 17:00 sell gone (17 Dec now sell 15:40 + buy 17:15, quick TPs), 78 TP, 100%; new worst 21 Dec 03:00 -$133
+  (18 Dec sells 3634.71 + limit 3654.71 + 3647.62, stuck over the weekend), drop $134 (safe $201).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -68,7 +71,7 @@ RELOOK = os.environ.get('RELOOK') == '1'; TOL = float(os.environ.get('TOL', 2)) 
 relooks_taken = []
 plays = []
 for _, r in T.iterrows():
-    n = int(r.n); plays.append(dict(zb=S[n - 1]['done'], n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
+    n = int(r.n); plays.append(dict(zb=int(r.z0), n=n, x=int(r.x), t0=int(r.t), zend=int(r.z1), started=False, done=False,
                                     trades=[], pend=[], reent=[], oe=None, on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
 openn = lambda: sum(len(p['trades']) for p in plays)
 FLOAT = np.zeros(len(c)); SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
