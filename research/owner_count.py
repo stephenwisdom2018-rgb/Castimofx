@@ -19,6 +19,8 @@ import picture_fresh as pf
 from owner_ae15 import load
 pf.HI, pf.LO = 68.0, 32.0
 KEEP = False   # True = a zone is never used up (every formation inside it is a trade)
+MAXAGE = None  # zone lifetime in minutes (None = forever)
+OPPEND = False # True = a new zone on the other side ends the open zones
 OUTCOME = None # owner 23 Dec: f(setup) -> (exit minute, won). After a WINNING trade the zone's line moves to that
                # trade's formation low (buy) / high (sell): the next trade from the zone must form below it.
 
@@ -69,7 +71,10 @@ def find(df, month):
     Z.sort(key=lambda z: z['t']); live = []; zi = 0; out = []
     for k in range(2, len(sw)):
         Hs, La = sw[k - 1], sw[k - 2]
-        while zi < len(Z) and Z[zi]['t'] <= La[3]: live.append(Z[zi]); zi += 1
+        while zi < len(Z) and Z[zi]['t'] <= La[3]:
+            if OPPEND: live = [z for z in live if z['d'] == Z[zi]['d']]
+            live.append(Z[zi]); zi += 1
+        if MAXAGE is not None: live = [z for z in live if Hs[3] - z['t'] <= MAXAGE]
         d = 1 if Hs[0] == 'H' else -1
         a, H = d * La[1], d * Hs[1]
         for z in live:
@@ -88,7 +93,7 @@ def find(df, month):
             if d * c[t] > H:
                 z = max(zs, key=lambda z: z['t'])
                 rec = dict(d=d, z=z, lvl=d * z['lvl'], a=(La[2], La[1]), H=(Hs[2], Hs[1]), five=d * lo5, buy=(t, c[t]))
-                if ix[t].strftime('%Y-%m') == month: out.append(rec)
+                if ix[t].strftime('%Y-%m') in ((month,) if isinstance(month, str) else month): out.append(rec)
                 if OUTCOME is not None:
                     te, won = OUTCOME(rec)
                     if won:                                               # every open zone of this side moves below it
