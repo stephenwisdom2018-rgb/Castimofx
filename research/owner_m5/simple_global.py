@@ -24,6 +24,8 @@ SWITCH=2 (owner 23 Dec: back AT the low the first entry came from, opposite engu
 FROMLINE=1 (owner: $50 run measured from the line): with SWITCH=2 KEEPOLD=1 Dec: no SELL 2 at 3622.43, floating -$132, drop $100 (safe $151).
 RELOOK=1 (owner: after the $50 run, back at the line the first sign decides): Dec 2 revisit trades (1 Dec sell, 4 Dec buy), both won;
   16-17 Dec: no engulfing + 3 at the line on the way back. Floating -$132, safe $151.
+FIX 23 Dec: switch kept a wrong line (bug: whole-history max); now the switch keeps the SAME line; touch tolerance $2.
+  Dec: 17 Dec 03:30 BUY at the line 3670.95 (owner saw it), 4 revisit trades, 75 TP, 100%, floating -$132, safe $151.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -62,7 +64,7 @@ SWITCH_MODE = int(os.environ.get('SWITCH', 0)); SWITCH = SWITCH_MODE > 0; KEEPOL
 switches = 0; sw_loss = 0; SWLOG = []
 FROMLINE = os.environ.get('FROMLINE') == '1'   # owner 23 Dec: the $50 run is measured from the LINE (the low/high the trade came from), not entry 1
 def REF(P): return P['base'] if (FROMLINE and P.get('base') is not None) else P['E1']
-RELOOK = os.environ.get('RELOOK') == '1'   # owner 23 Dec: after the $50 run, when price comes back to the line the first sign there decides (above = buy, below = sell)
+RELOOK = os.environ.get('RELOOK') == '1'; TOL = float(os.environ.get('TOL', 2))   # owner 23 Dec: after the $50 run, when price comes back to the line the first sign there decides (above = buy, below = sell)
 relooks_taken = []
 plays = []
 for _, r in T.iterrows():
@@ -93,10 +95,10 @@ for k in range(k0, k1 + 1):
             Lr = P['relook']
             if k > P['zend']: P['relook'] = None
             else:
-                touch = l[k] <= Lr + 1 and h[k] >= Lr - 1
+                touch = l[k] <= Lr + TOL and h[k] >= Lr - TOL
                 if touch: P['rltouch'] = True
-                if P['rltouch'] and touch and (UP(k) and c[k] > Lr): P['rleng'] = (k, 1)
-                elif P['rltouch'] and touch and (DN(k) and c[k] < Lr): P['rleng'] = (k, -1)
+                if P['rltouch'] and touch and UP(k): P['rleng'] = (k, 1)
+                elif P['rltouch'] and touch and DN(k): P['rleng'] = (k, -1)
                 elif P['rleng'] is not None and k >= P['rleng'][0] + 3:
                     xx = P['rleng'][1]; col = (lambda j: c[j] > o[j]) if xx == 1 else (lambda j: c[j] < o[j])
                     if col(k) and col(k - 1) and col(k - 2):
@@ -145,8 +147,8 @@ for k in range(k0, k1 + 1):
                     for tr in P['trades']:
                         pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
                 SWLOG.append((str(ix[k])[:16], 'to SELL' if x == 1 else 'to BUY', round(c[k], 2), round(P['base'], 2))); switches += 1; x = -x; P['x'] = x
-                P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
-                P['trades'] = []; P['reent'] = []; P['wstart'] = P['oe']; P['newbase'] = True; new_set(P, k, x, 'lead'); entries += 1
+                oe_bar = P['oe']; P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
+                P['trades'] = []; P['reent'] = []; P['wstart'] = oe_bar; P['newbase'] = False; new_set(P, k, x, 'lead'); entries += 1
                 continue
         if P['on']:
             if P['state'] == 'wait_red' and k > P['tpb'] and (dn(k) if not PULLFIRST else ((l[k] <= P['best'] - RETR) if x == 1 else (-h[k] <= P['best'] - RETR))):
