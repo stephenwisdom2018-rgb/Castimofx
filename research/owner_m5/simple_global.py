@@ -14,6 +14,8 @@ STOP STUDY Oct-Dec (23 Dec): no stop Oct/Nov/Dec drop $1,104/$4,151/$104 (stuck 
   close at next zone, H4/H1 trend filter: November loses with every stop; best = SL 60 ~ break-even over 3 months.
 PAUSE 40/60/80 (no new trades while the 24 h move > X): fewer stuck trades (Oct 4->2, Nov 8->5 at 60), floating about halved,
   but trades opened BEFORE the big move still get stuck. Not a fix.
+SWITCH=1 (owner: in loss, opposite engulfing + 3 -> close all, trade the other way): Dec 23 switches (23 trades closed at a loss),
+  61 TP -> real win rate ~73%, floating -$93, drop $101, result ~1/2 of no switch.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -46,10 +48,12 @@ def _side(rule, span):
 TRE = _side('4h', 50) if TREND == 'h4' else (_side('1h', 200) if TREND == 'h1' else None)
 PAUSE = float(os.environ.get('PAUSE', 0)); PAUSEALL = os.environ.get('PAUSEALL', '1') == '1'   # no new trades while |move over last 24 h| > PAUSE
 def paused(k): return PAUSE and k >= 288 and abs(c[k] - c[k - 288]) > PAUSE
+SWITCH = os.environ.get('SWITCH') == '1'   # owner: while in loss, opposite engulfing + 3 opposite candles -> close all, trade the other way
+switches = 0; sw_loss = 0
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
-                                    trades=[], pend=[], reent=[], on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
+                                    trades=[], pend=[], reent=[], oe=None, on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
 openn = lambda: sum(len(p['trades']) for p in plays)
 FLOAT = np.zeros(len(c)); SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
 k0 = min(p['t0'] for p in plays); k1 = min(len(c) - 1, max(p['t0'] for p in plays) + 1440)
@@ -95,6 +99,17 @@ for k in range(k0, k1 + 1):
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k
+        if SWITCH and P['trades'] and k <= P['zend']:
+            oeng = DN if x == 1 else UP; ocol = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
+            inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades'])
+            if oeng(k) and inloss: P['oe'] = k
+            elif P['oe'] is not None and k >= P['oe'] + 3 and ocol(k) and ocol(k - 1) and ocol(k - 2):
+                for tr in P['trades']:
+                    pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
+                switches += 1; x = -x; P['x'] = x
+                P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
+                P['trades'] = []; P['reent'] = []; new_set(P, k, x, 'lead'); entries += 1
+                continue
         if P['on']:
             if P['state'] == 'wait_red' and k > P['tpb'] and (dn(k) if not PULLFIRST else ((l[k] <= P['best'] - RETR) if x == 1 else (-h[k] <= P['best'] - RETR))):
                 P['state'] = 'wait_eng'; P['pb'] = k                   # PULLFIRST: price first comes $RETR from the best price
@@ -115,6 +130,7 @@ for k in range(k0, k1 + 1):
 EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(E, 0)) - E).max()
 kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
 print('max open floating loss $', round(-FLOAT.min()), 'at', ix[int(FLOAT.argmin())])
+print('switches', switches, '| trades closed at a loss by a switch', sw_loss)
 print('SL', SL, '| stops hit', stops, '| take profits', won, f'| win rate {won/(won+stops)*100:.0f}%' if won + stops else '')
 print(f"NLIM {NLIM} PULLFIRST {int(PULLFIRST)} RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
       f" | net internal {closed:.0f} | biggest drop ${dd:.0f} | safe 1.5x ${dd*1.5:.0f}")
