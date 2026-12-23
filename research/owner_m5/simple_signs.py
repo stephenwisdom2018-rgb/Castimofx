@@ -9,8 +9,9 @@ import sys, re; sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.pat
 import structure1 as st, pandas as pd
 from owner_ae15 import load
 b = st.m5(load()); ix = b.index; o, h, l, c = (b[k].to_numpy() for k in ('open', 'high', 'low', 'close'))
-UP = lambda k: c[k-1] < o[k-1] and c[k] > o[k] and o[k] <= c[k-1] and c[k] >= o[k-1]
-DN = lambda k: c[k-1] > o[k-1] and c[k] < o[k] and o[k] >= c[k-1] and c[k] <= o[k-1]
+# OWNER'S ENGULFING (23 Dec): the candle covers the WHOLE previous candle, body and both wicks (high >= prev high, low <= prev low)
+UP = lambda k: c[k] > o[k] and h[k] >= h[k-1] and l[k] <= l[k-1]
+DN = lambda k: c[k] < o[k] and h[k] >= h[k-1] and l[k] <= l[k-1]
 month = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1][:2] == '20' else '2026-12'
 S = st.find(b, month); S.sort(key=lambda s: s['done']); out = []
 
