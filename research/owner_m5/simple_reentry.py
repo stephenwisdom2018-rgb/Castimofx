@@ -1,7 +1,8 @@
 """Owner 23 Dec: same zone play continues after a take profit (buy example, sell = mirror).
 After the current set's entry trade takes its $10: wait for >= 1 red candle, then a bullish engulfing (owner's engulfing,
 after the TP candle; the TP candle never counts), then any 3 green in a row -> new entry at the 3rd close ONLY if that close
-is below the highest close the play has reached. New set = entry (TP $10) + limits $20 / $40 below it (TP = trade above if
+is below the highest PRICE (wicks) the play has reached, even past the old TP (owner 23 Dec);
+a newer engulfing restarts the 3-candle count. New set = entry (TP $10) + limits $20 / $40 below it (TP = trade above if
 still open, else $10); old unfilled limits are deleted, filled trades keep their TP. The zone is over (no new sets, limits
 deleted) once price reaches entry 1 + $50, even if it comes back, or when the next structure breaks. No stop yet.
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/simple_reentry.py [MONTH]"""
@@ -16,7 +17,7 @@ for _, r in T.iterrows():
     n = r.n; x = r.x; E1 = r.E; t0 = int(r.t); zend = S[n]['done'] if n < len(S) else len(c) - 1
     up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
     eng = UP if x == 1 else DN
-    trades = [[E1, E1 + 10 * x, 'lead']]; pend = [E1 - 20 * x, E1 - 40 * x]; best = c[t0] * x
+    trades = [[E1, E1 + 10 * x, 'lead']]; pend = [E1 - 20 * x, E1 - 40 * x]; best = max(h[t0] if x == 1 else -l[t0], c[t0] * x)
     marks = [(t0, E1, 'entry 1')]; tps = []; sets = 1; zone_on = True; state = 'hold'; tp_bar = None; eng_bar = None; worst = 0; fills = 0
     for k in range(t0 + 1, min(len(c), t0 + 1440)):
         if zone_on and (k > zend or (x == 1 and h[k] >= E1 + 50) or (x == -1 and l[k] <= E1 - 50)):
@@ -35,11 +36,12 @@ for _, r in T.iterrows():
         if zone_on:
             if state == 'wait_red' and k > tp_bar and dn(k): state = 'wait_eng'
             elif state == 'wait_eng' and k > tp_bar and eng(k): state, eng_bar = 'wait3', k
+            elif state == 'wait3' and eng(k) and k > eng_bar: eng_bar = k            # a newer engulfing restarts the count
             elif state == 'wait3' and k >= eng_bar + 3 and up(k) and up(k - 1) and up(k - 2):
-                if c[k] * x < best:                                   # entry below the play's highest close
+                if c[k] * x < best:                                   # entry below the highest PRICE (wick) the play has reached
                     pend = []; trades.append([c[k], c[k] + 10 * x, 'lead']); pend = [c[k] - 20 * x, c[k] - 40 * x]
                     sets += 1; state = 'hold'; marks.append((k, c[k], f'entry {sets}'))
-        best = max(best, c[k] * x)
+        best = max(best, h[k] if x == 1 else -l[k])
         if not zone_on and not trades: break
     res.append(dict(marks=marks, tps=tps, end=k, n=n, entry=ix[t0], sets=sets, fills=fills, open_after=len(trades), worst=round(worst, 1)))
 R = pd.DataFrame(res); N = len(R)
