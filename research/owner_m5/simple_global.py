@@ -33,6 +33,9 @@ ENGCOUNT=1 (engulfing = 1st of the 3): Dec 80 TP, floating -$258 (23 Dec), drop 
 ODD=1 (every old pivot crossed 3 times = zone): 566 zones, nonsense -> dropped. 3643 on 21 Dec = structure 35 (line 3642.73,
   12:35), ended by structure 36 (13:40) and 37 (15:00, up). ZEND=opp (same-direction structure does not end a zone) + ENGCOUNT:
   114 TP, 100%, floating -$268 (21 Dec 03:00), drop $239 (safe $358).
+SWITCH=3 (owner 23 Dec: opposite engulfing + 3 on the OTHER side of the zone line closes the trades, KEEPOLD=0) + ENGCOUNT=1:
+  Dec 10 switches, 13 trades closed at a loss, 74 TP (~85%), floating -$100, drop $88 (safe $132), result ~2/3 of no switch.
+  The 18 Dec sells were closed by a buy at 18 Dec 19:40 (3656.21), not at the 21 Dec open.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -75,7 +78,7 @@ RELOOK = os.environ.get('RELOOK') == '1'; TOL = float(os.environ.get('TOL', 2)) 
 relooks_taken = []
 plays = []
 for _, r in T.iterrows():
-    n = int(r.n); plays.append(dict(zb=int(r.z0), n=n, x=int(r.x), t0=int(r.t), zend=int(r.z1), started=False, done=False,
+    n = int(r.n); plays.append(dict(L=float(r.L), zb=int(r.z0), n=n, x=int(r.x), t0=int(r.t), zend=int(r.z1), started=False, done=False,
                                     trades=[], pend=[], reent=[], oe=None, on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
 openn = lambda: sum(len(p['trades']) for p in plays)
 FLOAT = np.zeros(len(c)); SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
@@ -145,9 +148,11 @@ for k in range(k0, k1 + 1):
             inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades'])
             B = P.get('base'); atbase = B is not None and l[k] <= B + 1 and h[k] >= B - 1
             # SWITCH=1: opposite engulfing anywhere while in loss; SWITCH=2 (owner 23 Dec): the engulfing is AT the low the buy came from
-            if oeng(k) and inloss and (SWITCH_MODE == 1 or atbase): P['oe'] = k
+            # SWITCH=3 (owner 23 Dec): the opposite sign forms on the OTHER side of the zone line (buy above a sell zone's line)
+            other = (c[k] < P['L']) if x == 1 else (c[k] > P['L'])
+            if oeng(k) and inloss and (SWITCH_MODE == 1 or (SWITCH_MODE == 2 and atbase) or (SWITCH_MODE == 3 and other)): P['oe'] = k
             elif P['oe'] is not None and k >= P['oe'] + ss.ENGOFF and ocol(k) and ocol(k - 1) and ocol(k - 2) and \
-                    (SWITCH_MODE == 1 or ((c[k] > l[P['oe']:k].min()) if x == 1 else (c[k] < h[P['oe']:k].max()))):
+                    (SWITCH_MODE != 2 or ((c[k] > l[P['oe']:k].min()) if x == 1 else (c[k] < h[P['oe']:k].max()))):
                 if KEEPOLD:
                     plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, n=P['n'] + 1000))
                 else:
