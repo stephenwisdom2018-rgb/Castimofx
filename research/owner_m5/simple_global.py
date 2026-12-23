@@ -21,6 +21,7 @@ SWITCH=1 KEEPOLD=1 (switch, keep the old open trades, delete limits): Dec 23 swi
 SWITCH=2 (owner 23 Dec: back AT the low the first entry came from, opposite engulfing + 3 opposite, 3rd close not the newest extreme):
   Dec 4 switches; 16 Dec switches to SELL at 11:25 (owner's 2nd circle). KEEPOLD=1: 76 TP, floating -$341 (17 Dec: the new
   sells re-enter near the 16 Dec bottom and get stuck on the 17 Dec rally), drop $250 (safe $375).
+FROMLINE=1 (owner: $50 run measured from the line): with SWITCH=2 KEEPOLD=1 Dec: no SELL 2 at 3622.43, floating -$132, drop $100 (safe $151).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -57,6 +58,8 @@ PAUSE = float(os.environ.get('PAUSE', 0)); PAUSEALL = os.environ.get('PAUSEALL',
 def paused(k): return PAUSE and k >= 288 and abs(c[k] - c[k - 288]) > PAUSE
 SWITCH_MODE = int(os.environ.get('SWITCH', 0)); SWITCH = SWITCH_MODE > 0; KEEPOLD = os.environ.get('KEEPOLD') == '1'  # owner: on a switch keep the open trades (delete only the limits)   # owner: while in loss, opposite engulfing + 3 opposite candles -> close all, trade the other way
 switches = 0; sw_loss = 0; SWLOG = []
+FROMLINE = os.environ.get('FROMLINE') == '1'   # owner 23 Dec: the $50 run is measured from the LINE (the low/high the trade came from), not entry 1
+def REF(P): return P['base'] if (FROMLINE and P.get('base') is not None) else P['E1']
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(zb=S[n - 1]['done'], n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
@@ -79,7 +82,7 @@ for k in range(k0, k1 + 1):
             continue
         up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
         eng = UP if x == 1 else DN
-        if P['on'] and (k > P['zend'] or (x == 1 and h[k] >= P['E1'] + 50) or (x == -1 and l[k] <= P['E1'] - 50)): P['on'] = False; P['pend'] = []; P['reent'] = []
+        if P['on'] and (k > P['zend'] or (x == 1 and h[k] >= REF(P) + 50) or (x == -1 and l[k] <= REF(P) - 50)): P['on'] = False; P['pend'] = []; P['reent'] = []
         if SL:
             for tr in P['trades'][:]:
                 if (x == 1 and l[k] <= tr[0] - SL) or (x == -1 and h[k] >= tr[0] + SL):
