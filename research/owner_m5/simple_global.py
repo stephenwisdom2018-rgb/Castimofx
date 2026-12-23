@@ -8,6 +8,8 @@ RETR=20 (re-entry only after a $20 pull back from the best price): Dec drop $120
 SL=10 (stop $10 per trade, re-enter at the entry price when price comes back): Dec 45 stops / 53 TP (54%), max floating -$23,
   drop $135 (safe $203), result ~1/13 of no-stop.
 SL=40 REENT=0: Dec 10 stops / 58 TP (85%), floating -$59, drop $155, result ~1/3. REENT=1: 86%, drop $135.
+OCT 2026 (no stop, 2 limits): 99 entries, 95 TP, 4 never closed (buys at 4184-4212 from mid-Oct, gold fell to 3870 on 30 Oct),
+  max floating -$1,689 (30 Oct 21:45), drop $1,104 (safe ~$1,655). Dec: -$132 / $104.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
