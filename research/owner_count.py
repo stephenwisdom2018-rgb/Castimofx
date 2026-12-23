@@ -18,6 +18,7 @@ import numpy as np, pandas as pd
 import picture_fresh as pf
 from owner_ae15 import load
 pf.HI, pf.LO = 68.0, 32.0
+KEEP = False   # True = a zone is never used up (every formation inside it is a trade)
 
 
 def cut_time(arr, t0, level):
@@ -83,7 +84,7 @@ def find(df, month):
                 z = max(zs, key=lambda z: z['t'])
                 if ix[t].strftime('%Y-%m') == month:
                     out.append(dict(d=d, z=z, a=(La[2], La[1]), H=(Hs[2], Hs[1]), five=d * lo5, buy=(t, c[t])))
-                live.remove(z)
+                if not KEEP: live.remove(z)
                 break
     return out, Z
 
