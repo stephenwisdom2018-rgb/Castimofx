@@ -19,7 +19,7 @@ for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
                                     trades=[], pend=[], on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
 openn = lambda: sum(len(p['trades']) for p in plays)
-SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
+FLOAT = np.zeros(len(c)); SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
 k0 = min(p['t0'] for p in plays); k1 = min(len(c) - 1, max(p['t0'] for p in plays) + 1440)
 for k in range(k0, k1 + 1):
     for P in plays:
@@ -59,8 +59,10 @@ for k in range(k0, k1 + 1):
         if not P['on'] and not P['trades']: P['done'] = True
     maxopen_seen = max(maxopen_seen, openn())
     SNAP[k] = [(P['n'], round(tr[0], 2), tr[2]) for P in plays for tr in P['trades']]  # WORSTDUMP
+    FLOAT[k] = sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
     EQ[k] = closed + sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
 EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(E, 0)) - E).max()
 kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
+print('max open floating loss $', round(-FLOAT.min()), 'at', ix[int(FLOAT.argmin())])
 print(f"NLIM {NLIM} PULLFIRST {int(PULLFIRST)} RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
       f" | net internal {closed:.0f} | biggest drop ${dd:.0f} | safe 1.5x ${dd*1.5:.0f}")
