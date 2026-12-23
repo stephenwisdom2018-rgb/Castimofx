@@ -10,6 +10,8 @@ SL=10 (stop $10 per trade, re-enter at the entry price when price comes back): D
 SL=40 REENT=0: Dec 10 stops / 58 TP (85%), floating -$59, drop $155, result ~1/3. REENT=1: 86%, drop $135.
 OCT 2026 (no stop, 2 limits): 99 entries, 95 TP, 4 never closed (buys at 4184-4212 from mid-Oct, gold fell to 3870 on 30 Oct),
   max floating -$1,689 (30 Oct 21:45), drop $1,104 (safe ~$1,655). Dec: -$132 / $104.
+STOP STUDY Oct-Dec (23 Dec): no stop Oct/Nov/Dec drop $1,104/$4,151/$104 (stuck trades). Per-trade SL 60/80/100/150, time stop 24/48 h,
+  close at next zone, H4/H1 trend filter: November loses with every stop; best = SL 60 ~ break-even over 3 months.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -18,7 +20,7 @@ import contextlib, io, numpy as np
 with contextlib.redirect_stdout(io.StringIO()):
     import simple_signs as ss
 T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP, ss.DN
-MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); REENT = os.environ.get('REENT', '1') == '1'; stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
+MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); REENT = os.environ.get('REENT', '1') == '1'; TSTOP = float(os.environ.get('TSTOP', 0)); ZSTOP = os.environ.get('ZSTOP') == '1'; stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
 RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST') == '1'  # owner: engulfing only AFTER the $RETR pull back  # owner: re-entry only after a $RETR pull back from the best price
 PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing low (buy) / high (sell) known at entry
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
@@ -30,8 +32,16 @@ def prev_sl(k, x, e):
     return cand[-1] if cand else None
 def new_set(P, k, x, kind):
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else None
-    P['trades'].append([e, e + 10 * x, kind, sl])
+    P['trades'].append([e, e + 10 * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - 20 * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
+TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
+import pandas as _pd
+_cl = _pd.Series(c, index=ix)
+def _side(rule, span):
+    e = _cl.resample(rule).last().dropna().ewm(span=span, adjust=False).mean()
+    e = e.shift(1).reindex(ix, method='ffill')                 # only CLOSED higher-timeframe candles
+    return e.to_numpy()
+TRE = _side('4h', 50) if TREND == 'h4' else (_side('1h', 200) if TREND == 'h1' else None)
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
@@ -47,6 +57,7 @@ for k in range(k0, k1 + 1):
             if k == P['t0']:
                 P['started'] = True
                 if openn() >= MAXOPEN: P['done'] = True; skipped += 1; continue
+                if TRE is not None and TRE[k] == TRE[k] and (c[k] - TRE[k]) * x < 0: P['done'] = True; skipped += 1; continue
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x)
                 P['trades'] = []; new_set(P, k, x, 'lead'); entries += 1
             continue
@@ -60,13 +71,17 @@ for k in range(k0, k1 + 1):
                     if P['on'] and REENT: P['reent'].append([tr[0], tr[1], tr[2], k])
             for rr in P['reent'][:]:
                 if k > rr[3] and ((x == 1 and h[k] >= rr[0]) or (x == -1 and l[k] <= rr[0])):
-                    P['reent'].remove(rr); P['trades'].append(rr[:3] + [None]); entries += 1
+                    P['reent'].remove(rr); P['trades'].append(rr[:3] + [None, k]); entries += 1
         for pp in P['pend'][:]:
             p, psl = pp
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
                 if openn() >= MAXOPEN: skipped += 1; continue
-                P['trades'].append([p, p + (20 if P['trades'] else 10) * x, 'limit', psl]); entries += 1
+                P['trades'].append([p, p + (20 if P['trades'] else 10) * x, 'limit', psl, k]); entries += 1
+        if TSTOP or ZSTOP:
+            for tr in P['trades'][:]:
+                if (TSTOP and k - tr[4] >= TSTOP * 12) or (ZSTOP and k > P['zend']):
+                    P['trades'].remove(tr); closed += (c[k] - tr[0]) * x - 0.2; stops += 1
         for tr in P['trades'][:]:
             if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
                 P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1
