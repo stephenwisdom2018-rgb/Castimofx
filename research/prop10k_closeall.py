@@ -99,18 +99,25 @@ base, L, G3, CH = A.engines()
 m = I.load(os.environ['CASTIMO_FILES']); st = B.entries_piv(m, DS.S, DS.E, tf=5, piv=3)
 r = OR.sim(m, st, sl=30, tp=999, trail=40, arm=40)
 s5 = st.sort_values('t', kind='stable').set_index('t')
-X = []
-for q in base + L + G3 + CH:
+KEEP = os.environ.get('KEEP')   # e.g. 'main,E-A zone' -> only these engines
+src = {}
+for nm, lst in (('main', MR.MAIN), ('E-A zone', MR.EAZ), ('zone micro', O.MZd), ('double bottom', MR.DB)):
+    for x in lst: src[(pd.Timestamp(x[0]), pd.Timestamp(x[6]))] = nm
+lab = [src.get((pd.Timestamp(q[0]), pd.Timestamp(q[1])), '3-micro re-entry') for q in base] + ['legs'] * len(L) + \
+      ['M5 3-green'] * len(G3) + ['M5 chain'] * len(CH)
+X = []; labs = []
+for q, lb in zip(base + L + G3 + CH, lab):
+    if KEEP and lb not in KEEP.split(','): continue
     k = key(q[0], q[1], q[2])
     if k not in DET:   # base tuples keep pnl as in the source list; try a looser match
         cand = [v for kk, v in DET.items() if kk[0] == k[0] and kk[1] == k[1]]
         if not cand: raise SystemExit(f'no detail for {k}')
         DET[k] = cand[0]
     X.append((pd.Timestamp(q[0]), pd.Timestamp(q[1]), float(q[2])) + DET[k])
-for a, b, p in zip(r.t, r.out, r.pnl):
+for a, b, p in zip(r.t, r.out, r.pnl) if not KEEP or 'M5 structure' in KEEP.split(',') else []:
     row = s5.loc[a]; row = row.iloc[0] if isinstance(row, pd.DataFrame) else row
     X.append((pd.Timestamp(a), pd.Timestamp(b), float(p), int(row.d), float(row.e)))
-print('trades in the year', len(X), 'sum $%.0f (check $13,520)' % sum(q[2] for q in X))
+print('engines', KEEP or 'FULL MIX', '| trades in the year', len(X), 'sum $%.0f at 0.01 (full MIX check $13,520)' % sum(q[2] for q in X))
 
 # ---------- one month, minute by minute ----------
 mt = m.index; mc = m.c.to_numpy(); ms = m.sp.to_numpy()
