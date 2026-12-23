@@ -8,6 +8,7 @@ Price $50 in our favour from the first entry of the side: play over (cancel limi
 At zone end: limits cancelled, open trades kept running to their TP (no stop) and are reported as 'stuck'.
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/plan_sim.py [--lead10]
 --sl60 = close all at $60 against the set's first entry. Leftover trades after the zone run on (5 days) to TP or stop.
+SLD=45..100 MONTH=2026-10..12 (23 Dec): no fixed stop is good in all 3 months: Oct and Nov lose with every stop, Dec wins at 60-80; no stop leaves trades open for days.
 Dec 1-23: --lead10 gives one more clean play; plays with stuck trades unchanged (they hold trades in a loss, so the rule never applies)."""
 import sys; sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.path.insert(0, 'research/owner_m5')
 import structure1 as st, pandas as pd
@@ -15,8 +16,11 @@ from owner_ae15 import load
 b = st.m5(load()); ix = b.index; o, h, l, c = (b[k].to_numpy() for k in ('open', 'high', 'low', 'close'))
 UP = lambda k: c[k-1] < o[k-1] and c[k] > o[k] and o[k] <= c[k-1] and c[k] >= o[k-1]
 DN = lambda k: c[k-1] > o[k-1] and c[k] < o[k] and o[k] >= c[k-1] and c[k] <= o[k-1]
-S = st.find(b, '2026-12'); S.sort(key=lambda s: s['done'])
+import os
+SLD = float(os.environ.get('SLD', 60)); MONTH = os.environ.get('MONTH', '2026-12')
+S = st.find(b, MONTH); S.sort(key=lambda s: s['done'])
 LEAD10 = '--lead10' in sys.argv          # owner 23 Dec: a filled limit with NO other trade open (it leads) takes $10, not $20
+import os
 SL60 = '--sl60' in sys.argv              # owner 23 Dec: close ALL when price is $60 against the set's first entry
 log = []                                                   # one row per zone play
 
@@ -39,8 +43,8 @@ for n, s in enumerate(S):
             if (side == 1 and l[t] <= lm[0]) or (side == -1 and h[t] >= lm[0]): trades.append([lm[0], lm[1] if (trades or not LEAD10) else lm[0] + 10 * side]); limits.remove(lm)
         for tr in trades[:]:                                # take profits
             if (side == 1 and h[t] >= tr[1]) or (side == -1 and l[t] <= tr[1]): trades.remove(tr); ev['tp'] += 1; pnl += abs(tr[1] - tr[0]) - 0.2
-        if SL60 and trades and ((side == 1 and l[t] <= E1 - 60) or (side == -1 and h[t] >= E1 + 60)):
-            for tr in trades: pnl += (E1 - 60 * side - tr[0]) * side - 0.2
+        if SL60 and trades and ((side == 1 and l[t] <= E1 - SLD) or (side == -1 and h[t] >= E1 + SLD)):
+            for tr in trades: pnl += (E1 - SLD * side - tr[0]) * side - 0.2
             trades, limits = [], []; ev['sl'] += 1; side = None; P0 = None; continue
         if side and ((side == 1 and h[t] >= P0 + 50) or (side == -1 and l[t] <= P0 - 50)): ev['run50'] = True; limits = []; break
         for x in (1, -1):
@@ -55,8 +59,8 @@ for n, s in enumerate(S):
     while trades and k < min(len(c) - 1, z1 + 1440):
         k += 1
         for tr in trades[:]:
-            if SL60 and ((side == 1 and l[k] <= E1 - 60) or (side == -1 and h[k] >= E1 + 60)):
-                pnl += (E1 - 60 * side - tr[0]) * side - 0.2; trades.remove(tr); ev['sl'] += 1 if not trades else 0
+            if SL60 and ((side == 1 and l[k] <= E1 - SLD) or (side == -1 and h[k] >= E1 + SLD)):
+                pnl += (E1 - SLD * side - tr[0]) * side - 0.2; trades.remove(tr); ev['sl'] += 1 if not trades else 0
             elif (side == 1 and h[k] >= tr[1]) or (side == -1 and l[k] <= tr[1]): pnl += abs(tr[1] - tr[0]) - 0.2; trades.remove(tr)
     ev['stuck'] = left; ev['open5d'] = len(trades); ev['pnl'] = pnl; log.append(ev)
 T = pd.DataFrame(log); P = T[T.sets > 0]
