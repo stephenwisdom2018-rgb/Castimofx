@@ -18,7 +18,7 @@ for _, r in T.iterrows():
         if k > zend or (x == 1 and h[k] >= E + 50) or (x == -1 and l[k] <= E - 50): pend = []
         for p in pend[:]:
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
-                tp = (trades[-1][0] if trades else p + 10 * x); trades.append([p, tp]); pend.remove(p); filled += 1
+                tp = p + (20 if trades else 10) * x; trades.append([p, tp]); pend.remove(p); filled += 1
         for tr in trades[:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]): trades.remove(tr)
         worst = max(worst, (E - l[k]) if x == 1 else (h[k] - E))

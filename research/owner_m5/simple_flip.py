@@ -26,7 +26,7 @@ for _, r in T.iterrows():
         if P['on'] and (k > zend or (xx == 1 and h[k] >= P['E1'] + 50) or (xx == -1 and l[k] <= P['E1'] - 50)): P['on'] = False; P['pend'] = []
         for p in P['pend'][:]:
             if (xx == 1 and l[k] <= p) or (xx == -1 and h[k] >= p):
-                tp = trades[-1][0] if trades else p + 10 * xx; trades.append([p, tp, 'limit']); P['pend'].remove(p)
+                tp = p + (20 if trades else 10) * xx; trades.append([p, tp, 'limit']); P['pend'].remove(p)
         for tr in trades[:]:
             if (xx == 1 and h[k] >= tr[1]) or (xx == -1 and l[k] <= tr[1]):
                 trades.remove(tr); ev['win'] += 1; ev['pnl'] += abs(tr[1] - tr[0]) - 0.2

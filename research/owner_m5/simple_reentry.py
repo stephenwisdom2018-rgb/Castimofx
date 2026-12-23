@@ -24,7 +24,7 @@ for _, r in T.iterrows():
             zone_on = False; pend = []
         for p in pend[:]:
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
-                above = [tr for tr in trades]; tp = (above[-1][0] if above else p + 10 * x)
+                tp = p + (20 if trades else 10) * x          # behind an open trade: $20; leading: $10
                 trades.append([p, tp, 'limit']); pend.remove(p); fills += 1; marks.append((k, p, 'limit'))
         for tr in trades[:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
