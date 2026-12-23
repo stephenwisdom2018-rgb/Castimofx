@@ -121,9 +121,15 @@ print('engines', KEEP or 'FULL MIX', '| trades in the year', len(X), 'sum $%.0f 
 
 # ---------- one month, minute by minute ----------
 mt = m.index; mc = m.c.to_numpy(); ms = m.sp.to_numpy()
-sel = (mt.strftime('%Y-%m') == MON)
+YEAR = MON == 'year'   # whole 2026 + a $10K challenge started every Monday (pass +$800, fail day -$400 / -$1,000)
+if YEAR:
+    sel = (mt >= pd.Timestamp(DS.S)) & (mt < pd.Timestamp(DS.E))
+    X = sorted([q for q in X if DS.S <= str(q[0]) < DS.E], key=lambda q: q[0])
+else:
+    sel = (mt.strftime('%Y-%m') == MON)
+    X = sorted([q for q in X if q[0].strftime('%Y-%m') == MON], key=lambda q: q[0])
 k0, k1 = np.nonzero(sel)[0][[0, -1]]
-X = sorted([q for q in X if q[0].strftime('%Y-%m') == MON], key=lambda q: q[0])
+EQ = []   # per day: (day, equity at day start, lowest equity in day, equity at day end)
 ent = {}
 for q in X: ent.setdefault(mt.searchsorted(q[0]), []).append(q)
 openq = []; closed = 0.0; bal0 = 10000.0
@@ -132,7 +138,8 @@ def fl(q, k): return LOT * ((mc[k] - q[4]) if q[3] == 1 else (q[4] - mc[k] - ms[
 for k in range(k0, k1 + 1):
     dd = mt[k].normalize()
     if dd != day:
-        if day is not None: rows.append((day, day_closed, day_low, bal0 + closed, ncut))
+        if day is not None:
+            rows.append((day, day_closed, day_low, bal0 + closed, ncut)); EQ.append((day, day_start_eq, day_start_eq + day_low, eq))
         day = dd; paused = False; day_start_eq = closed + sum(fl(q, k - 1) for q in openq); day_closed = 0.0; day_low = 0.0; ncut = 0
     for q in ent.get(k, []):
         if not paused: openq.append(q)
@@ -147,7 +154,23 @@ for k in range(k0, k1 + 1):
             v = fl(q, k); closed += v; day_closed += v
         ncut = len(openq); cut.append((mt[k], len(openq), round(chg)))
         openq = []; paused = True
-rows.append((day, day_closed, day_low, bal0 + closed, ncut))
+rows.append((day, day_closed, day_low, bal0 + closed, ncut)); EQ.append((day, day_start_eq, day_start_eq + day_low, eq))
+if YEAR:
+    out = []
+    for i, (d0, s0, _, _) in enumerate(EQ):
+        if d0.dayofweek != 0: continue
+        res = 'open'; n = 0; low = 10000.0
+        for d1, sd, lo, en in EQ[i:]:
+            n += 1; low = min(low, 10000 + lo - s0)
+            if lo - sd <= -400: res = 'FAIL day'; break
+            if 10000 + lo - s0 <= 9000: res = 'FAIL max'; break
+            if 10000 + en - s0 >= 10800: res = 'PASS'; break
+        out.append(dict(start=d0.strftime('%d %b'), result=res, days=n, lowest=round(low)))
+    t = pd.DataFrame(out); print(t.to_string(index=False))
+    ps = t[t.result == 'PASS']
+    print(f'starts {len(t)} | pass {len(ps)} | pass <= 10 days {(ps.days <= 10).sum()} | fail {t.result.str.startswith("FAIL").sum()} | '
+          f'avg days {ps.days.mean():.1f} | lowest ${t.lowest.min()} (max drawdown ${10000 - t.lowest.min()}) | year ${closed:.0f} | close-all days {len(cut)}')
+    raise SystemExit
 lowest = bal0; out = []
 for d0, pc, lowd, b, nc in rows:
     lowest = min(lowest, b)
