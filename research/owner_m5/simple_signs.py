@@ -14,6 +14,8 @@ UP = lambda k: c[k] > o[k] and h[k] >= h[k-1] and l[k] <= l[k-1]
 DN = lambda k: c[k] < o[k] and h[k] >= h[k-1] and l[k] <= l[k-1]
 month = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1][:2] == '20' else '2026-12'
 S = st.find(b, month); S.sort(key=lambda s: s['done']); out = []
+import os as _os
+ENGOFF = 2 if _os.environ.get('ENGCOUNT') == '1' else 3   # owner 23 Dec: the engulfing counts as the 1st of the 3 candles
 
 
 def signal(g, kind, L, z0, z1):
@@ -24,7 +26,7 @@ def signal(g, kind, L, z0, z1):
     else: where = (lambda j: l[j] <= L + 1) if g == 1 else (lambda j: h[j] >= L - 1)
     for e in range(z0, z1):
         if eng(e) and where(e):
-            for t in range(e + 3, z1 + 1):
+            for t in range(e + ENGOFF, z1 + 1):
                 if col(t) and col(t - 1) and col(t - 2): return e, t, x
             return None
     return None
@@ -43,6 +45,8 @@ def segments(s, z0, z1):
     out_.append((g, L, a, z1)); return out_
 for n, s in enumerate(S):
   z0_ = s['done']; z1_ = S[n + 1]['done'] if n + 1 < len(S) else len(c) - 1
+  if _os.environ.get('ZEND') == 'opp':      # owner 23 Dec test: a new structure in the SAME direction does not end the zone
+      z1_ = next((S[m]['done'] for m in range(n + 1, len(S)) if S[m]['d'] != s['d']), len(c) - 1)
   for sg, (g, L, z0, z1) in enumerate(segments(s, z0_, z1_)):
     sigs = [x for x in (signal(g, 'continuation', L, z0, z1), signal(g, 'reversal', L, z0, z1)) if x]
     if not sigs: continue
@@ -52,6 +56,29 @@ for n, s in enumerate(S):
         worst = max(worst, (E - l[k]) if x == 1 else (h[k] - E))
         if (x == 1 and h[k] >= E + 10) or (x == -1 and l[k] <= E - 10): hit = k; break
     out.append(dict(z0=z0, z1=z1, L=L, seg=sg, n=(n + 1) * 10 + sg if NEWZONE else n + 1, kind=kind, side='BUY' if x == 1 else 'SELL', eng=ix[e], entry=ix[t], tp=ix[hit] if hit else None, against=round(worst, 1), s=s, e=e, t=t, hit=hit, x=x, E=E))
+# ODD LEVELS (owner 23 Dec, ODD=1): an old pivot low (high) that price broke, came back to from the other side and crossed back
+# (it "gave sells and buys") is an odd level; the NEXT close through it starts a new zone in that direction (3643 on 21 Dec).
+ODD = _os.environ.get('ODD') == '1'; ODDLOG = []
+if ODD and S:
+    PH, PL = st.pivots(h, l, st.PIV); a0 = S[0]['done']; a1 = S[-1]['done'] + 288 * 3; dones = sorted(s_['done'] for s_ in S)
+    for j, L, typ in [(j, l[j], 'low') for j in PL] + [(j, h[j], 'high') for j in PH]:
+        if j < a0 - 288 * 7 or j > a1: continue
+        side = 1 if typ == 'low' else -1          # +1 = price above the level
+        k = j + st.PIV; crosses = 0; touched = False
+        while k < min(len(c) - 1, a1):
+            k += 1; now = 1 if c[k] > L else -1
+            if now != side:
+                crosses += 1; side = now; touched = False
+                if crosses >= 3 and k >= a0:      # 1st break, crossed back (odd level), 3rd = new zone
+                    g = side; z1 = next((d for d in dones if d > k), len(c) - 1)
+                    sig = [x for x in (signal(g, 'continuation', L, k, z1), signal(g, 'reversal', L, k, z1)) if x]
+                    ODDLOG.append((str(ix[k])[:16], typ, round(L, 2), 'down' if g == -1 else 'up'))
+                    if sig:
+                        e, t, x = min(sig, key=lambda q: q[1]); kind = 'continuation' if x == g else 'reversal'
+                        out.append(dict(z0=k, z1=z1, L=L, seg=9, n=5000 + len(ODDLOG), kind='odd-' + kind, side='BUY' if x == 1 else 'SELL',
+                                        eng=ix[e], entry=ix[t], tp=None, against=0, s=None, e=e, t=t, hit=None, x=x, E=c[t]))
+                    break
+            if crosses >= 1 and abs(c[k] - L) > 150: break
 T = pd.DataFrame(out)
 print(month, 'zones', len(S), 'trades', len(T), T.kind.value_counts().to_dict(), '| reached $10', T.tp.notna().sum(),
       '| against before $10: <=5', (T.against <= 5).sum(), '5-20', ((T.against > 5) & (T.against <= 20)).sum(), '>20', (T.against > 20).sum())

@@ -29,6 +29,10 @@ FIX 23 Dec: switch kept a wrong line (bug: whole-history max); now the switch ke
 NEWZONE=1 (owner 23 Dec, simple_signs: close back past the higher high / lower low -> old line dead, that level = new zone, broken the other way):
   Dec: 17 Dec 17:00 sell gone (17 Dec now sell 15:40 + buy 17:15, quick TPs), 78 TP, 100%; new worst 21 Dec 03:00 -$133
   (18 Dec sells 3634.71 + limit 3654.71 + 3647.62, stuck over the weekend), drop $134 (safe $201).
+ENGCOUNT=1 (engulfing = 1st of the 3): Dec 80 TP, floating -$258 (23 Dec), drop $162 (safe $243) vs -$133 / $201.
+ODD=1 (every old pivot crossed 3 times = zone): 566 zones, nonsense -> dropped. 3643 on 21 Dec = structure 35 (line 3642.73,
+  12:35), ended by structure 36 (13:40) and 37 (15:00, up). ZEND=opp (same-direction structure does not end a zone) + ENGCOUNT:
+  114 TP, 100%, floating -$268 (21 Dec 03:00), drop $239 (safe $358).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -102,7 +106,7 @@ for k in range(k0, k1 + 1):
                 if touch: P['rltouch'] = True
                 if P['rltouch'] and touch and UP(k): P['rleng'] = (k, 1)
                 elif P['rltouch'] and touch and DN(k): P['rleng'] = (k, -1)
-                elif P['rleng'] is not None and k >= P['rleng'][0] + 3:
+                elif P['rleng'] is not None and k >= P['rleng'][0] + ss.ENGOFF:
                     xx = P['rleng'][1]; col = (lambda j: c[j] > o[j]) if xx == 1 else (lambda j: c[j] < o[j])
                     if col(k) and col(k - 1) and col(k - 2):
                         if P['trades']: plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, relook=None, n=P['n'] + 2000))
@@ -142,7 +146,7 @@ for k in range(k0, k1 + 1):
             B = P.get('base'); atbase = B is not None and l[k] <= B + 1 and h[k] >= B - 1
             # SWITCH=1: opposite engulfing anywhere while in loss; SWITCH=2 (owner 23 Dec): the engulfing is AT the low the buy came from
             if oeng(k) and inloss and (SWITCH_MODE == 1 or atbase): P['oe'] = k
-            elif P['oe'] is not None and k >= P['oe'] + 3 and ocol(k) and ocol(k - 1) and ocol(k - 2) and \
+            elif P['oe'] is not None and k >= P['oe'] + ss.ENGOFF and ocol(k) and ocol(k - 1) and ocol(k - 2) and \
                     (SWITCH_MODE == 1 or ((c[k] > l[P['oe']:k].min()) if x == 1 else (c[k] < h[P['oe']:k].max()))):
                 if KEEPOLD:
                     plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, n=P['n'] + 1000))
@@ -159,7 +163,7 @@ for k in range(k0, k1 + 1):
             elif P['state'] == 'wait_eng' and PULLFIRST and k <= P['pb']: pass
             elif P['state'] == 'wait_eng' and k > P['tpb'] and eng(k): P['state'], P['eb'] = 'wait3', k
             elif P['state'] == 'wait3' and eng(k) and k > P['eb']: P['eb'] = k
-            elif P['state'] == 'wait3' and k >= P['eb'] + 3 and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best'] and c[k] * x <= P['best'] - RETR:
+            elif P['state'] == 'wait3' and k >= P['eb'] + ss.ENGOFF and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best'] and c[k] * x <= P['best'] - RETR:
                 if openn() < MAXOPEN and not paused(k):
                     new_set(P, k, x, 'lead'); entries += 1
                 else: skipped += 1
