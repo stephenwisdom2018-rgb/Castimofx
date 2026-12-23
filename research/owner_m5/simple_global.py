@@ -2,6 +2,8 @@
 (MAXOPEN, default 2): a new entry or a limit that is reached while the account already holds MAXOPEN trades is skipped
 (limit deleted). Reports account result, biggest drop (closed + open, wick-worst) and safe balance at 0.01.
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv MAXOPEN=2 python research/owner_m5/simple_global.py [MONTH]
+PULLFIRST=1 RETR=20 (owner 23 Dec: price first comes $20 below the best price, THEN engulfing + 3, entry <= best-20): Dec drop $120;
+  worst moment 16 Dec 18:35 = the 16 Dec fall with entry-1 limit + re-entry + its limit open.
 RETR=20 (re-entry only after a $20 pull back from the best price): Dec drop $120 (no cap) / $105 (max 2), smaller result.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -10,13 +12,13 @@ import contextlib, io, numpy as np
 with contextlib.redirect_stdout(io.StringIO()):
     import simple_signs as ss
 T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP, ss.DN
-MAXOPEN = int(os.environ.get('MAXOPEN', 2)); RETR = float(os.environ.get('RETR', 0))  # owner: re-entry only after a $RETR pull back from the best price
+MAXOPEN = int(os.environ.get('MAXOPEN', 2)); RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST') == '1'  # owner: engulfing only AFTER the $RETR pull back  # owner: re-entry only after a $RETR pull back from the best price
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
                                     trades=[], pend=[], on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
 openn = lambda: sum(len(p['trades']) for p in plays)
-closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
+SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
 k0 = min(p['t0'] for p in plays); k1 = min(len(c) - 1, max(p['t0'] for p in plays) + 1440)
 for k in range(k0, k1 + 1):
     for P in plays:
@@ -42,7 +44,9 @@ for k in range(k0, k1 + 1):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k
         if P['on']:
-            if P['state'] == 'wait_red' and k > P['tpb'] and dn(k): P['state'] = 'wait_eng'
+            if P['state'] == 'wait_red' and k > P['tpb'] and (dn(k) if not PULLFIRST else ((l[k] <= P['best'] - RETR) if x == 1 else (-h[k] <= P['best'] - RETR))):
+                P['state'] = 'wait_eng'; P['pb'] = k                   # PULLFIRST: price first comes $RETR from the best price
+            elif P['state'] == 'wait_eng' and PULLFIRST and k <= P['pb']: pass
             elif P['state'] == 'wait_eng' and k > P['tpb'] and eng(k): P['state'], P['eb'] = 'wait3', k
             elif P['state'] == 'wait3' and eng(k) and k > P['eb']: P['eb'] = k
             elif P['state'] == 'wait3' and k >= P['eb'] + 3 and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best'] and c[k] * x <= P['best'] - RETR:
@@ -53,7 +57,9 @@ for k in range(k0, k1 + 1):
         P['best'] = max(P['best'], h[k] if x == 1 else -l[k])
         if not P['on'] and not P['trades']: P['done'] = True
     maxopen_seen = max(maxopen_seen, openn())
+    SNAP[k] = [(P['n'], round(tr[0], 2), tr[2]) for P in plays for tr in P['trades']]  # WORSTDUMP
     EQ[k] = closed + sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
 EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(E, 0)) - E).max()
-print(f"RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
+kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
+print(f"PULLFIRST {int(PULLFIRST)} RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
       f" | net internal {closed:.0f} | biggest drop ${dd:.0f} | safe 1.5x ${dd*1.5:.0f}")
