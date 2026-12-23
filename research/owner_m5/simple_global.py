@@ -22,6 +22,8 @@ SWITCH=2 (owner 23 Dec: back AT the low the first entry came from, opposite engu
   Dec 4 switches; 16 Dec switches to SELL at 11:25 (owner's 2nd circle). KEEPOLD=1: 76 TP, floating -$341 (17 Dec: the new
   sells re-enter near the 16 Dec bottom and get stuck on the 17 Dec rally), drop $250 (safe $375).
 FROMLINE=1 (owner: $50 run measured from the line): with SWITCH=2 KEEPOLD=1 Dec: no SELL 2 at 3622.43, floating -$132, drop $100 (safe $151).
+RELOOK=1 (owner: after the $50 run, back at the line the first sign decides): Dec 2 revisit trades (1 Dec sell, 4 Dec buy), both won;
+  16-17 Dec: no engulfing + 3 at the line on the way back. Floating -$132, safe $151.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -60,6 +62,8 @@ SWITCH_MODE = int(os.environ.get('SWITCH', 0)); SWITCH = SWITCH_MODE > 0; KEEPOL
 switches = 0; sw_loss = 0; SWLOG = []
 FROMLINE = os.environ.get('FROMLINE') == '1'   # owner 23 Dec: the $50 run is measured from the LINE (the low/high the trade came from), not entry 1
 def REF(P): return P['base'] if (FROMLINE and P.get('base') is not None) else P['E1']
+RELOOK = os.environ.get('RELOOK') == '1'   # owner 23 Dec: after the $50 run, when price comes back to the line the first sign there decides (above = buy, below = sell)
+relooks_taken = []
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(zb=S[n - 1]['done'], n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
@@ -82,7 +86,25 @@ for k in range(k0, k1 + 1):
             continue
         up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
         eng = UP if x == 1 else DN
-        if P['on'] and (k > P['zend'] or (x == 1 and h[k] >= REF(P) + 50) or (x == -1 and l[k] <= REF(P) - 50)): P['on'] = False; P['pend'] = []; P['reent'] = []
+        if P['on'] and (k > P['zend'] or (x == 1 and h[k] >= REF(P) + 50) or (x == -1 and l[k] <= REF(P) - 50)):
+            if RELOOK and k <= P['zend'] and P.get('base') is not None: P['relook'] = P['base']; P['rleng'] = None; P['rltouch'] = False
+            P['on'] = False; P['pend'] = []; P['reent'] = []
+        if RELOOK and P.get('relook') is not None and not P.get('orphan'):
+            Lr = P['relook']
+            if k > P['zend']: P['relook'] = None
+            else:
+                touch = l[k] <= Lr + 1 and h[k] >= Lr - 1
+                if touch: P['rltouch'] = True
+                if P['rltouch'] and touch and (UP(k) and c[k] > Lr): P['rleng'] = (k, 1)
+                elif P['rltouch'] and touch and (DN(k) and c[k] < Lr): P['rleng'] = (k, -1)
+                elif P['rleng'] is not None and k >= P['rleng'][0] + 3:
+                    xx = P['rleng'][1]; col = (lambda j: c[j] > o[j]) if xx == 1 else (lambda j: c[j] < o[j])
+                    if col(k) and col(k - 1) and col(k - 2):
+                        if P['trades']: plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, relook=None, n=P['n'] + 2000))
+                        relooks_taken.append((str(ix[k])[:16], 'BUY' if xx == 1 else 'SELL', round(c[k], 2), round(Lr, 2)))
+                        x = xx; P['x'] = x; P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'
+                        P['oe'] = None; P['trades'] = []; P['reent'] = []; P['base'] = Lr; P['newbase'] = False; P['relook'] = None
+                        new_set(P, k, x, 'lead'); entries += 1; continue
         if SL:
             for tr in P['trades'][:]:
                 if (x == 1 and l[k] <= tr[0] - SL) or (x == -1 and h[k] >= tr[0] + SL):
@@ -138,7 +160,7 @@ for k in range(k0, k1 + 1):
                 else: skipped += 1
                 P['state'] = 'hold'
         P['best'] = max(P['best'], h[k] if x == 1 else -l[k])
-        if not P['on'] and not P['trades'] and not P['reent']: P['done'] = True
+        if not P['on'] and not P['trades'] and not P['reent'] and P.get('relook') is None: P['done'] = True
     maxopen_seen = max(maxopen_seen, openn())
     SNAP[k] = [(P['n'], round(tr[0], 2), tr[2]) for P in plays for tr in P['trades']]  # WORSTDUMP
     FLOAT[k] = sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
@@ -147,6 +169,7 @@ EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(
 kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
 print('max open floating loss $', round(-FLOAT.min()), 'at', ix[int(FLOAT.argmin())])
 print('switch log', SWLOG)
+print('line revisits taken', relooks_taken)
 print('switches', switches, '| trades closed at a loss by a switch', sw_loss)
 print('SL', SL, '| stops hit', stops, '| take profits', won, f'| win rate {won/(won+stops)*100:.0f}%' if won + stops else '')
 print(f"NLIM {NLIM} PULLFIRST {int(PULLFIRST)} RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
