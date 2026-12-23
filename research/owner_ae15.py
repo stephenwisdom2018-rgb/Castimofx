@@ -12,7 +12,8 @@ import picture_fresh as pf
 pf.HI, pf.LO = 70.0, 30.0
 
 def load():
-    df = pd.read_csv('data/XAUUSDb_M1_2025-12_2026-11.csv', sep='\t')
+    import os
+    df = pd.read_csv(os.environ.get('M1_FILE', 'data/XAUUSDb_M1_2025-12_2026-11.csv'), sep='\t')
     df.columns = [c.strip('<>').lower() for c in df.columns]
     df.index = pd.to_datetime(df.date + ' ' + df.time, format='%Y.%m.%d %H:%M:%S')
     return df
