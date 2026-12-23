@@ -18,6 +18,9 @@ SWITCH=1 (owner: in loss, opposite engulfing + 3 -> close all, trade the other w
   61 TP -> real win rate ~73%, floating -$93, drop $101, result ~1/2 of no switch.
 SWITCH=1 KEEPOLD=1 (switch, keep the old open trades, delete limits): Dec 23 switches, 85 TP / 0 loss closes, 3 still open,
   floating -$288, drop $190 (safe $284), result a bit above no switch.
+SWITCH=2 (owner 23 Dec: back AT the low the first entry came from, opposite engulfing + 3 opposite, 3rd close not the newest extreme):
+  Dec 4 switches; 16 Dec switches to SELL at 11:25 (owner's 2nd circle). KEEPOLD=1: 76 TP, floating -$341 (17 Dec: the new
+  sells re-enter near the 16 Dec bottom and get stuck on the 17 Dec rally), drop $250 (safe $375).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -37,6 +40,8 @@ def prev_sl(k, x, e):
     cand = [h[j] for j in PH if j + PIVN <= k and h[j] > e]
     return cand[-1] if cand else None
 def new_set(P, k, x, kind):
+    if kind == 'lead' and (P.get('base') is None or P.get('newbase')):          # base = the low the FIRST entry came from; kept for re-entries
+        w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else None
     P['trades'].append([e, e + 10 * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - 20 * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
@@ -50,11 +55,11 @@ def _side(rule, span):
 TRE = _side('4h', 50) if TREND == 'h4' else (_side('1h', 200) if TREND == 'h1' else None)
 PAUSE = float(os.environ.get('PAUSE', 0)); PAUSEALL = os.environ.get('PAUSEALL', '1') == '1'   # no new trades while |move over last 24 h| > PAUSE
 def paused(k): return PAUSE and k >= 288 and abs(c[k] - c[k - 288]) > PAUSE
-SWITCH = os.environ.get('SWITCH') == '1'; KEEPOLD = os.environ.get('KEEPOLD') == '1'  # owner: on a switch keep the open trades (delete only the limits)   # owner: while in loss, opposite engulfing + 3 opposite candles -> close all, trade the other way
-switches = 0; sw_loss = 0
+SWITCH_MODE = int(os.environ.get('SWITCH', 0)); SWITCH = SWITCH_MODE > 0; KEEPOLD = os.environ.get('KEEPOLD') == '1'  # owner: on a switch keep the open trades (delete only the limits)   # owner: while in loss, opposite engulfing + 3 opposite candles -> close all, trade the other way
+switches = 0; sw_loss = 0; SWLOG = []
 plays = []
 for _, r in T.iterrows():
-    n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
+    n = int(r.n); plays.append(dict(zb=S[n - 1]['done'], n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
                                     trades=[], pend=[], reent=[], oe=None, on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
 openn = lambda: sum(len(p['trades']) for p in plays)
 FLOAT = np.zeros(len(c)); SNAP = {}; closed = 0.0; EQ = np.zeros(len(c)); skipped = 0; entries = 0; won = 0; maxopen_seen = 0
@@ -70,7 +75,7 @@ for k in range(k0, k1 + 1):
                 if paused(k): P['done'] = True; skipped += 1; continue
                 if TRE is not None and TRE[k] == TRE[k] and (c[k] - TRE[k]) * x < 0: P['done'] = True; skipped += 1; continue
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x)
-                P['trades'] = []; new_set(P, k, x, 'lead'); entries += 1
+                P['wstart'] = P['zb']; P['newbase'] = True; P['trades'] = []; new_set(P, k, x, 'lead'); entries += 1
             continue
         up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
         eng = UP if x == 1 else DN
@@ -104,16 +109,19 @@ for k in range(k0, k1 + 1):
         if SWITCH and P['trades'] and k <= P['zend'] and not P.get('orphan'):
             oeng = DN if x == 1 else UP; ocol = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
             inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades'])
-            if oeng(k) and inloss: P['oe'] = k
-            elif P['oe'] is not None and k >= P['oe'] + 3 and ocol(k) and ocol(k - 1) and ocol(k - 2):
+            B = P.get('base'); atbase = B is not None and l[k] <= B + 1 and h[k] >= B - 1
+            # SWITCH=1: opposite engulfing anywhere while in loss; SWITCH=2 (owner 23 Dec): the engulfing is AT the low the buy came from
+            if oeng(k) and inloss and (SWITCH_MODE == 1 or atbase): P['oe'] = k
+            elif P['oe'] is not None and k >= P['oe'] + 3 and ocol(k) and ocol(k - 1) and ocol(k - 2) and \
+                    (SWITCH_MODE == 1 or ((c[k] > l[P['oe']:k].min()) if x == 1 else (c[k] < h[P['oe']:k].max()))):
                 if KEEPOLD:
                     plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, n=P['n'] + 1000))
                 else:
                     for tr in P['trades']:
                         pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
-                switches += 1; x = -x; P['x'] = x
+                SWLOG.append((str(ix[k])[:16], 'to SELL' if x == 1 else 'to BUY', round(c[k], 2), round(P['base'], 2))); switches += 1; x = -x; P['x'] = x
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
-                P['trades'] = []; P['reent'] = []; new_set(P, k, x, 'lead'); entries += 1
+                P['trades'] = []; P['reent'] = []; P['wstart'] = P['oe']; P['newbase'] = True; new_set(P, k, x, 'lead'); entries += 1
                 continue
         if P['on']:
             if P['state'] == 'wait_red' and k > P['tpb'] and (dn(k) if not PULLFIRST else ((l[k] <= P['best'] - RETR) if x == 1 else (-h[k] <= P['best'] - RETR))):
@@ -135,6 +143,7 @@ for k in range(k0, k1 + 1):
 EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(E, 0)) - E).max()
 kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
 print('max open floating loss $', round(-FLOAT.min()), 'at', ix[int(FLOAT.argmin())])
+print('switch log', SWLOG)
 print('switches', switches, '| trades closed at a loss by a switch', sw_loss)
 print('SL', SL, '| stops hit', stops, '| take profits', won, f'| win rate {won/(won+stops)*100:.0f}%' if won + stops else '')
 print(f"NLIM {NLIM} PULLFIRST {int(PULLFIRST)} RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
