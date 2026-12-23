@@ -20,6 +20,18 @@ with contextlib.redirect_stdout(io.StringIO()):
 T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP, ss.DN
 MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); REENT = os.environ.get('REENT', '1') == '1'; stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
 RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST') == '1'  # owner: engulfing only AFTER the $RETR pull back  # owner: re-entry only after a $RETR pull back from the best price
+PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing low (buy) / high (sell) known at entry
+PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
+def prev_sl(k, x, e):
+    if x == 1:
+        cand = [l[j] for j in PL if j + PIVN <= k and l[j] < e]
+        return cand[-1] if cand else None
+    cand = [h[j] for j in PH if j + PIVN <= k and h[j] > e]
+    return cand[-1] if cand else None
+def new_set(P, k, x, kind):
+    e = c[k]; sl = prev_sl(k, x, e) if PREVSL else None
+    P['trades'].append([e, e + 10 * x, kind, sl])
+    P['pend'] = [(p, sl) for p in [e - 20 * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
@@ -36,7 +48,7 @@ for k in range(k0, k1 + 1):
                 P['started'] = True
                 if openn() >= MAXOPEN: P['done'] = True; skipped += 1; continue
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x)
-                P['trades'] = [[c[k], c[k] + 10 * x, 'lead']]; P['pend'] = [c[k] - 20 * x * (i + 1) for i in range(NLIM)]; entries += 1
+                P['trades'] = []; new_set(P, k, x, 'lead'); entries += 1
             continue
         up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
         eng = UP if x == 1 else DN
@@ -48,12 +60,17 @@ for k in range(k0, k1 + 1):
                     if P['on'] and REENT: P['reent'].append([tr[0], tr[1], tr[2], k])
             for rr in P['reent'][:]:
                 if k > rr[3] and ((x == 1 and h[k] >= rr[0]) or (x == -1 and l[k] <= rr[0])):
-                    P['reent'].remove(rr); P['trades'].append(rr[:3]); entries += 1
-        for p in P['pend'][:]:
+                    P['reent'].remove(rr); P['trades'].append(rr[:3] + [None]); entries += 1
+        for pp in P['pend'][:]:
+            p, psl = pp
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
-                P['pend'].remove(p)
+                P['pend'].remove(pp)
                 if openn() >= MAXOPEN: skipped += 1; continue
-                P['trades'].append([p, p + (20 if P['trades'] else 10) * x, 'limit']); entries += 1
+                P['trades'].append([p, p + (20 if P['trades'] else 10) * x, 'limit', psl]); entries += 1
+        for tr in P['trades'][:]:
+            if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
+                P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1
+                P['pend'] = [q for q in P['pend'] if q[1] != tr[3]]
         for tr in P['trades'][:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
@@ -66,7 +83,7 @@ for k in range(k0, k1 + 1):
             elif P['state'] == 'wait3' and eng(k) and k > P['eb']: P['eb'] = k
             elif P['state'] == 'wait3' and k >= P['eb'] + 3 and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best'] and c[k] * x <= P['best'] - RETR:
                 if openn() < MAXOPEN:
-                    P['trades'].append([c[k], c[k] + 10 * x, 'lead']); P['pend'] = [c[k] - 20 * x * (i + 1) for i in range(NLIM)]; entries += 1
+                    new_set(P, k, x, 'lead'); entries += 1
                 else: skipped += 1
                 P['state'] = 'hold'
         P['best'] = max(P['best'], h[k] if x == 1 else -l[k])
