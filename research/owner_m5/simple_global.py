@@ -16,6 +16,8 @@ PAUSE 40/60/80 (no new trades while the 24 h move > X): fewer stuck trades (Oct 
   but trades opened BEFORE the big move still get stuck. Not a fix.
 SWITCH=1 (owner: in loss, opposite engulfing + 3 -> close all, trade the other way): Dec 23 switches (23 trades closed at a loss),
   61 TP -> real win rate ~73%, floating -$93, drop $101, result ~1/2 of no switch.
+SWITCH=1 KEEPOLD=1 (switch, keep the old open trades, delete limits): Dec 23 switches, 85 TP / 0 loss closes, 3 still open,
+  floating -$288, drop $190 (safe $284), result a bit above no switch.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -48,7 +50,7 @@ def _side(rule, span):
 TRE = _side('4h', 50) if TREND == 'h4' else (_side('1h', 200) if TREND == 'h1' else None)
 PAUSE = float(os.environ.get('PAUSE', 0)); PAUSEALL = os.environ.get('PAUSEALL', '1') == '1'   # no new trades while |move over last 24 h| > PAUSE
 def paused(k): return PAUSE and k >= 288 and abs(c[k] - c[k - 288]) > PAUSE
-SWITCH = os.environ.get('SWITCH') == '1'   # owner: while in loss, opposite engulfing + 3 opposite candles -> close all, trade the other way
+SWITCH = os.environ.get('SWITCH') == '1'; KEEPOLD = os.environ.get('KEEPOLD') == '1'  # owner: on a switch keep the open trades (delete only the limits)   # owner: while in loss, opposite engulfing + 3 opposite candles -> close all, trade the other way
 switches = 0; sw_loss = 0
 plays = []
 for _, r in T.iterrows():
@@ -99,13 +101,16 @@ for k in range(k0, k1 + 1):
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k
-        if SWITCH and P['trades'] and k <= P['zend']:
+        if SWITCH and P['trades'] and k <= P['zend'] and not P.get('orphan'):
             oeng = DN if x == 1 else UP; ocol = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
             inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades'])
             if oeng(k) and inloss: P['oe'] = k
             elif P['oe'] is not None and k >= P['oe'] + 3 and ocol(k) and ocol(k - 1) and ocol(k - 2):
-                for tr in P['trades']:
-                    pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
+                if KEEPOLD:
+                    plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, n=P['n'] + 1000))
+                else:
+                    for tr in P['trades']:
+                        pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
                 switches += 1; x = -x; P['x'] = x
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
                 P['trades'] = []; P['reent'] = []; new_set(P, k, x, 'lead'); entries += 1
