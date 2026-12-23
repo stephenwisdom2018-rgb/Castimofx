@@ -7,6 +7,7 @@ No new set while trades/limits of that side are live (no replacing). Opposite si
 Price $50 in our favour from the first entry of the side: play over (cancel limits). After all TPs: look for a new sign.
 At zone end: limits cancelled, open trades kept running to their TP (no stop) and are reported as 'stuck'.
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/plan_sim.py [--lead10]
+--sl60 = close all at $60 against the set's first entry. Leftover trades after the zone run on (5 days) to TP or stop.
 Dec 1-23: --lead10 gives one more clean play; plays with stuck trades unchanged (they hold trades in a loss, so the rule never applies)."""
 import sys; sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.path.insert(0, 'research/owner_m5')
 import structure1 as st, pandas as pd
@@ -16,6 +17,7 @@ UP = lambda k: c[k-1] < o[k-1] and c[k] > o[k] and o[k] <= c[k-1] and c[k] >= o[
 DN = lambda k: c[k-1] > o[k-1] and c[k] < o[k] and o[k] >= c[k-1] and c[k] <= o[k-1]
 S = st.find(b, '2026-12'); S.sort(key=lambda s: s['done'])
 LEAD10 = '--lead10' in sys.argv          # owner 23 Dec: a filled limit with NO other trade open (it leads) takes $10, not $20
+SL60 = '--sl60' in sys.argv              # owner 23 Dec: close ALL when price is $60 against the set's first entry
 log = []                                                   # one row per zone play
 
 
@@ -30,25 +32,36 @@ def sign_at(t, x, start, L, need_line):
 
 for n, s in enumerate(S):
     L = s['low'][1]; z0 = s['done']; z1 = S[n + 1]['done'] if n + 1 < len(S) else len(c) - 1
-    side = None; P0 = None; trades = []; limits = []; ev = dict(zone=ix[z0], sets=0, flips=0, tp=0, closed_loss=0, run50=False, stuck=0, first=None)
+    side = None; P0 = None; E1 = None; pnl = 0.0; trades = []; limits = []; ev = dict(sl=0, zone=ix[z0], sets=0, flips=0, tp=0, closed_loss=0, run50=False, stuck=0, first=None)
     last = z0
     for t in range(z0 + 3, z1 + 1):
         for lm in limits[:]:                                # fill limits
             if (side == 1 and l[t] <= lm[0]) or (side == -1 and h[t] >= lm[0]): trades.append([lm[0], lm[1] if (trades or not LEAD10) else lm[0] + 10 * side]); limits.remove(lm)
         for tr in trades[:]:                                # take profits
-            if (side == 1 and h[t] >= tr[1]) or (side == -1 and l[t] <= tr[1]): trades.remove(tr); ev['tp'] += 1
+            if (side == 1 and h[t] >= tr[1]) or (side == -1 and l[t] <= tr[1]): trades.remove(tr); ev['tp'] += 1; pnl += abs(tr[1] - tr[0]) - 0.2
+        if SL60 and trades and ((side == 1 and l[t] <= E1 - 60) or (side == -1 and h[t] >= E1 + 60)):
+            for tr in trades: pnl += (E1 - 60 * side - tr[0]) * side - 0.2
+            trades, limits = [], []; ev['sl'] += 1; side = None; P0 = None; continue
         if side and ((side == 1 and h[t] >= P0 + 50) or (side == -1 and l[t] <= P0 - 50)): ev['run50'] = True; limits = []; break
         for x in (1, -1):
             if not sign_at(t, x, last, L, ev['sets'] == 0 or side == -x): continue
             if side == x and (trades or limits): continue
             if side == -x:
-                for tr in trades: ev['closed_loss'] += ((c[t] - tr[0]) * side) < 0
+                for tr in trades: ev['closed_loss'] += ((c[t] - tr[0]) * side) < 0; pnl += (c[t] - tr[0]) * side - 0.2
                 trades, limits = [], []; ev['flips'] += 1; P0 = None
             side = x; P0 = c[t] if P0 is None else P0; ev['sets'] += 1; ev['first'] = ev['first'] or ('with break' if x == -s['d'] else 'come-back')
-            trades.append([c[t], c[t] + 10 * x]); limits = [[c[t] - 20 * x, c[t]], [c[t] - 40 * x, c[t] - 20 * x]]; last = t; break
-    ev['stuck'] = len(trades); log.append(ev)
+            E1 = c[t]; trades.append([c[t], c[t] + 10 * x]); limits = [[c[t] - 20 * x, c[t]], [c[t] - 40 * x, c[t] - 20 * x]]; last = t; break
+    left = len(trades); k = z1
+    while trades and k < min(len(c) - 1, z1 + 1440):
+        k += 1
+        for tr in trades[:]:
+            if SL60 and ((side == 1 and l[k] <= E1 - 60) or (side == -1 and h[k] >= E1 + 60)):
+                pnl += (E1 - 60 * side - tr[0]) * side - 0.2; trades.remove(tr); ev['sl'] += 1 if not trades else 0
+            elif (side == 1 and h[k] >= tr[1]) or (side == -1 and l[k] <= tr[1]): pnl += abs(tr[1] - tr[0]) - 0.2; trades.remove(tr)
+    ev['stuck'] = left; ev['open5d'] = len(trades); ev['pnl'] = pnl; log.append(ev)
 T = pd.DataFrame(log); P = T[T.sets > 0]
 print('zones', len(T), 'with a trade', len(P), '| first sign with break / come-back', P['first'].value_counts().to_dict())
 print('plays that ended clean (no stuck, no loss close)', ((P.stuck == 0) & (P.closed_loss == 0)).sum(), '| with a flip', (P.flips > 0).sum(),
       '| trades closed at a loss on a flip', P.closed_loss.sum(), '| plays leaving stuck trades', (P.stuck > 0).sum(), '| run $50', P.run50.sum())
+print('stops hit', P.sl.sum(), 'plays with a stop', (P.sl > 0).sum(), 'still open after 5 days', P.open5d.sum(), 'net (internal)', round(P.pnl.sum()))
 print('take profits', P.tp.sum(), 'sets', P.sets.sum(), 'trading days', P.zone.dt.date.nunique())
