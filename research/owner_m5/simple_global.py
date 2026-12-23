@@ -42,6 +42,8 @@ def _side(rule, span):
     e = e.shift(1).reindex(ix, method='ffill')                 # only CLOSED higher-timeframe candles
     return e.to_numpy()
 TRE = _side('4h', 50) if TREND == 'h4' else (_side('1h', 200) if TREND == 'h1' else None)
+PAUSE = float(os.environ.get('PAUSE', 0)); PAUSEALL = os.environ.get('PAUSEALL', '1') == '1'   # no new trades while |move over last 24 h| > PAUSE
+def paused(k): return PAUSE and k >= 288 and abs(c[k] - c[k - 288]) > PAUSE
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
@@ -57,6 +59,7 @@ for k in range(k0, k1 + 1):
             if k == P['t0']:
                 P['started'] = True
                 if openn() >= MAXOPEN: P['done'] = True; skipped += 1; continue
+                if paused(k): P['done'] = True; skipped += 1; continue
                 if TRE is not None and TRE[k] == TRE[k] and (c[k] - TRE[k]) * x < 0: P['done'] = True; skipped += 1; continue
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x)
                 P['trades'] = []; new_set(P, k, x, 'lead'); entries += 1
@@ -76,7 +79,7 @@ for k in range(k0, k1 + 1):
             p, psl = pp
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
-                if openn() >= MAXOPEN: skipped += 1; continue
+                if openn() >= MAXOPEN or (PAUSEALL and paused(k)): skipped += 1; continue
                 P['trades'].append([p, p + (20 if P['trades'] else 10) * x, 'limit', psl, k]); entries += 1
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
@@ -97,7 +100,7 @@ for k in range(k0, k1 + 1):
             elif P['state'] == 'wait_eng' and k > P['tpb'] and eng(k): P['state'], P['eb'] = 'wait3', k
             elif P['state'] == 'wait3' and eng(k) and k > P['eb']: P['eb'] = k
             elif P['state'] == 'wait3' and k >= P['eb'] + 3 and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best'] and c[k] * x <= P['best'] - RETR:
-                if openn() < MAXOPEN:
+                if openn() < MAXOPEN and not paused(k):
                     new_set(P, k, x, 'lead'); entries += 1
                 else: skipped += 1
                 P['state'] = 'hold'
