@@ -12,6 +12,8 @@ OCT 2026 (no stop, 2 limits): 99 entries, 95 TP, 4 never closed (buys at 4184-42
   max floating -$1,689 (30 Oct 21:45), drop $1,104 (safe ~$1,655). Dec: -$132 / $104.
 STOP STUDY Oct-Dec (23 Dec): no stop Oct/Nov/Dec drop $1,104/$4,151/$104 (stuck trades). Per-trade SL 60/80/100/150, time stop 24/48 h,
   close at next zone, H4/H1 trend filter: November loses with every stop; best = SL 60 ~ break-even over 3 months.
+PAUSE 40/60/80 (no new trades while the 24 h move > X): fewer stuck trades (Oct 4->2, Nov 8->5 at 60), floating about halved,
+  but trades opened BEFORE the big move still get stuck. Not a fix.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
