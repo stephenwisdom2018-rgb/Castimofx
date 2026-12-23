@@ -7,6 +7,7 @@ PULLFIRST=1 RETR=20 (owner 23 Dec: price first comes $20 below the best price, T
 RETR=20 (re-entry only after a $20 pull back from the best price): Dec drop $120 (no cap) / $105 (max 2), smaller result.
 SL=10 (stop $10 per trade, re-enter at the entry price when price comes back): Dec 45 stops / 53 TP (54%), max floating -$23,
   drop $135 (safe $203), result ~1/13 of no-stop.
+SL=40 REENT=0: Dec 10 stops / 58 TP (85%), floating -$59, drop $155, result ~1/3. REENT=1: 86%, drop $135.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -15,7 +16,7 @@ import contextlib, io, numpy as np
 with contextlib.redirect_stdout(io.StringIO()):
     import simple_signs as ss
 T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP, ss.DN
-MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
+MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); REENT = os.environ.get('REENT', '1') == '1'; stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
 RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST') == '1'  # owner: engulfing only AFTER the $RETR pull back  # owner: re-entry only after a $RETR pull back from the best price
 plays = []
 for _, r in T.iterrows():
@@ -42,7 +43,7 @@ for k in range(k0, k1 + 1):
             for tr in P['trades'][:]:
                 if (x == 1 and l[k] <= tr[0] - SL) or (x == -1 and h[k] >= tr[0] + SL):
                     P['trades'].remove(tr); closed += -SL - 0.2; stops += 1
-                    if P['on']: P['reent'].append([tr[0], tr[1], tr[2], k])
+                    if P['on'] and REENT: P['reent'].append([tr[0], tr[1], tr[2], k])
             for rr in P['reent'][:]:
                 if k > rr[3] and ((x == 1 and h[k] >= rr[0]) or (x == -1 and l[k] <= rr[0])):
                     P['reent'].remove(rr); P['trades'].append(rr[:3]); entries += 1
