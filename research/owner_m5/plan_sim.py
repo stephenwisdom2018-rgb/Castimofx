@@ -6,7 +6,8 @@ On a sign: trade 1 at market (TP $10) + limit $20 away (TP $20) + limit $40 away
 No new set while trades/limits of that side are live (no replacing). Opposite sign: close all at market, take the other side.
 Price $50 in our favour from the first entry of the side: play over (cancel limits). After all TPs: look for a new sign.
 At zone end: limits cancelled, open trades kept running to their TP (no stop) and are reported as 'stuck'.
-M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/plan_sim.py"""
+M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/plan_sim.py [--lead10]
+Dec 1-23: --lead10 gives one more clean play; plays with stuck trades unchanged (they hold trades in a loss, so the rule never applies)."""
 import sys; sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.path.insert(0, 'research/owner_m5')
 import structure1 as st, pandas as pd
 from owner_ae15 import load
@@ -14,6 +15,7 @@ b = st.m5(load()); ix = b.index; o, h, l, c = (b[k].to_numpy() for k in ('open',
 UP = lambda k: c[k-1] < o[k-1] and c[k] > o[k] and o[k] <= c[k-1] and c[k] >= o[k-1]
 DN = lambda k: c[k-1] > o[k-1] and c[k] < o[k] and o[k] >= c[k-1] and c[k] <= o[k-1]
 S = st.find(b, '2026-12'); S.sort(key=lambda s: s['done'])
+LEAD10 = '--lead10' in sys.argv          # owner 23 Dec: a filled limit with NO other trade open (it leads) takes $10, not $20
 log = []                                                   # one row per zone play
 
 
@@ -32,7 +34,7 @@ for n, s in enumerate(S):
     last = z0
     for t in range(z0 + 3, z1 + 1):
         for lm in limits[:]:                                # fill limits
-            if (side == 1 and l[t] <= lm[0]) or (side == -1 and h[t] >= lm[0]): trades.append([lm[0], lm[1]]); limits.remove(lm)
+            if (side == 1 and l[t] <= lm[0]) or (side == -1 and h[t] >= lm[0]): trades.append([lm[0], lm[1] if (trades or not LEAD10) else lm[0] + 10 * side]); limits.remove(lm)
         for tr in trades[:]:                                # take profits
             if (side == 1 and h[t] >= tr[1]) or (side == -1 and l[t] <= tr[1]): trades.remove(tr); ev['tp'] += 1
         if side and ((side == 1 and h[t] >= P0 + 50) or (side == -1 and l[t] <= P0 - 50)): ev['run50'] = True; limits = []; break
