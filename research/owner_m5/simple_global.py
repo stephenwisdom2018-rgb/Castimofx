@@ -2,6 +2,7 @@
 (MAXOPEN, default 2): a new entry or a limit that is reached while the account already holds MAXOPEN trades is skipped
 (limit deleted). Reports account result, biggest drop (closed + open, wick-worst) and safe balance at 0.01.
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv MAXOPEN=2 python research/owner_m5/simple_global.py [MONTH]
+RETR=20 (re-entry only after a $20 pull back from the best price): Dec drop $120 (no cap) / $105 (max 2), smaller result.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
 sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.path.insert(0, 'research/owner_m5')
@@ -9,7 +10,7 @@ import contextlib, io, numpy as np
 with contextlib.redirect_stdout(io.StringIO()):
     import simple_signs as ss
 T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP, ss.DN
-MAXOPEN = int(os.environ.get('MAXOPEN', 2))
+MAXOPEN = int(os.environ.get('MAXOPEN', 2)); RETR = float(os.environ.get('RETR', 0))  # owner: re-entry only after a $RETR pull back from the best price
 plays = []
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(n=n, x=int(r.x), t0=int(r.t), zend=S[n]['done'] if n < len(S) else len(c) - 1, started=False, done=False,
@@ -44,7 +45,7 @@ for k in range(k0, k1 + 1):
             if P['state'] == 'wait_red' and k > P['tpb'] and dn(k): P['state'] = 'wait_eng'
             elif P['state'] == 'wait_eng' and k > P['tpb'] and eng(k): P['state'], P['eb'] = 'wait3', k
             elif P['state'] == 'wait3' and eng(k) and k > P['eb']: P['eb'] = k
-            elif P['state'] == 'wait3' and k >= P['eb'] + 3 and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best']:
+            elif P['state'] == 'wait3' and k >= P['eb'] + 3 and up(k) and up(k - 1) and up(k - 2) and c[k] * x < P['best'] and c[k] * x <= P['best'] - RETR:
                 if openn() < MAXOPEN:
                     P['trades'].append([c[k], c[k] + 10 * x, 'lead']); P['pend'] = [c[k] - 20 * x, c[k] - 40 * x]; entries += 1
                 else: skipped += 1
@@ -54,5 +55,5 @@ for k in range(k0, k1 + 1):
     maxopen_seen = max(maxopen_seen, openn())
     EQ[k] = closed + sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
 EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(E, 0)) - E).max()
-print(f"MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
+print(f"RETR {RETR:.0f} MAXOPEN {MAXOPEN}: entries {entries} | won {won} | skipped (account full) {skipped} | still open {openn()} | most open at once {maxopen_seen}"
       f" | net internal {closed:.0f} | biggest drop ${dd:.0f} | safe 1.5x ${dd*1.5:.0f}")
