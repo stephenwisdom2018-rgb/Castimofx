@@ -9,6 +9,7 @@ At zone end: limits cancelled, open trades kept running to their TP (no stop) an
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/plan_sim.py [--lead10]
 --sl60 = close all at $60 against the set's first entry. Leftover trades after the zone run on (5 days) to TP or stop.
 SLD=45..100 MONTH=2026-10..12 (23 Dec): no fixed stop is good in all 3 months: Oct and Nov lose with every stop, Dec wins at 60-80; no stop leaves trades open for days.
+--flipany (23 Dec, SLD 50): flips 2-4x more often, many small losing closes, far fewer clean plays, fewer stops; Oct-Dec still loses (less than without it).
 Dec 1-23: --lead10 gives one more clean play; plays with stuck trades unchanged (they hold trades in a loss, so the rule never applies)."""
 import sys; sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.path.insert(0, 'research/owner_m5')
 import structure1 as st, pandas as pd
@@ -21,6 +22,7 @@ SLD = float(os.environ.get('SLD', 60)); MONTH = os.environ.get('MONTH', '2026-12
 S = st.find(b, MONTH); S.sort(key=lambda s: s['done'])
 LEAD10 = '--lead10' in sys.argv          # owner 23 Dec: a filled limit with NO other trade open (it leads) takes $10, not $20
 import os
+FLIPANY = '--flipany' in sys.argv        # owner 23 Dec: ANY opposite sign (not only at the line) closes the trades and flips
 SL60 = '--sl60' in sys.argv              # owner 23 Dec: close ALL when price is $60 against the set's first entry
 log = []                                                   # one row per zone play
 
@@ -48,7 +50,7 @@ for n, s in enumerate(S):
             trades, limits = [], []; ev['sl'] += 1; side = None; P0 = None; continue
         if side and ((side == 1 and h[t] >= P0 + 50) or (side == -1 and l[t] <= P0 - 50)): ev['run50'] = True; limits = []; break
         for x in (1, -1):
-            if not sign_at(t, x, last, L, ev['sets'] == 0 or side == -x): continue
+            if not sign_at(t, x, last, L, ev['sets'] == 0 or (side == -x and not FLIPANY)): continue
             if side == x and (trades or limits): continue
             if side == -x:
                 for tr in trades: ev['closed_loss'] += ((c[t] - tr[0]) * side) < 0; pnl += (c[t] - tr[0]) * side - 0.2
