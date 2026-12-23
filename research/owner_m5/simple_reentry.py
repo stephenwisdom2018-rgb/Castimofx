@@ -7,7 +7,7 @@ still open, else $10); old unfilled limits are deleted, filled trades keep their
 deleted) once price reaches entry 1 + $50, even if it comes back, or when the next structure breaks. No stop yet.
 M1_FILE=data/XAUUSDb_M1_2025-12_2026-12.csv python research/owner_m5/simple_reentry.py [MONTH]   (env SLD stop, GAP limit gap, NLIM limits)
 Dec 1-23 (23 Dec): default = smallest account drop ($104, safe $156). Stops $50-70 cut one play but RAISE the account drop to $202-243
-and lower the result; 1 limit or wider gaps do not reduce the drop.
+and lower the result; 1 limit or wider gaps do not reduce the drop. MAXOPEN=n: max open trades."""
 import sys; sys.argv = sys.argv[:2]
 sys.path.insert(0, '.'); sys.path.insert(0, 'research'); sys.path.insert(0, 'research/owner_m5')
 import contextlib, io, pandas as pd
@@ -15,7 +15,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     import simple_signs as ss
 T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP, ss.DN
 import numpy as np, os
-SLD = float(os.environ.get('SLD', 0)); GAP = float(os.environ.get('GAP', 20)); NLIM = int(os.environ.get('NLIM', 2))
+SLD = float(os.environ.get('SLD', 0)); GAP = float(os.environ.get('GAP', 20)); NLIM = int(os.environ.get('NLIM', 2)); MAXOPEN = int(os.environ.get('MAXOPEN', 99))  # owner: max open trades; a limit reached while full is deleted
 EQ = np.zeros(len(c) + 1)        # account equity change at 0.01: closed P&L + open P&L (wick-worst), all plays together
 res = []
 for _, r in T.iterrows():
@@ -29,6 +29,7 @@ for _, r in T.iterrows():
             zone_on = False; pend = []
         for p in pend[:]:
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
+                if len(trades) >= MAXOPEN: pend.remove(p); continue
                 tp = p + (GAP if trades else 10) * x          # behind an open trade: $20; leading: $10
                 trades.append([p, tp, 'limit']); pend.remove(p); fills += 1; marks.append((k, p, 'limit'))
         for tr in trades[:]:
@@ -48,7 +49,7 @@ for _, r in T.iterrows():
             if state == 'wait_red' and k > tp_bar and dn(k): state = 'wait_eng'
             elif state == 'wait_eng' and k > tp_bar and eng(k): state, eng_bar = 'wait3', k
             elif state == 'wait3' and eng(k) and k > eng_bar: eng_bar = k            # a newer engulfing restarts the count
-            elif state == 'wait3' and k >= eng_bar + 3 and up(k) and up(k - 1) and up(k - 2):
+            elif state == 'wait3' and k >= eng_bar + 3 and up(k) and up(k - 1) and up(k - 2) and len(trades) < MAXOPEN:
                 if c[k] * x < best:                                   # entry below the highest PRICE (wick) the play has reached
                     pend = []; trades.append([c[k], c[k] + 10 * x, 'lead']); pend = [c[k] - GAP * x * (i + 1) for i in range(NLIM)]
                     sets += 1; state = 'hold'; marks.append((k, c[k], f'entry {sets}'))
