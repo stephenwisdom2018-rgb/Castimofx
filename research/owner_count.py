@@ -19,6 +19,8 @@ import picture_fresh as pf
 from owner_ae15 import load
 pf.HI, pf.LO = 68.0, 32.0
 KEEP = False   # True = a zone is never used up (every formation inside it is a trade)
+OUTCOME = None # owner 23 Dec: f(setup) -> (exit minute, won). After a WINNING trade the zone's line moves to that
+               # trade's formation low (buy) / high (sell): the next trade from the zone must form below it.
 
 
 def cut_time(arr, t0, level):
@@ -70,6 +72,9 @@ def find(df, month):
         while zi < len(Z) and Z[zi]['t'] <= La[3]: live.append(Z[zi]); zi += 1
         d = 1 if Hs[0] == 'H' else -1
         a, H = d * La[1], d * Hs[1]
+        for z in live:
+            while z.get('move') and z['move'][0][0] <= Hs[3]:
+                z['lvl'] = min(z['lvl'], z['move'].pop(0)[1])
         zs = [z for z in live if z['d'] == d and H < z['lvl'] and a < z['lvl']]
         if not zs: continue
         t0 = Hs[3]
@@ -82,8 +87,13 @@ def find(df, month):
             lo5 = min(lo5, lo)
             if d * c[t] > H:
                 z = max(zs, key=lambda z: z['t'])
-                if ix[t].strftime('%Y-%m') == month:
-                    out.append(dict(d=d, z=z, a=(La[2], La[1]), H=(Hs[2], Hs[1]), five=d * lo5, buy=(t, c[t])))
+                rec = dict(d=d, z=z, lvl=d * z['lvl'], a=(La[2], La[1]), H=(Hs[2], Hs[1]), five=d * lo5, buy=(t, c[t]))
+                if ix[t].strftime('%Y-%m') == month: out.append(rec)
+                if OUTCOME is not None:
+                    te, won = OUTCOME(rec)
+                    if won:                                               # every open zone of this side moves below it
+                        for zz in live:
+                            if zz['d'] == d: zz.setdefault('move', []).append((te, a)); zz['move'].sort()
                 if not KEEP: live.remove(z)
                 break
     return out, Z
