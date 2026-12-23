@@ -30,20 +30,21 @@ def three(start, g, L, end):
     return None
 
 
-rows = []
-for m in ('2026-10', '2026-11', '2026-12'):
-    for s in st.find(b, m):
-        g = -s['d']                                   # direction of the break at step 5 (drawing breaks DOWN)
-        L = s['low'][1]; k = s['done']
-        eng = next((t for t in range(k, min(len(c), k + 7)) if l[t] <= L + 1 and h[t] >= L - 1 and (UP(t) if g == 1 else DN(t))), None)
-        if eng is not None:
-            rows.append(dict(kind='engulfing alone', when=ix[eng], ok=go(eng, g)))
-            t3 = three(eng + 1, g, L, min(len(c), eng + 25))
-            if t3 is not None: rows.append(dict(kind='engulfing + 3 candles', when=ix[t3], ok=go(t3, g)))
-        else:
-            t3 = three(k + 1, g, L, min(len(c), k + 31))
-            if t3 is not None: rows.append(dict(kind='3 candles, no engulfing', when=ix[t3], ok=go(t3, g)))
-t = pd.DataFrame(rows); t = t[t.ok.notna()]
-for kind, g in t.groupby('kind', sort=False):
-    print(f"{kind:26s} moved $10 first: {g.ok.mean()*100:.0f}% ({int(g.ok.sum())}/{len(g)})")
-print(t[t.kind == 'engulfing + 3 candles'].assign(when=lambda x: x.when.dt.strftime('%d %b %H:%M')).to_string(index=False))
+if __name__ == '__main__':
+  rows = []
+  for m in ('2026-10', '2026-11', '2026-12'):
+      for s in st.find(b, m):
+          g = -s['d']                                   # direction of the break at step 5 (drawing breaks DOWN)
+          L = s['low'][1]; k = s['done']
+          eng = next((t for t in range(k, min(len(c), k + 7)) if l[t] <= L + 1 and h[t] >= L - 1 and (UP(t) if g == 1 else DN(t))), None)
+          if eng is not None:
+              rows.append(dict(kind='engulfing alone', when=ix[eng], ok=go(eng, g)))
+              t3 = three(eng + 1, g, L, min(len(c), eng + 25))
+              if t3 is not None: rows.append(dict(kind='engulfing + 3 candles', when=ix[t3], ok=go(t3, g)))
+          else:
+              t3 = three(k + 1, g, L, min(len(c), k + 31))
+              if t3 is not None: rows.append(dict(kind='3 candles, no engulfing', when=ix[t3], ok=go(t3, g)))
+  t = pd.DataFrame(rows); t = t[t.ok.notna()]
+  for kind, g in t.groupby('kind', sort=False):
+      print(f"{kind:26s} moved $10 first: {g.ok.mean()*100:.0f}% ({int(g.ok.sum())}/{len(g)})")
+  print(t[t.kind == 'engulfing + 3 candles'].assign(when=lambda x: x.when.dt.strftime('%d %b %H:%M')).to_string(index=False))
