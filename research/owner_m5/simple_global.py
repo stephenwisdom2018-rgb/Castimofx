@@ -111,6 +111,9 @@ LINE FLIP (owner 24 Dec "when price flips the line it often looks for the opposi
   Dec 78% vs 67%, Oct 79% vs 62%, Nov 54% vs 67%, Mar 69% vs 70%. One trade TP $10 stop $20: reversals +74/+182/-146/-5 = +105; continuations +2.
 AGAINST FIRST (24 Dec): how far price goes against before +$10 (241 signals Dec/Oct/Nov/Mar): <$2 19%, $2-5 14%, $5-10 17%,
   $10-20 18%, $20-40 11%, $40+ or never 20%. Most trades go against first; Nov worst (29% $40+).
+DEEP=10 (owner 24 Dec): no entry at the signal; 3 limits at -$10/-$20/-$30, TP $20 each, shared stop $30 from the 1st limit; opposite confirm = opposite
+  limit $10 away, old side closed only when it fills; after a stop re-enter on any 3 candles. Dec/Oct/Nov/Mar: TPs x2 after stop +164/+231/-364/+7 = +38
+  (drop $650); same TPs +172/+231/-364/-145 = -106.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -142,6 +145,7 @@ def prev_sl(k, x, e):
 NIGHT = os.environ.get('NIGHT') == '1'; HRS = ix.hour   # owner 24 Dec: no new trades 20:00-08:00 (server); a skipped entry is taken later only at a better price
 def night(k): return NIGHT and (HRS[k] >= 20 or HRS[k] < 8)
 late_taken = [0]; late_skipped = [0]
+DEEP = float(os.environ.get('DEEP', 0))
 STOPMODE = os.environ.get('STOPMODE', '')    # owner 24 Dec: where to put the stop. ext<N>: beyond the extreme of the last N bars +$2;
 STOPPAR = float(os.environ.get('STOPPAR', 0))   # atr: STOPPAR x ATR(14); line: STOPPAR beyond the zone line. Min $5, max $60 from entry.
 _tr = np.maximum(h[1:] - l[1:], np.maximum(abs(h[1:] - c[:-1]), abs(l[1:] - c[:-1]))); ATR = np.r_[0, _pd.Series(_tr).ewm(alpha=1/14, adjust=False).mean().to_numpy()] if False else None
@@ -161,7 +165,10 @@ def new_set(P, k, x, kind):
         P['late'] = (c[k], x); late_skipped[0] += 1; return
     if STOPMODE:
         P['stp_set'] = set_stop(P, k, x, e)
-    P['recover'] = None; P['armed'] = False; M = P.get('mult', 1); P['se1'] = e; SETLOG.append((k, P['n'], x, M))
+    P['recover'] = None; P['armed'] = False; M = P.get('mult', 1); SETLOG.append((k, P['n'], x, M))
+    if DEEP and kind == 'lead':      # owner 24 Dec: no entry at the signal; 3 limits from $DEEP away, $GAP apart, shared stop C50 from the 1st
+        e = e - DEEP * x; P['se1'] = e; P['pend'] = [(e - GAP * x * i, None) for i in range(3)]; P['deep_lead'] = e; return
+    P['se1'] = e
     P['trades'].append([e, e + TPB * M * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if (sl is None or (p - sl) * x > 0) and (not STOPMODE or P.get('stp_set') is None or (p - P['stp_set']) * x > 0)]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
@@ -245,11 +252,21 @@ for k in range(k0, k1 + 1):
             for rr in P['reent'][:]:
                 if k > rr[3] and ((x == 1 and h[k] >= rr[0]) or (x == -1 and l[k] <= rr[0])):
                     P['reent'].remove(rr); P['trades'].append(rr[:3] + [None, k]); entries += 1
+        if DEEP and P.get('opp') is not None and ((x == 1 and h[k] >= P['opp']) or (x == -1 and l[k] <= P['opp'])):
+            op = P['opp']; P['opp'] = None
+            for tr in P['trades']:
+                pl = (op - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0; TLOG.append((tr[4], k, pl, 'switch'))
+            SWLOG.append((str(ix[k])[:16], 'to SELL' if x == 1 else 'to BUY', round(op, 2), round(P['base'] or 0, 2))); switches += 1; x = -x; P['x'] = x
+            P['mult'] = 1; P['se1'] = op; P['deep_lead'] = None; P['trades'] = [[op, op + TPB * x, 'lead', None, k]]; entries += 1
+            P['pend'] = [(op - GAP * x * i, None) for i in (1, 2)]; P['reent'] = []; P['on'] = True; P['state'] = 'hold'; P['recover'] = None
+            P['E1'] = op; P['best'] = h[k] if x == 1 else -l[k]
         for pp in P['pend'][:]:
             p, psl = pp
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
                 if openn() >= MAXOPEN or (PAUSEALL and paused(k)): skipped += 1; continue
+                if DEEP and P.get('deep_lead') is not None and abs(p - P['deep_lead']) < 1e-9:
+                    P['trades'].append([p, p + TPB * P.get('mult', 1) * x, 'lead', psl, k]); entries += 1; continue
                 P['trades'].append([p, p + (LTP if LTP else (2 * TPB if P['trades'] else TPB)) * P.get('mult', 1) * x, 'limit', psl, k]); entries += 1
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
@@ -302,13 +319,16 @@ for k in range(k0, k1 + 1):
             if oeng(k) and inloss and (SWITCH_MODE == 1 or (SWITCH_MODE == 2 and atbase) or (SWITCH_MODE in (3, 4) and other)): P['oe'] = k
             elif P['oe'] is not None and k >= P['oe'] + ss.ENGOFF and ocol(k) and ocol(k - 1) and ocol(k - 2) and \
                     (SWITCH_MODE != 2 or ((c[k] > l[P['oe']:k].min()) if x == 1 else (c[k] < h[P['oe']:k].max()))):
-                if KEEPOLD:
+                if DEEP:
+                    P['opp'] = c[k] + DEEP * x; P['oe'] = None      # opposite sell (for buys) waits $DEEP above; old side closes only when it fills
+                elif KEEPOLD:
                     plays.append(dict(P, trades=P['trades'], pend=[], reent=[], on=False, started=True, done=False, oe=None, orphan=True, n=P['n'] + 1000))
                 else:
                     for tr in P['trades']:
                         pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
                         TLOG.append((tr[4], k, pl, 'switch'))
                     if REIN == 'all' and not P.get('rein'): REQ.extend([tr[0], tr[1], x, k, P] for tr in P['trades'] if (c[k] - tr[0]) * x < 0)
+                if DEEP: continue
                 SWLOG.append((str(ix[k])[:16], 'to SELL' if x == 1 else 'to BUY', round(c[k], 2), round(P['base'], 2))); switches += 1; x = -x; P['x'] = x
                 oe_bar = P['oe']; P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
                 P['trades'] = []; P['reent'] = []; P['wstart'] = oe_bar; P['newbase'] = False; new_set(P, k, x, 'lead'); entries += 1
