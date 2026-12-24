@@ -28,3 +28,6 @@ for name, engs in (('all (Ladder B full)', ['main', 'legs', 'g3', 'chain', 'm5']
 #   (4) max-5 cap applied on a fixed list: 545 trades skipped but their re-entries still counted. (5) closed trades only:
 #   floating not in lowest/blown. (6) 3-green has no stop cap: losses to -$107 at 0.01 (4 over $50). Worst case
 #   (no copies + spread) +$9,644, drop $444, 12/12 green.
+# MIDNIGHT CLOSE (24 Dec, owner idea; research/mix_list_mid.py, no legs, max 5): every trade closed at the last bar of
+#   its day -> 2026 +$7,466 (normal +$11,509), drop $378, worst day -$143, PF 1.41, 12/12 green (Sep +$143).
+#   Fresh $300/month: 0 blown (Aug lowest $47); any-day $300: 8/253 blown.

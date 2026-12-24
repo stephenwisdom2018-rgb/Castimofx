@@ -35,7 +35,12 @@ def find_entry(fi, d, start, end, cap):
                 return u, entry, risk
     return None
 
+INFO = []   # (entry time, exit time, d, entry) of every run_trade, for the midnight-close test
+
 def run_trade(fi, d, u, entry, risk, tgt):
+    r = _run_trade(fi, d, u, entry, risk, tgt); df = RV.prep[fi][0]; INFO.append((df.index[u], df.index[r[0]], d, entry)); return r
+
+def _run_trade(fi, d, u, entry, risk, tgt):
     df, sp = RV.prep[fi][0], RV.prep[fi][1]; h, l = df.high.to_numpy(), df.low.to_numpy(); n = len(h)
     stop = entry - d * risk
     for w in range(u, n):

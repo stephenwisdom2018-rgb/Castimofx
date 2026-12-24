@@ -42,6 +42,8 @@ for df, sp, *_ in R.prep:
         dn[k] = c[a] < o[a] and c[b] < o[b] and c[e] < o[e] and c[b] < c[a] and c[e] < c[b] and max(c[a], c[b], c[e]) < min(ma[a], ma[b], ma[e])
     ARR.append((o, h, l, c, sp, df.index, up, dn))
 
+INFO = []   # (entry time, exit time, d, entry) of every re-entry, for the midnight-close test
+
 def reentries(trades, max_n, tgt_mode, hours=24, with_exit=False):
     out = []
     for t, p, fi, d, e, T, ex in trades:
@@ -62,6 +64,7 @@ def reentries(trades, max_n, tgt_mode, hours=24, with_exit=False):
                 if (l[v] <= stop) if d == 1 else (h[v] + sp[v] >= stop): res = -risk; break
                 if (h[v] >= tgt) if d == 1 else (l[v] + sp[v] <= tgt): res = abs(tgt - ent); break
             if res is None: break
+            INFO.append((idx[u], idx[v], d, ent))
             out.append((idx[u], res, idx[v]) if with_exit else (idx[u], res)); k += 1
             if res > 0: break
             j = v
