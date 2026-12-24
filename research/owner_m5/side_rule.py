@@ -34,12 +34,13 @@ for k in range(k0, len(c)):
     if z != cur: cur = z; eb = {1: None, -1: None}
     L = z[0]
     for x in (1, -1):
-        if eng(k, x): eb[x] = (k, (h[k] >= L and l[k] <= L))
-        elif eb[x] and tr is None and k >= eb[x][0] + (2 if eb[x][1] else 3) and col(k, x) and col(k - 1, x) and col(k - 2, x) \
-                and ((c[k] > L) if x == 1 else (c[k] < L)):
+        # owner 24 Dec: the ENGULFING decides: above the line (or touching it) a green one, below (or touching) a red one
+        if eng(k, x) and ((h[k] >= L) if x == 1 else (l[k] <= L)): eb[x] = (k, (h[k] >= L and l[k] <= L))
+        elif eb[x] and tr is None and k >= eb[x][0] + (2 if eb[x][1] else 3) and col(k, x) and col(k - 1, x) and col(k - 2, x):
             tr = (c[k], x, ix[k]); eb[x] = None; LOG_L = L
     EQ.append(eq)
 E_ = np.array(EQ); dd = (np.maximum.accumulate(np.maximum(E_, 0)) - E_).max() if len(E_) else 0
 for t0, x, e, r in LOG: print(f"{t0:%d %H:%M} {'BUY ' if x == 1 else 'SELL'} {e:.2f} {r}")
 w = sum(r == 'TP' for *_, r in LOG); print(f"RES {M0:%b}: {eq:+.0f} trades {len(LOG)} TP {w} stop {len(LOG) - w} drop ${dd:.0f}")
 # 24 Dec Dec 1-23: +93, 134 trades, 73 TP / 61 stop, drop $75 (TP10 SL10, one at a time). 23 Dec 08:35 buy not taken (price under that zone's line).
+# v2 (engulfing position decides, 3rd close anywhere): Dec +75, 124 trades, 67 TP / 57 stop, drop $64.
