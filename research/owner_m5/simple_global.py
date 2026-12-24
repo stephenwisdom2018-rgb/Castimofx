@@ -74,6 +74,9 @@ DEC PLAN (SWFREE=2) + C50: 50 -> Oct/Nov/Dec/Mar +61/-536/+319/-34 = -190 (worst
   Math: TP $10 vs a $50 loss needs ~5 wins per loss; November gives ~2. No stop fixes November; the entries lose there.
 BETP=1 (owner 24 Dec: once a limit opens, or an opposite trade is open, all trades TP at the 1st entry) + C50=50 MULT=1:
   Oct/Nov/Dec/Mar +62/-449/+257/-106 = -236 (without: +51/-496/+319/-64 = -190). Nov loses a bit less, Dec/Mar less profit.
+OWNER 24 Dec: $10 spacing, 3 trades, stop $30 from entry, TPs 10/20/20, after a stop same strategy with TPs x2, switch closes
+  (C50=30 GAP=10 LTP=20 MULT=2 SWFREE=2): Dec 13 stops (28 trades; 7 of 13 came back to entry+$10 within a day), 22 switch
+  losses, floating -$61, drop $229 (safe $343), net ~+$5 (vs +$620 for the Dec plan).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
