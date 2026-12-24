@@ -116,6 +116,7 @@ DEEP=10 (owner 24 Dec): no entry at the signal; 3 limits at -$10/-$20/-$30, TP $
   (drop $650); same TPs +172/+231/-364/-145 = -106.
 DEEP=20 (owner 24 Dec: 1st entry $20 away, limits -$30/-$40, opposite limit also $20 away): same TPs +83/+227/-197/+458 = +571 (drop $482,
   safe ~$723) BEST SO FAR; TPs x2 after stop +41/+227/-285/+380 = +363.
+DEEP 30/40/50 same TPs: +52/+67/-63/+377 = +433 (drop $399); -22/+19/-167/+265 = +95; -82/-61/-175/+24 = -294. x2: 30 +370, 40 +98.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
