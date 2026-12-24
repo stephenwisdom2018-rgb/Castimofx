@@ -113,6 +113,14 @@ def REF(P): return P['base'] if (FROMLINE and P.get('base') is not None) else P[
 RELOOK = os.environ.get('RELOOK') == '1'; TOL = float(os.environ.get('TOL', 2))   # owner 23 Dec: after the $50 run, when price comes back to the line the first sign there decides (above = buy, below = sell)
 relooks_taken = []
 plays = []
+NOREV = os.environ.get('NOREV', '')    # 'all' = no reversal first entries (cheat test when used only in crash months); a number X = live rule:
+REVMOVE = float(NOREV) if NOREV.replace('.', '').isdigit() else 0   # skip a reversal when price moved > X against it in the last 24 h
+def _rev_ok(r):
+    if not str(r.kind).endswith('reversal'): return True
+    if NOREV == 'all': return False
+    if REVMOVE: t = int(r.t); return not (t >= 288 and (c[t] - c[t - 288]) * r.x < -REVMOVE)
+    return True
+T = T[[_rev_ok(r) for _, r in T.iterrows()]]
 for _, r in T.iterrows():
     n = int(r.n); plays.append(dict(L=float(r.L), zb=int(r.z0), n=n, x=int(r.x), t0=int(r.t), zend=int(r.z1), started=False, done=False,
                                     trades=[], pend=[], reent=[], oe=None, on=True, state='hold', tpb=None, eb=None, best=None, E1=None))
