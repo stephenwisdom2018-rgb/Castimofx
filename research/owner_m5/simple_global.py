@@ -96,6 +96,9 @@ OWNER 24 Dec: 2 trades $10 apart, stop $20 (C50=20 NLIM=1 GAP=10 LTP=20 RECOVER 
   +240/-76/-457/+43 = -250 (drop $506, win 43-58%); same TPs +200/-188/-290/-1 = -279 (drop $430).
 STOPFLIP (owner 24 Dec: after a stop trade the opposite way) on the 2-trade $20-stop plan, Dec/Oct/Nov/Mar: same way -250;
   opposite after 3 candles +74/-185/-266/-238 = -615; opposite at once +16/-723/-100/+240 = -567 (Oct drop $1,054).
+HEDGE (owner 24 Dec: at the stop level hold the trades and open the opposite on engulfing + 3, SWITCH=4 KEEPOLD=1, no close):
+  2 trades $10, level $20: Dec +$887 / Oct -$882 / Nov -$3,147 / Mar -$2,168, 11-12 trades stuck, floating up to -$8,586.
+  3 trades $20, level $50: +$670 / -$960 / -$2,196 / -$1,422, floating up to -$6,400. Both sides end up stuck.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -114,7 +117,7 @@ SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') 
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
 be = [0]; SETLOG = []; TLOG = []
-STOPFLIP = int(os.environ.get('STOPFLIP', 0)); REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
+HEDGE = float(os.environ.get('HEDGE', 0)); STOPFLIP = int(os.environ.get('STOPFLIP', 0)); REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
 RECOVER = os.environ.get('RECOVER') == '1'; RECANY = os.environ.get('RECANY') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
@@ -133,7 +136,7 @@ def new_set(P, k, x, kind):
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
     if kind == 'lead' and night(k):
         P['late'] = (c[k], x); late_skipped[0] += 1; return
-    P['recover'] = None; M = P.get('mult', 1); P['se1'] = e; SETLOG.append((k, P['n'], x, M))
+    P['recover'] = None; P['armed'] = False; M = P.get('mult', 1); P['se1'] = e; SETLOG.append((k, P['n'], x, M))
     P['trades'].append([e, e + TPB * M * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
@@ -264,7 +267,9 @@ for k in range(k0, k1 + 1):
             # SWITCH=1: opposite engulfing anywhere while in loss; SWITCH=2 (owner 23 Dec): the engulfing is AT the low the buy came from
             # SWITCH=3 (owner 23 Dec): the opposite sign forms on the OTHER side of the zone line (buy above a sell zone's line)
             other = (c[k] < P['L']) if x == 1 else (c[k] > P['L'])
-            if oeng(k) and inloss and (SWITCH_MODE == 1 or (SWITCH_MODE == 2 and atbase) or (SWITCH_MODE == 3 and other)): P['oe'] = k
+            if HEDGE and P.get('se1') is not None and ((x == 1 and l[k] <= P['se1'] - HEDGE) or (x == -1 and h[k] >= P['se1'] + HEDGE)): P['armed'] = True
+            if SWITCH_MODE == 4: other = bool(P.get('armed')); inloss = True     # owner 24 Dec: at the stop level hold, look for the opposite trade
+            if oeng(k) and inloss and (SWITCH_MODE == 1 or (SWITCH_MODE == 2 and atbase) or (SWITCH_MODE in (3, 4) and other)): P['oe'] = k
             elif P['oe'] is not None and k >= P['oe'] + ss.ENGOFF and ocol(k) and ocol(k - 1) and ocol(k - 2) and \
                     (SWITCH_MODE != 2 or ((c[k] > l[P['oe']:k].min()) if x == 1 else (c[k] < h[P['oe']:k].max()))):
                 if KEEPOLD:
