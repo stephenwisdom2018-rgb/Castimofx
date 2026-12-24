@@ -70,3 +70,4 @@ print(f"RES {M0:%b}: month end {EQ[kend]:+.0f} closed {sum(1 for *_, r, p in LOG
 # v3 (24 Dec): + 2 pending limits $20 apart, no stop, old TP rule: Dec +686 (57 TPs, 0 losses closed, 1 open at data end), max floating -$238; with close on opposite confirm +75.
 
 i_ = int(np.argmin(FL)); kk, tt, zs = FLK[i_]; print('MAXFLOAT', ix[kk], round(FL[i_]), tt, 'stop', zs)
+# 24 Dec: entries up to $10 from the line (MAXD=10) + 3 positions $10 apart + shared $30 stop: Oct +871 (84 TP, 12 stopped, drop $110, max floating -$57); all entries +26.
