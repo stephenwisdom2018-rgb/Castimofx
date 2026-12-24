@@ -15,6 +15,7 @@ DN = lambda k: c[k] < o[k] and h[k] >= h[k-1] and l[k] <= l[k-1]
 month = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1][:2] == '20' else '2026-12'
 S = st.find(b, month); S.sort(key=lambda s: s['done']); out = []
 import os as _os
+REVSTRICT = _os.environ.get('REVSTRICT') == '1'   # owner 24 Dec: reversal = engulfing, then 3 candles AFTER it, all closing past the line
 ENGOFF = 2 if _os.environ.get('ENGCOUNT') == '1' else 3   # owner 23 Dec: the engulfing counts as the 1st of the 3 candles
 
 
@@ -26,8 +27,11 @@ def signal(g, kind, L, z0, z1):
     else: where = (lambda j: l[j] <= L + 1) if g == 1 else (lambda j: h[j] >= L - 1)
     for e in range(z0, z1):
         if eng(e) and where(e):
-            for t in range(e + ENGOFF, z1 + 1):
-                if col(t) and col(t - 1) and col(t - 2): return e, t, x
+            off = 3 if (REVSTRICT and kind == 'reversal') else ENGOFF
+            for t in range(e + off, z1 + 1):
+                if col(t) and col(t - 1) and col(t - 2):
+                    if REVSTRICT and kind == 'reversal' and not all((c[j] > L) if x == 1 else (c[j] < L) for j in (t - 2, t - 1, t)): continue
+                    return e, t, x
             return None
     return None
 

@@ -101,6 +101,8 @@ HEDGE (owner 24 Dec: at the stop level hold the trades and open the opposite on 
   3 trades $20, level $50: +$670 / -$960 / -$2,196 / -$1,422, floating up to -$6,400. Both sides end up stuck.
 LINE HEDGE (owner 24 Dec: price back across the zone line = look for the reversal, open it and HOLD the old trades; SWITCH=3 KEEPOLD=1)
   2 trades $10: with $20 stop +287/+96/-540/+48 = -109 (drop $589, win 44-61%); no stop +995/-1364/-2929/-1942 (13-15 stuck).
+REVSTRICT=1 (reversal: engulfing then 3 candles AFTER it, all closing past the line) on the line-hedge $20-stop plan:
+  Dec/Oct/Nov/Mar +173/+130/-527/-99 = -323 (vs -109); fewer reversals (23-35 vs 29-47) but no better.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
