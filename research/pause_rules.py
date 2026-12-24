@@ -52,3 +52,6 @@ for name, r in RULES.items():
 # RESULTS 24 Dec (2026 only, 0.01): best = DAY LOSS -$100 PAUSE (+$11,463, drop 380, worst day -148, $300 blown 5/253)
 #   and DAY -$100 + WEEK -$200 PAUSE (+$10,917, drop 413, $300 blown 1/253, $100 blown 72 vs 100). Profit pauses: no effect.
 #   Loss-streak pauses: worse ($300 blown 16-31). Lot-scaled: limits are per 0.01 lot.
+# $300 CLIENT VERSION (24 Dec, owner: "who has $1,000?"): MAIN + CHAIN only, max 3 open, both from any balance:
+#   2026 +$7,243 at 0.01, drop $264, worst day -$136, worst week -$107, 12/12 green. Any-day starts: $300 1/250 blown,
+#   $200 10, $100 58. Fresh $300/month: 0 blown, every month ends above $300 (Sep low $61). Max 5 open: +$8,629, $300 3 blown.
