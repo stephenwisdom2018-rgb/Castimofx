@@ -49,3 +49,13 @@ print(f"RAPID SL {SL} TP {TP} TRAIL {TRAIL} | end {eq:.0f} trades {nwin + nloss}
 # 24 Dec results Dec/Oct/Nov/Mar at 0.01. No switch: SL8 TP15 +184/+280/-82/-540 = -158 (best). With switch (SW=1):
 #   SL5 TP10 -873; SL5 TP15 -271; SL8 TP15 +125/+125/-129/+183 = +304 (drop $786); SL10 TP20 +194/+198/-143/+1223 = +1,472 (drop $791).
 #   March = 1,800-3,000 trades (huge 5-minute candles), so it depends on cheap fills there.
+import pandas as _pd
+prev = 0.0
+for me in _pd.date_range(ix[k0].normalize(), ix[k1], freq='ME'):
+    kk = min(int(ix.searchsorted(me + _pd.Timedelta('23:59:00'), side='right')) - 1, k1)
+    seg = EQ[max(k0, int(ix.searchsorted(me.replace(day=1)))):kk + 1]
+    print(f"MONTH {me:%Y-%m} {EQ[kk] - prev:+.0f} trades_dd ${(np.maximum.accumulate(seg) - seg).max():.0f}"); prev = EQ[kk]
+print(f"MONTH last {EQ[k1] - prev:+.0f}")
+# CORRECTION 24 Dec: the month runs above ran to the END of the data (not the month end), so they were cumulative. One run from Jan,
+#   SL10 TP20 + switch, per month: +93/-158/+347/-148/-219/+191/+205/-523/-29/+272/+388/Dec +127 = 2026 +$541, 2,292 trades
+#   (~9/day), win 35%, biggest drop $823 (safe ~$1,235). 6 green / 6 red months.
