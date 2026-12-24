@@ -94,6 +94,8 @@ TIME CLOSE (TSTOP hours, no-stop $20 plan) Dec/Oct/Nov/Mar = total (worst drop):
   TSTOP=3: +215/-71/-443/+206 = -93 ($518); 2h+NIGHT -683; 4h+NIGHT -772; 3h + $50 close -223. No version is positive over the 4 months.
 OWNER 24 Dec: 2 trades $10 apart, stop $20 (C50=20 NLIM=1 GAP=10 LTP=20 RECOVER RECANY): Dec/Oct/Nov/Mar TPs x2 after a stop
   +240/-76/-457/+43 = -250 (drop $506, win 43-58%); same TPs +200/-188/-290/-1 = -279 (drop $430).
+STOPFLIP (owner 24 Dec: after a stop trade the opposite way) on the 2-trade $20-stop plan, Dec/Oct/Nov/Mar: same way -250;
+  opposite after 3 candles +74/-185/-266/-238 = -615; opposite at once +16/-723/-100/+240 = -567 (Oct drop $1,054).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -112,7 +114,7 @@ SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') 
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
 be = [0]; SETLOG = []; TLOG = []
-REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
+STOPFLIP = int(os.environ.get('STOPFLIP', 0)); REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
 RECOVER = os.environ.get('RECOVER') == '1'; RECANY = os.environ.get('RECANY') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
@@ -236,6 +238,9 @@ for k in range(k0, k1 + 1):
             c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades']), P['n']))
             P['trades'] = []; P['pend'] = []; P['mult'] = MULT; P['state'], P['tpb'] = 'wait_red', k
             if RECOVER and not P.get('orphan'): P['recover'] = k; P['on'] = True
+            if STOPFLIP and not P.get('orphan'):          # owner 24 Dec: price back at the stop = likely the other way -> trade the opposite
+                x = -x; P['x'] = x; P['best'] = h[k] if x == 1 else -l[k]; P['E1'] = c[k]; P['recover'] = k; P['on'] = True
+                if STOPFLIP == 2: new_set(P, k, x, 'lead'); entries += 1; P['state'] = 'hold'
         if BETP and P['trades'] and P.get('se1') is not None:
             # owner 24 Dec: a limit opened (2+ trades) or an opposite trade is open on the account -> all trades TP at the 1st entry
             opp = any(Q['x'] != x and Q['trades'] for Q in plays if Q is not P)
