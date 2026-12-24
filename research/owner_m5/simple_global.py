@@ -61,6 +61,10 @@ STOP DISTANCE (C50=X, keep + flip, TP 10) month ends Oct/Nov/Dec/Mar, total, wor
   100: +553/-1524/+702/+129 = -140 ($1,619); 150: +103/-2570/+694/-61 = -1,834 ($2,798). November loses at every stop.
 SWFREE=1 (switch even with no open trade): only 2-4 more switches a month; totals Oct/Nov/Dec/Mar SL50 +413/-655/+263/-12 = +9,
   SL60 +423/-765/+353/+158 = +169 (vs +239 without). November still loses.
+DEC CHECK 24 Dec (OBS=1): in the December plan only 16 opposite confirms across a zone line happen while a zone is live; 10 were
+  switched, 5 missed (no trade open: 1 Dec 05:20, 1 Dec 22:55, 2 Dec 01:25/01:45, 3 Dec 08:40), 1 other. Most signs across lines
+  are SAME-direction (re-entries). SWFREE=2 (switch on every opposite confirm, also with no trade / after the run): 13 switches,
+  +$620 (vs +$598), floating -$108, safe $148.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -75,7 +79,8 @@ PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing
 LTP = float(os.environ.get('LTP', 0)); GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
 STOPLOG = []
 TPB = float(os.environ.get('TPB', 10))   # base TP: entry TPB, limit 2*TPB while a trade above is open else TPB
-SWFREE = os.environ.get('SWFREE') == '1'
+SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') == '2'; SWFREE = SWFREE or SWFREE_ALL   # 2 = also after the $50 run ended
+OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -179,7 +184,13 @@ for k in range(k0, k1 + 1):
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k; P['mult'] = 1
-        if SWITCH and (P['trades'] or (SWFREE and P['on'])) and k <= P['zend'] and not P.get('orphan'):
+        if OBS and k <= P['zend'] and not P.get('orphan'):     # observe every opposite confirm across the line, taken or not
+            _oe = DN if x == 1 else UP; _oc = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
+            _oth = (c[k] < P['L']) if x == 1 else (c[k] > P['L'])
+            if _oe(k) and _oth: P['obe'] = k
+            elif P.get('obe') is not None and k >= P['obe'] + ss.ENGOFF and _oc(k) and _oc(k - 1) and _oc(k - 2):
+                OBSLOG.append((k, P['n'], x, bool(P['trades']), any((c[k] - tr[0]) * x < 0 for tr in P['trades']), P['on'])); P['obe'] = None
+        if SWITCH and (P['trades'] or (SWFREE and (P['on'] or SWFREE_ALL))) and k <= P['zend'] and not P.get('orphan'):
             oeng = DN if x == 1 else UP; ocol = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
             inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades']) or (SWFREE and not P['trades'])   # SWFREE (owner 24 Dec): flip even with no trade open
             B = P.get('base'); atbase = B is not None and l[k] <= B + 1 and h[k] >= B - 1
@@ -210,7 +221,7 @@ for k in range(k0, k1 + 1):
                 else: skipped += 1
                 P['state'] = 'hold'
         P['best'] = max(P['best'], h[k] if x == 1 else -l[k])
-        if not P['on'] and not P['trades'] and not P['reent'] and P.get('relook') is None: P['done'] = True
+        if not P['on'] and not P['trades'] and not P['reent'] and P.get('relook') is None: P['done'] = True; P['done_k'] = k
     maxopen_seen = max(maxopen_seen, openn())
     SNAP[k] = [(P['n'], round(tr[0], 2), tr[2]) for P in plays for tr in P['trades']]  # WORSTDUMP
     FLOAT[k] = sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
