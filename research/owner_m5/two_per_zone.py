@@ -40,4 +40,4 @@ E_ = EQ[k0:]; dd = (np.maximum.accumulate(np.maximum(E_, 0)) - E_).max()
 first = [p for t, kd, p in LOG if kd == 'first']; sec = [p for t, kd, p in LOG if kd != 'first']
 print(f"RES end {eq:+.0f} trades {nw + nl} win {100 * nw / max(1, nw + nl):.0f}% drop ${dd:.0f} | first {len(first)} won {sum(p > 0 for p in first)} | 2nd {len(sec)} won {sum(p > 0 for p in sec)}")
 # 24 Dec results 2026 at 0.01: -62/-22/+107/-3/-145/+27/+16/+5/-5/-15/-91/+20 = -168, 820 trades, win ~47%, worst month drop $169.
-#   First trades win 317/568 (56%) with the $10 stop (no stop: ~96% reach +$10); second trades 88/225 (39%).
+#   First trades win 287/568 (51%) with the $10 stop (no stop: ~96% reach +$10); second trades 88/225 (39%).
