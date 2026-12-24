@@ -52,6 +52,8 @@ C50=50 MULT=2 (owner 24 Dec: close the set at $50 from its 1st entry, then same 
   4 buys stuck from 5185/5027/5007 (floating -$3,833 on 23 Mar). DEC: 3 closes, +$418 (vs +$598), drop $123 (safe $184 vs $132).
   C50 OCT: 12 closes, month end -$15 (closed -$207), drop $359 (safe $539) vs no close -$979 (5 stuck, floating -$2,865).
   C50 NOV: 13 closes, -$514, drop $609 (safe $913) vs no close -$1,035 (4 stuck, floating -$2,061). Many switch losses both months.
+C50=50 SWITCH=0 (no switch closes): win rate Oct 86% / Nov 67% / Dec 86% / Mar 73%; month end Oct +$418 / Nov -$567 / Dec +$288 / Mar +$31;
+  safe Oct $357 / Nov $1,222 / Dec $300 / Mar $572 (with switch closes: -$15 / -$514 / +$418 / +$84).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
