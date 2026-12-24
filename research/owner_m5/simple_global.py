@@ -103,6 +103,8 @@ LINE HEDGE (owner 24 Dec: price back across the zone line = look for the reversa
   2 trades $10: with $20 stop +287/+96/-540/+48 = -109 (drop $589, win 44-61%); no stop +995/-1364/-2929/-1942 (13-15 stuck).
 REVSTRICT=1 (reversal: engulfing then 3 candles AFTER it, all closing past the line) on the line-hedge $20-stop plan:
   Dec/Oct/Nov/Mar +173/+130/-527/-99 = -323 (vs -109); fewer reversals (23-35 vs 29-47) but no better.
+LINESL=10 (owner 24 Dec: sell stop $10 above the zone line, buy $10 below; e.g. line 3740 -> 3750), 2 trades $10, x2 after stop:
+  keep+flip +276/-113/-496/-249 = -582; close+flip +251/-57/-454/-235 = -495 (33-80 stops a month). $20 stop plan -109.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -121,7 +123,7 @@ SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') 
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
 be = [0]; SETLOG = []; TLOG = []
-HEDGE = float(os.environ.get('HEDGE', 0)); STOPFLIP = int(os.environ.get('STOPFLIP', 0)); REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
+LINESL = float(os.environ.get('LINESL', 0)); HEDGE = float(os.environ.get('HEDGE', 0)); STOPFLIP = int(os.environ.get('STOPFLIP', 0)); REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
 RECOVER = os.environ.get('RECOVER') == '1'; RECANY = os.environ.get('RECANY') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
@@ -238,8 +240,12 @@ for k in range(k0, k1 + 1):
             if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
                 P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1; STOPLOG.append((k, x, tr[3], tr[2]))
                 P['pend'] = [q for q in P['pend'] if q[1] != tr[3]]
-        if C50 and P['trades'] and P.get('se1') is not None and ((x == 1 and l[k] <= P['se1'] - C50) or (x == -1 and h[k] >= P['se1'] + C50)):
-            cp = P['se1'] - C50 * x                     # owner 24 Dec: close all at $50 from the set's 1st entry, then same strategy with TPs x2
+        if LINESL and P.get('se1') is not None:      # owner 24 Dec: stop $LINESL beyond the zone line (sell: above the line, buy: below)
+            stp = P['L'] - LINESL * x
+            if (P['se1'] - stp) * x < 5: stp = P['se1'] - 20 * x        # entry already past that level: plain $20 stop
+        else: stp = P['se1'] - C50 * x if P.get('se1') is not None else None
+        if (C50 or LINESL) and P['trades'] and stp is not None and ((x == 1 and l[k] <= stp) or (x == -1 and h[k] >= stp)):
+            cp = stp                     # owner 24 Dec: close all at $50 from the set's 1st entry, then same strategy with TPs x2
             for tr in P['trades']: closed += (cp - tr[0]) * x - 0.2; c50_loss[0] += 1
             if REIN and not P.get('rein'): REQ.extend([tr[0], tr[1], x, k, P] for tr in P['trades'])
             c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades']), P['n']))
