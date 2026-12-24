@@ -41,6 +41,8 @@ GAP=10 NLIM=3 CSL=40 REENT=0 (owner 24 Dec: 3 limits $10 apart, one stop $40 fro
   LTP=20 (TPs 10,20,20,20): more stops (11 events, 28 trades, 7 came back within a day), 68 TP, drop $360 (safe $539), result smaller still.
 GAP=10 NLIM=3 no stop (owner 24 Dec, 4 positions $10 apart): TPs 10/20/20/20: 102 TP, 0 loss, floating -$244 (16 Dec), drop $228
   (safe $342); all TPs $10: 103 TP, floating -$211 (21 Dec), drop $212 (safe $318). Base 2 limits $20: -$133 / $201.
+OWNER PLAN 24 Dec: GAP=10 NLIM=3 LTP=20 CSL=0 + close on the opposite confirm (SWITCH=3 KEEPOLD=0 ENGCOUNT=1): Dec 10 switches, 23 trades
+  closed at a loss, 97 TP (~81%), floating -$211 (3 Dec 15:10), drop $211 (safe $316), result ~70% of keeping them.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
