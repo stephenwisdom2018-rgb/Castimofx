@@ -59,6 +59,8 @@ C50=50 SWITCH=3 KEEPOLD=1 (keep open trades, also open the opposite): win Oct 82
 STOP DISTANCE (C50=X, keep + flip, TP 10) month ends Oct/Nov/Dec/Mar, total, worst drop: 40: +254/-507/+192/-71 = -132 ($563);
   50: +363/-745/+392/-11 = -1 ($840); 60: +433/-865/+502/+169 = +239 ($960); 80: +473/-1155/+742/+169 = +229 ($1,250);
   100: +553/-1524/+702/+129 = -140 ($1,619); 150: +103/-2570/+694/-61 = -1,834 ($2,798). November loses at every stop.
+SWFREE=1 (switch even with no open trade): only 2-4 more switches a month; totals Oct/Nov/Dec/Mar SL50 +413/-655/+263/-12 = +9,
+  SL60 +423/-765/+353/+158 = +169 (vs +239 without). November still loses.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
