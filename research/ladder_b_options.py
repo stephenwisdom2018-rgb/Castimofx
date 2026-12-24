@@ -1,0 +1,22 @@
+"""Owner 24 Dec: consistent profit with small losses on client accounts. On the corrected 2026 MIX list (to 23 Dec), at 0.01:
+engine subsets and a max-open-trades cap -> year profit, biggest closed drop, green months."""
+import numpy as np, pandas as pd
+a = pd.read_csv('research/mix_list_2026_dec_main.csv', parse_dates=['t', 'x']).rename(columns={'x': 'out'})
+b = pd.read_csv('research/mix_list_2026_dec_m5.csv', parse_dates=['t', 'out']); b['eng'] = 'm5'
+T = pd.concat([a[['eng', 't', 'out', 'pnl']], b[['eng', 't', 'out', 'pnl']]]).sort_values('t').reset_index(drop=True)
+def run(engs, cap):
+    X = T[T.eng.isin(engs)]; open_ = []; keep = []
+    for r in X.itertuples():
+        open_ = [o for o in open_ if o > r.t]
+        if len(open_) < cap: open_.append(r.out); keep.append(r.Index)
+    K = X.loc[keep].sort_values('out'); eq = K.pnl.cumsum().to_numpy(); dd = (np.maximum.accumulate(np.maximum(eq, 0)) - eq).max()
+    mo = K.groupby(K.out.dt.to_period('M')).pnl.sum()
+    return K.pnl.sum(), dd, (mo > 0).sum(), len(mo), mo.min()
+for name, engs in (('all (Ladder B full)', ['main', 'legs', 'g3', 'chain', 'm5']), ('main + m5', ['main', 'm5']), ('main + legs + m5', ['main', 'legs', 'm5']),
+                   ('main only', ['main']), ('m5 + legs', ['m5', 'legs']), ('m5 only', ['m5'])):
+    for cap in (99, 5, 3, 1):
+        p, dd, g, n, worst = run(engs, cap)
+        print(f"{name:22} max open {cap:2} | year {p:+7.0f} | drop {dd:5.0f} | year/drop {p / dd:4.1f} | green {g}/{n} | worst month {worst:+.0f}")
+# 24 Dec results (0.01): full Ladder B +14,206 drop 639; MAX 5 OPEN +12,915 drop 420 (12/12 green, worst month +144) = best ratio;
+#   main only max 3 +6,270 drop 267. Any-day starts with max 5 open (ladder_b_check.py CAP=5): $100 83/253 blown, $200 29,
+#   $300 12, $500 2 (no cap: 97/40/29/15). Cap 3/2 no better for blown starts.

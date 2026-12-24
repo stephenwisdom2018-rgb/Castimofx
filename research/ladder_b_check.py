@@ -5,6 +5,7 @@ python research/ladder_b_check.py START_BALANCE"""
 import sys
 import numpy as np, pandas as pd
 import os; SUF = os.environ.get('SUF', '')
+CAP = int(os.environ.get('CAP', 999))
 S0 = float(sys.argv[1]) if len(sys.argv) > 1 else 200
 a = pd.read_csv(f'research/mix_list_2026{SUF}_main.csv', parse_dates=['t', 'x']).rename(columns={'x': 'out'})
 b = pd.read_csv(f'research/mix_list_2026{SUF}_m5.csv', parse_dates=['t', 'out']); b['eng'] = 'm5'
@@ -20,7 +21,7 @@ def run(t0, t1=None):
         while pend and pend[0][0] <= tt[j]:
             bal += pend.pop(0)[1]; low = min(low, bal)
             if bal <= 0: return 0, low, True
-        if bal >= NEED[ee[j]]:
+        if bal >= NEED[ee[j]] and sum(1 for q in pend if q[0] > tt[j]) < CAP:
             pend.append((oo[j], pp[j] * lot(bal))); pend.sort(key=lambda q: q[0])
     for q in pend:
         if t1 is not None and q[0] > np.datetime64(t1): continue
