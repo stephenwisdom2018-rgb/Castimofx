@@ -88,6 +88,9 @@ REIN (owner 24 Dec: with 0-1 trade open, re-enter closed losing trades when pric
 $30 STOP PLAN (C50=30 GAP=10 LTP=20 MULT=2 RECOVER RECANY) other months: Oct +$19 (win 53%, drop $572), Nov -$854 (46%, drop $947),
   Mar +$17 (57%, drop $288). No-stop $20 plan: Oct -$923, Nov -$975, Mar -$898 (stuck trades).
 HOLD TIME (no-stop $20 plan): minutes to TP median/75%/90%: Dec 87/193/605, Oct 120/345/929, Nov 80/180/955, Mar 25/75/512.
+TIME CLOSE (TSTOP hours, no-stop $20 plan) Dec/Oct/Nov/Mar = total (worst drop): none +609/-923/-975/-898 = -2,187 ($3,647);
+  2h +138/-45/-270/+84 = -93 ($361); 4h +336/-127/-580/+211 = -160 ($664); 8h +335/+64/-684/-36 = -321 ($779);
+  12h +431/+15/-746/-82 = -382 ($842). $30 stop plan: +173/+19/-854/+17 = -645. Nov red with all.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
