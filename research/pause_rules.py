@@ -55,3 +55,6 @@ for name, r in RULES.items():
 # $300 CLIENT VERSION (24 Dec, owner: "who has $1,000?"): MAIN + CHAIN only, max 3 open, both from any balance:
 #   2026 +$7,243 at 0.01, drop $264, worst day -$136, worst week -$107, 12/12 green. Any-day starts: $300 1/250 blown,
 #   $200 10, $100 58. Fresh $300/month: 0 blown, every month ends above $300 (Sep low $61). Max 5 open: +$8,629, $300 3 blown.
+# LADDER C (24 Dec, owner: keep the $12k profit): below $500 = main + chain, max 3 open; from $500 = all (main, chain,
+#   M5, 3-green), max 5 open (= +$11,509 at 0.01). Any-day $300 starts: 1/253 blown, 3 under $50 (old Ladder B: 7, 12).
+#   Fresh $300/month: 0 blown, all end above $300 (Sep low $61). Switch at $300-$1,000 gives the same blown count.
