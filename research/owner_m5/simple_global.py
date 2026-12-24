@@ -70,6 +70,8 @@ NOREV (24 Dec, Dec plan SWFREE=2, no stop) month ends Oct/Nov/Dec/Mar: none -923
   > $40/60/80 against: no help (same stuck trades, floating unchanged). Stuck trades also come from continuations, re-entries, switches.
 NIGHT=1 (owner 24 Dec: no new trades 20:00-08:00 server, retake later only at a better price): month ends Oct/Nov/Dec/Mar
   -817/-357/+67/-400 (vs -923/-975/+609/-898), floating $1,728/$842/$272/$2,924, still 1-3 stuck trades per month.
+DEC PLAN (SWFREE=2) + C50: 50 -> Oct/Nov/Dec/Mar +61/-536/+319/-34 = -190 (worst drop $631); 60 -> +101/-599/+269/-84 = -313.
+  Math: TP $10 vs a $50 loss needs ~5 wins per loss; November gives ~2. No stop fixes November; the entries lose there.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
