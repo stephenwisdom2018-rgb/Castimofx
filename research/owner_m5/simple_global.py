@@ -38,6 +38,7 @@ SWITCH=3 (owner 23 Dec: opposite engulfing + 3 on the OTHER side of the zone lin
   The 18 Dec sells were closed by a buy at 18 Dec 19:40 (3656.21), not at the 21 Dec open.
 GAP=10 NLIM=3 CSL=40 REENT=0 (owner 24 Dec: 3 limits $10 apart, one stop $40 from entry 1, all TPs $10): Dec stops on 3,9,11,14,15,16,21 Dec
   (10 stop events, 6 came back to entry1+$10 within a day), 77 TP, floating -$127, drop $285 (safe $427), result much smaller.
+  LTP=20 (TPs 10,20,20,20): more stops (11 events, 28 trades, 7 came back within a day), 68 TP, drop $360 (safe $539), result smaller still.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -49,7 +50,7 @@ T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP,
 MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); REENT = os.environ.get('REENT', '1') == '1'; TSTOP = float(os.environ.get('TSTOP', 0)); ZSTOP = os.environ.get('ZSTOP') == '1'; stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
 RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST') == '1'  # owner: engulfing only AFTER the $RETR pull back  # owner: re-entry only after a $RETR pull back from the best price
 PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing low (buy) / high (sell) known at entry
-GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
+LTP = float(os.environ.get('LTP', 0)); GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
 STOPLOG = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -134,7 +135,7 @@ for k in range(k0, k1 + 1):
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
                 if openn() >= MAXOPEN or (PAUSEALL and paused(k)): skipped += 1; continue
-                P['trades'].append([p, p + (GAP if P['trades'] else 10) * x, 'limit', psl, k]); entries += 1
+                P['trades'].append([p, p + (LTP if LTP else (GAP if P['trades'] else 10)) * x, 'limit', psl, k]); entries += 1
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
                 if (TSTOP and k - tr[4] >= TSTOP * 12) or (ZSTOP and k > P['zend']):
