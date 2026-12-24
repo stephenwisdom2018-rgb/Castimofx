@@ -20,3 +20,4 @@ for name, engs in (('all (Ladder B full)', ['main', 'legs', 'g3', 'chain', 'm5']
 # 24 Dec results (0.01): full Ladder B +14,206 drop 639; MAX 5 OPEN +12,915 drop 420 (12/12 green, worst month +144) = best ratio;
 #   main only max 3 +6,270 drop 267. Any-day starts with max 5 open (ladder_b_check.py CAP=5): $100 83/253 blown, $200 29,
 #   $300 12, $500 2 (no cap: 97/40/29/15). Cap 3/2 no better for blown starts.
+# Month by month 0.01, max 5 open: 1307/1816/1482/1076/946/940/1195/871/1296/144/1427/416 (drops 128-420); fresh $500/month: 0 blown, Sep lowest $57.
