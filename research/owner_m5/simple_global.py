@@ -47,6 +47,9 @@ OWNER PLAN (later 24 Dec, $20 spacing): GAP=20 NLIM=2 LTP=20 + SWITCH=3 KEEPOLD=
   floating -$153 (3 Dec 15:10), safe $229 (keep trades: 0 loss, -$165, safe $248).
 OWNER PLAN (final 24 Dec): GAP=20 NLIM=2 LTP=0 (old TP rule) + SWITCH=3 KEEPOLD=0 ENGCOUNT=1 + NEWZONE FROMLINE RELOOK:
   Dec 13 closed at a loss, 74 TP, floating -$100 (15 Dec 15:55), drop $88, safe $132.
+C50=50 MULT=2 (owner 24 Dec: close the set at $50 from its 1st entry, then same strategy with TPs x2 until a lead TP) on the plan:
+  MARCH 2026: 10 closes (18 trades), net +$84, nothing stuck, floating -$100, drop $280 (safe $420) vs no close: closed +$843 but
+  4 buys stuck from 5185/5027/5007 (floating -$3,833 on 23 Mar). DEC: 3 closes, +$418 (vs +$598), drop $123 (safe $184 vs $132).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -60,6 +63,7 @@ RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST')
 PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing low (buy) / high (sell) known at entry
 LTP = float(os.environ.get('LTP', 0)); GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
 STOPLOG = []
+C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
     if x == 1:
@@ -71,7 +75,8 @@ def new_set(P, k, x, kind):
     if kind == 'lead' and (P.get('base') is None or P.get('newbase')):          # base = the low the FIRST entry came from; kept for re-entries
         w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
-    P['trades'].append([e, e + 10 * x, kind, sl, k])
+    M = P.get('mult', 1); P['se1'] = e
+    P['trades'].append([e, e + 10 * M * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
 import pandas as _pd
@@ -143,7 +148,7 @@ for k in range(k0, k1 + 1):
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
                 if openn() >= MAXOPEN or (PAUSEALL and paused(k)): skipped += 1; continue
-                P['trades'].append([p, p + (LTP if LTP else (GAP if P['trades'] else 10)) * x, 'limit', psl, k]); entries += 1
+                P['trades'].append([p, p + (LTP if LTP else (GAP if P['trades'] else 10)) * P.get('mult', 1) * x, 'limit', psl, k]); entries += 1
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
                 if (TSTOP and k - tr[4] >= TSTOP * 12) or (ZSTOP and k > P['zend']):
@@ -152,10 +157,15 @@ for k in range(k0, k1 + 1):
             if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
                 P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1; STOPLOG.append((k, x, tr[3], tr[2]))
                 P['pend'] = [q for q in P['pend'] if q[1] != tr[3]]
+        if C50 and P['trades'] and P.get('se1') is not None and ((x == 1 and l[k] <= P['se1'] - C50) or (x == -1 and h[k] >= P['se1'] + C50)):
+            cp = P['se1'] - C50 * x                     # owner 24 Dec: close all at $50 from the set's 1st entry, then same strategy with TPs x2
+            for tr in P['trades']: closed += (cp - tr[0]) * x - 0.2; c50_loss[0] += 1
+            c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades'])))
+            P['trades'] = []; P['pend'] = []; P['mult'] = MULT; P['state'], P['tpb'] = 'wait_red', k
         for tr in P['trades'][:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
-                if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k
+                if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k; P['mult'] = 1
         if SWITCH and P['trades'] and k <= P['zend'] and not P.get('orphan'):
             oeng = DN if x == 1 else UP; ocol = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
             inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades'])
@@ -196,6 +206,7 @@ EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(
 kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
 print('max open floating loss $', round(-FLOAT.min()), 'at', ix[int(FLOAT.argmin())])
 print('switch log', SWLOG)
+print('$50 closes', len(c50_log), 'trades closed', c50_loss[0], c50_log)
 print('line revisits taken', relooks_taken)
 print('switches', switches, '| trades closed at a loss by a switch', sw_loss)
 print('SL', SL, '| stops hit', stops, '| take profits', won, f'| win rate {won/(won+stops)*100:.0f}%' if won + stops else '')
