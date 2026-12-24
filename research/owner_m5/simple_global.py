@@ -77,6 +77,9 @@ BETP=1 (owner 24 Dec: once a limit opens, or an opposite trade is open, all trad
 OWNER 24 Dec: $10 spacing, 3 trades, stop $30 from entry, TPs 10/20/20, after a stop same strategy with TPs x2, switch closes
   (C50=30 GAP=10 LTP=20 MULT=2 SWFREE=2): Dec 13 stops (28 trades; 7 of 13 came back to entry+$10 within a day), 22 switch
   losses, floating -$61, drop $229 (safe $343), net ~+$5 (vs +$620 for the Dec plan).
+RECOVER=1 (owner 24 Dec: after a stop keep looking for the x2 trade for 1 day even if the zone ended; before, 10 of 13 stops
+  got no recovery trade because the zone had ended): Dec 15 stops, 14 x2 recovery sets, 80 TP, net +$123 (vs +$5),
+  drop $139 (safe $209). Dec plan (no stop) still +$620.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -94,7 +97,8 @@ TPB = float(os.environ.get('TPB', 10))   # base TP: entry TPB, limit 2*TPB while
 SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') == '2'; SWFREE = SWFREE or SWFREE_ALL   # 2 = also after the $50 run ended
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
-be = [0]
+be = [0]; SETLOG = []
+RECOVER = os.environ.get('RECOVER') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -112,7 +116,7 @@ def new_set(P, k, x, kind):
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
     if kind == 'lead' and night(k):
         P['late'] = (c[k], x); late_skipped[0] += 1; return
-    M = P.get('mult', 1); P['se1'] = e
+    P['recover'] = None; M = P.get('mult', 1); P['se1'] = e; SETLOG.append((k, P['n'], x, M))
     P['trades'].append([e, e + TPB * M * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
@@ -168,7 +172,8 @@ for k in range(k0, k1 + 1):
                 P['pend'] = [(p_, None) for p_ in [Ez - GAP * x * (i + 1) for i in range(NLIM)]]
         up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
         eng = UP if x == 1 else DN
-        if P['on'] and (k > P['zend'] or (x == 1 and h[k] >= REF(P) + 50) or (x == -1 and l[k] <= REF(P) - 50)):
+        if P.get('recover') is not None and k > P['recover'] + 288: P['recover'] = None   # look for the recovery trade for 1 day
+        if P['on'] and ((k > P['zend'] and P.get('recover') is None) or (x == 1 and h[k] >= REF(P) + 50) or (x == -1 and l[k] <= REF(P) - 50)):
             if RELOOK and k <= P['zend'] and P.get('base') is not None: P['relook'] = P['base']; P['rleng'] = None; P['rltouch'] = False
             P['on'] = False; P['pend'] = []; P['reent'] = []
         if RELOOK and P.get('relook') is not None and not P.get('orphan'):
@@ -212,8 +217,9 @@ for k in range(k0, k1 + 1):
         if C50 and P['trades'] and P.get('se1') is not None and ((x == 1 and l[k] <= P['se1'] - C50) or (x == -1 and h[k] >= P['se1'] + C50)):
             cp = P['se1'] - C50 * x                     # owner 24 Dec: close all at $50 from the set's 1st entry, then same strategy with TPs x2
             for tr in P['trades']: closed += (cp - tr[0]) * x - 0.2; c50_loss[0] += 1
-            c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades'])))
+            c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades']), P['n']))
             P['trades'] = []; P['pend'] = []; P['mult'] = MULT; P['state'], P['tpb'] = 'wait_red', k
+            if RECOVER: P['recover'] = k; P['on'] = True
         if BETP and P['trades'] and P.get('se1') is not None:
             # owner 24 Dec: a limit opened (2+ trades) or an opposite trade is open on the account -> all trades TP at the 1st entry
             opp = any(Q['x'] != x and Q['trades'] for Q in plays if Q is not P)
