@@ -59,3 +59,6 @@ print(f"MONTH last {EQ[k1] - prev:+.0f}")
 # CORRECTION 24 Dec: the month runs above ran to the END of the data (not the month end), so they were cumulative. One run from Jan,
 #   SL10 TP20 + switch, per month: +93/-158/+347/-148/-219/+191/+205/-523/-29/+272/+388/Dec +127 = 2026 +$541, 2,292 trades
 #   (~9/day), win 35%, biggest drop $823 (safe ~$1,235). 6 green / 6 red months.
+# BACK TO THE ORIGINAL (owner 24 Dec): one trade per zone sign (simple_signs defaults), TP $10, no stop, no limits:
+#   TP hit Dec 34/35 (97%), Nov 34/37 (92%), Oct 58/60 (97%), Mar 45/47 (96%). The misses never come back (held to 23 Dec):
+#   Dec -19; Nov -362/-267/-40; Oct -609/-582; Mar -1,425/-1,390. Worst against before a TP: Dec $68, Nov $303, Oct $205, Mar $473.
