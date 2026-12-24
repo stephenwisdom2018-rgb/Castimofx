@@ -19,28 +19,41 @@ for z0, z1, L in Z:
     for k in range(z0 + 1, z1 + 1): zone_at[k] = (L, z0)        # later zones overwrite: the latest zone rules
 def eng(k, x): return (c[k] > o[k] if x == 1 else c[k] < o[k]) and h[k] >= h[k - 1] and l[k] <= l[k - 1]
 def col(k, x): return c[k] > o[k] if x == 1 else c[k] < o[k]
-tr = None; eb = {1: None, -1: None}; cur = None; LOG = []; eq = 0.0; EQ = []
+GAP = float(os.environ.get('GAP', 20)); NP = int(os.environ.get('NP', 2)); SW = os.environ.get('SW', '0') == '1'
+T = []; pend = []; setx = None; E1 = None; eb = {1: None, -1: None}; cur = None; LOG = []; eq = 0.0; EQ = []; FL = []
 k0 = int(ix.searchsorted(M0)); k1 = int(ix.searchsorted(M1)) - 1
+def close_all(k, why):
+    global eq, T, pend
+    for e, x, tp, t0 in T: pl = (c[k] - e) * x - 0.2; eq += pl; LOG.append((t0, x, e, why, round(pl)))
+    T = []; pend = []
 for k in range(k0, len(c)):
-    if tr:
-        e, x, t0 = tr
-        if (l[k] <= e - SL) if x == 1 else (h[k] >= e + SL): eq -= SL + 0.2; LOG.append((t0, x, e, 'STOP')); tr = None
-        elif (h[k] >= e + TP) if x == 1 else (l[k] <= e - TP): eq += TP - 0.2; LOG.append((t0, x, e, 'TP')); tr = None
+    for pp in pend[:]:
+        x = setx
+        if (l[k] <= pp) if x == 1 else (h[k] >= pp):
+            pend.remove(pp); T.append([pp, x, pp + (20 if T else 10) * x, ix[k]])
+    for t in T[:]:
+        e, x, tp, t0 = t
+        if (h[k] >= tp) if x == 1 else (l[k] <= tp): eq += abs(tp - e) - 0.2; LOG.append((t0, x, e, 'TP', round(abs(tp - e)))); T.remove(t)
+    if setx is not None and E1 is not None and ((h[k] >= E1 + 50) if setx == 1 else (l[k] <= E1 - 50)): pend = []
+    fl = sum(((l[k] if x == 1 else h[k]) - e) * x - 0.2 for e, x, tp, t0 in T)
     if k > k1:
-        if tr is None: break
+        if not T: break
         continue
     z = zone_at.get(k)
-    if z is None: continue
-    if z != cur: cur = z; eb = {1: None, -1: None}
-    L = z[0]
-    for x in (1, -1):
-        # owner 24 Dec: the ENGULFING decides: above the line (or touching it) a green one, below (or touching) a red one
-        if eng(k, x) and ((h[k] >= L) if x == 1 else (l[k] <= L)): eb[x] = (k, (h[k] >= L and l[k] <= L))
-        elif eb[x] and tr is None and k >= eb[x][0] + (2 if eb[x][1] else 3) and col(k, x) and col(k - 1, x) and col(k - 2, x):
-            tr = (c[k], x, ix[k]); eb[x] = None; LOG_L = L
-    EQ.append(eq)
-E_ = np.array(EQ); dd = (np.maximum.accumulate(np.maximum(E_, 0)) - E_).max() if len(E_) else 0
-for t0, x, e, r in LOG: print(f"{t0:%d %H:%M} {'BUY ' if x == 1 else 'SELL'} {e:.2f} {r}")
-w = sum(r == 'TP' for *_, r in LOG); print(f"RES {M0:%b}: {eq:+.0f} trades {len(LOG)} TP {w} stop {len(LOG) - w} drop ${dd:.0f}")
-# 24 Dec Dec 1-23: +93, 134 trades, 73 TP / 61 stop, drop $75 (TP10 SL10, one at a time). 23 Dec 08:35 buy not taken (price under that zone's line).
-# v2 (engulfing position decides, 3rd close anywhere): Dec +75, 124 trades, 67 TP / 57 stop, drop $64.
+    if z is not None:
+        if z != cur: cur = z; eb = {1: None, -1: None}
+        L = z[0]
+        for x in (1, -1):
+            if eng(k, x) and ((h[k] >= L) if x == 1 else (l[k] <= L)): eb[x] = (k, (h[k] >= L and l[k] <= L))
+            elif eb[x] and k >= eb[x][0] + (2 if eb[x][1] else 3) and col(k, x) and col(k - 1, x) and col(k - 2, x):
+                if T and SW and x != setx: close_all(k, 'switch')
+                if not T:
+                    setx = x; E1 = c[k]; T = [[c[k], x, c[k] + 10 * x, ix[k]]]; pend = [c[k] - GAP * x * (i + 1) for i in range(NP)]
+                eb[x] = None
+    EQ.append(eq + fl); FL.append(fl)
+E_ = np.array(EQ); dd = (np.maximum.accumulate(np.maximum(E_, 0)) - E_).max()
+for t0, x, e, r, pl in LOG: print(f"{t0:%d %H:%M} {'BUY ' if x == 1 else 'SELL'} {e:.2f} {r} {pl:+d}")
+kend = min(len(EQ) - 1, k1 - k0)
+print(f"RES {M0:%b}: month end {EQ[kend]:+.0f} closed {sum(1 for *_, r, p in LOG)} TP {sum(r == 'TP' for *_, r, p in LOG)} "
+      f"open at month end {len(T) if len(EQ) - 1 <= kend else '?'} max floating {-min(FL):.0f} drop ${dd:.0f}")
+# v3 (24 Dec): + 2 pending limits $20 apart, no stop, old TP rule: Dec +686 (57 TPs, 0 losses closed, 1 open at data end), max floating -$238; with close on opposite confirm +75.
