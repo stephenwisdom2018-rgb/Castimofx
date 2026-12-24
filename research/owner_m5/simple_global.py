@@ -80,6 +80,8 @@ OWNER 24 Dec: $10 spacing, 3 trades, stop $30 from entry, TPs 10/20/20, after a 
 RECOVER=1 (owner 24 Dec: after a stop keep looking for the x2 trade for 1 day even if the zone ended; before, 10 of 13 stops
   got no recovery trade because the zone had ended): Dec 15 stops, 14 x2 recovery sets, 80 TP, net +$123 (vs +$5),
   drop $139 (safe $209). Dec plan (no stop) still +$620.
+RECANY=1 (after a stop, re-enter on ANY 3 candles our way, no engulfing): Dec 14 stops, 81 TP, win 61%, net +$173 (vs +$123),
+  drop $114 (safe $171).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -98,7 +100,7 @@ SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') 
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
 be = [0]; SETLOG = []
-RECOVER = os.environ.get('RECOVER') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
+RECOVER = os.environ.get('RECOVER') == '1'; RECANY = os.environ.get('RECANY') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -255,7 +257,9 @@ for k in range(k0, k1 + 1):
                 oe_bar = P['oe']; P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
                 P['trades'] = []; P['reent'] = []; P['wstart'] = oe_bar; P['newbase'] = False; new_set(P, k, x, 'lead'); entries += 1
                 continue
-        if P['on']:
+        if P['on'] and RECANY and P.get('recover') is not None and k >= P['recover'] + 3 and up(k) and up(k - 1) and up(k - 2):
+            new_set(P, k, x, 'lead'); entries += 1; P['state'] = 'hold'          # owner 24 Dec: after a stop, ANY 3 candles our way (no engulfing)
+        elif P['on']:
             if P['state'] == 'wait_red' and k > P['tpb'] and (dn(k) if not PULLFIRST else ((l[k] <= P['best'] - RETR) if x == 1 else (-h[k] <= P['best'] - RETR))):
                 P['state'] = 'wait_eng'; P['pb'] = k                   # PULLFIRST: price first comes $RETR from the best price
             elif P['state'] == 'wait_eng' and PULLFIRST and k <= P['pb']: pass
