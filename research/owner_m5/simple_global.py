@@ -92,6 +92,8 @@ TIME CLOSE (TSTOP hours, no-stop $20 plan) Dec/Oct/Nov/Mar = total (worst drop):
   2h +138/-45/-270/+84 = -93 ($361); 4h +336/-127/-580/+211 = -160 ($664); 8h +335/+64/-684/-36 = -321 ($779);
   12h +431/+15/-746/-82 = -382 ($842). $30 stop plan: +173/+19/-854/+17 = -645. Nov red with all.
   TSTOP=3: +215/-71/-443/+206 = -93 ($518); 2h+NIGHT -683; 4h+NIGHT -772; 3h + $50 close -223. No version is positive over the 4 months.
+OWNER 24 Dec: 2 trades $10 apart, stop $20 (C50=20 NLIM=1 GAP=10 LTP=20 RECOVER RECANY): Dec/Oct/Nov/Mar TPs x2 after a stop
+  +240/-76/-457/+43 = -250 (drop $506, win 43-58%); same TPs +200/-188/-290/-1 = -279 (drop $430).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
