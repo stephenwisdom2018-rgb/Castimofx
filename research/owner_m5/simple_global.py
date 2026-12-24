@@ -136,15 +136,28 @@ def prev_sl(k, x, e):
 NIGHT = os.environ.get('NIGHT') == '1'; HRS = ix.hour   # owner 24 Dec: no new trades 20:00-08:00 (server); a skipped entry is taken later only at a better price
 def night(k): return NIGHT and (HRS[k] >= 20 or HRS[k] < 8)
 late_taken = [0]; late_skipped = [0]
+STOPMODE = os.environ.get('STOPMODE', '')    # owner 24 Dec: where to put the stop. ext<N>: beyond the extreme of the last N bars +$2;
+STOPPAR = float(os.environ.get('STOPPAR', 0))   # atr: STOPPAR x ATR(14); line: STOPPAR beyond the zone line. Min $5, max $60 from entry.
+_tr = np.maximum(h[1:] - l[1:], np.maximum(abs(h[1:] - c[:-1]), abs(l[1:] - c[:-1]))); ATR = np.r_[0, _pd.Series(_tr).ewm(alpha=1/14, adjust=False).mean().to_numpy()] if False else None
+def set_stop(P, k, x, e):
+    if STOPMODE.startswith('ext'):
+        N = int(STOPMODE[3:]); st_ = (l[k - N:k + 1].min() - 2) if x == 1 else (h[k - N:k + 1].max() + 2)
+    elif STOPMODE == 'atr':
+        tr = np.maximum(h[k - 14:k + 1] - l[k - 14:k + 1], 0).mean(); st_ = e - STOPPAR * tr * x
+    elif STOPMODE == 'line': st_ = P['L'] - STOPPAR * x
+    else: return None
+    d_ = (e - st_) * x; d_ = min(max(d_, 5), 60); return e - d_ * x
 def new_set(P, k, x, kind):
     if kind == 'lead' and (P.get('base') is None or P.get('newbase')):          # base = the low the FIRST entry came from; kept for re-entries
         w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
     if kind == 'lead' and night(k):
         P['late'] = (c[k], x); late_skipped[0] += 1; return
+    if STOPMODE:
+        P['stp_set'] = set_stop(P, k, x, e)
     P['recover'] = None; P['armed'] = False; M = P.get('mult', 1); P['se1'] = e; SETLOG.append((k, P['n'], x, M))
     P['trades'].append([e, e + TPB * M * x, kind, sl, k])
-    P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
+    P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if (sl is None or (p - sl) * x > 0) and (not STOPMODE or P.get('stp_set') is None or (p - P['stp_set']) * x > 0)]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
 import pandas as _pd
 _cl = _pd.Series(c, index=ix)
@@ -240,11 +253,12 @@ for k in range(k0, k1 + 1):
             if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
                 P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1; STOPLOG.append((k, x, tr[3], tr[2]))
                 P['pend'] = [q for q in P['pend'] if q[1] != tr[3]]
-        if LINESL and P.get('se1') is not None:      # owner 24 Dec: stop $LINESL beyond the zone line (sell: above the line, buy: below)
+        if STOPMODE and P.get('stp_set') is not None: stp = P['stp_set']
+        elif LINESL and P.get('se1') is not None:      # owner 24 Dec: stop $LINESL beyond the zone line (sell: above the line, buy: below)
             stp = P['L'] - LINESL * x
             if (P['se1'] - stp) * x < 5: stp = P['se1'] - 20 * x        # entry already past that level: plain $20 stop
         else: stp = P['se1'] - C50 * x if P.get('se1') is not None else None
-        if (C50 or LINESL) and P['trades'] and stp is not None and ((x == 1 and l[k] <= stp) or (x == -1 and h[k] >= stp)):
+        if (C50 or LINESL or STOPMODE) and P['trades'] and stp is not None and ((x == 1 and l[k] <= stp) or (x == -1 and h[k] >= stp)):
             cp = stp                     # owner 24 Dec: close all at $50 from the set's 1st entry, then same strategy with TPs x2
             for tr in P['trades']: closed += (cp - tr[0]) * x - 0.2; c50_loss[0] += 1
             if REIN and not P.get('rein'): REQ.extend([tr[0], tr[1], x, k, P] for tr in P['trades'])
