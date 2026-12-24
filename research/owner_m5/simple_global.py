@@ -82,6 +82,7 @@ RECOVER=1 (owner 24 Dec: after a stop keep looking for the x2 trade for 1 day ev
   drop $139 (safe $209). Dec plan (no stop) still +$620.
 RECANY=1 (after a stop, re-enter on ANY 3 candles our way, no engulfing): Dec 14 stops, 81 TP, win 61%, net +$173 (vs +$123),
   drop $114 (safe $171).
+  RECANY same TPs after a stop (MULT=1): Dec win 62%, net +$93, safe $209 vs doubled (MULT=2) 61%, +$173, safe $171.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
