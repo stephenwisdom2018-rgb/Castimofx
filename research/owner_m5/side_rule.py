@@ -72,3 +72,4 @@ print(f"RES {M0:%b}: month end {EQ[kend]:+.0f} closed {sum(1 for *_, r, p in LOG
 i_ = int(np.argmin(FL)); kk, tt, zs = FLK[i_]; print('MAXFLOAT', ix[kk], round(FL[i_]), tt, 'stop', zs)
 # 24 Dec: entries up to $10 from the line (MAXD=10) + 3 positions $10 apart + shared $30 stop: Oct +871 (84 TP, 12 stopped, drop $110, max floating -$57); all entries +26.
 # same plan: Nov -476 (drop $541), Dec +171 (drop $229), Mar +185 (drop $193) -> 4 months +751, max floating ~-$61.
+# 2026 Jan-Dec same plan: -364/+208/+185/-313/+203/+118/-168/-84/+13/+871/-476/+171 = +364, 7 green / 5 red, worst month dip $541, max floating ~-$61.
