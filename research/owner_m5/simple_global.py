@@ -105,6 +105,8 @@ REVSTRICT=1 (reversal: engulfing then 3 candles AFTER it, all closing past the l
   Dec/Oct/Nov/Mar +173/+130/-527/-99 = -323 (vs -109); fewer reversals (23-35 vs 29-47) but no better.
 LINESL=10 (owner 24 Dec: sell stop $10 above the zone line, buy $10 below; e.g. line 3740 -> 3750), 2 trades $10, x2 after stop:
   keep+flip +276/-113/-496/-249 = -582; close+flip +251/-57/-454/-235 = -495 (33-80 stops a month). $20 stop plan -109.
+STOPMODE (24 Dec, stop place, line-hedge plan 2 trades $10, Dec/Oct/Nov/Mar totals): swing 30min -189, 1h -302, 2h -486;
+  2x candle size -97, 3x -161; line+$10 -495, +$20 -1,104, +$30 -361; $20 from entry -109, $30 -646. None positive.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
