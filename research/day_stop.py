@@ -6,7 +6,7 @@ sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import research.micro3_zone as Z, research.micro3_reentry as MR
 Y = sys.argv[1]
-S, E = ('2026-01-01', '2026-11-26') if Y == '2026' else ('2025-02-01', '2025-08-01')
+S, E = ('2026-01-01', __import__('os').environ.get('CASTIMO_END', '2026-11-26')) if Y == '2026' else ('2025-02-01', '2025-08-01')
 MZd = [(x[0], x[1], x[2], x[3], x[4], x[5], x[6]) for x in Z.micro_zone(per=3, g_rsi=32, detail=True)]
 def lst(base, re_of):
     out = [(pd.Timestamp(x[0]), pd.Timestamp(x[6]), x[1]) for x in base]

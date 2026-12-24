@@ -15,5 +15,5 @@ print(r5.head(2)); print(r5.columns.tolist())
 rows = []
 for name, L in (('main', base0), ('legs', L0), ('g3', G30), ('chain', CH0)):
     for q in L: rows.append(dict(eng=name, t=q[0], x=q[1], pnl=q[2]))
-pd.DataFrame(rows).to_csv(f'research/mix_list_{Y}_main.csv', index=False); r5.to_csv(f'research/mix_list_{Y}_m5.csv', index=False)
+pd.DataFrame(rows).to_csv(f'research/mix_list_{Y}{os.environ.get("SUF", "")}_main.csv', index=False); r5.to_csv(f'research/mix_list_{Y}{os.environ.get("SUF", "")}_m5.csv', index=False)
 print('main', sum(r['pnl'] for r in rows), 'm5', r5.pnl.sum())

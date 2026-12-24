@@ -4,9 +4,10 @@ Lot plan: 0.01 < $500, 0.02 to $1,499, then 0.01 per $500. Blown = closed balanc
 python research/ladder_b_check.py START_BALANCE"""
 import sys
 import numpy as np, pandas as pd
+import os; SUF = os.environ.get('SUF', '')
 S0 = float(sys.argv[1]) if len(sys.argv) > 1 else 200
-a = pd.read_csv('research/mix_list_2026_main.csv', parse_dates=['t', 'x']).rename(columns={'x': 'out'})
-b = pd.read_csv('research/mix_list_2026_m5.csv', parse_dates=['t', 'out']); b['eng'] = 'm5'
+a = pd.read_csv(f'research/mix_list_2026{SUF}_main.csv', parse_dates=['t', 'x']).rename(columns={'x': 'out'})
+b = pd.read_csv(f'research/mix_list_2026{SUF}_m5.csv', parse_dates=['t', 'out']); b['eng'] = 'm5'
 T = pd.concat([a[['eng', 't', 'out', 'pnl']], b[['eng', 't', 'out', 'pnl']]]).sort_values('t').reset_index(drop=True)
 NEED = {'m5': 0, 'legs': 0, 'g3': 250, 'chain': 250, 'main': 300}
 def lot(bal): return 1 if bal < 500 else (2 if bal < 1500 else int(bal // 500))
@@ -27,7 +28,7 @@ def run(t0, t1=None):
         if bal <= 0: return 0, low, True
     return bal, low, False
 print(f'START ${S0:.0f}')
-for m in pd.date_range('2026-01-01', '2026-11-01', freq='MS'):
+for m in pd.date_range('2026-01-01', os.environ.get('LAST', '2026-11-01'), freq='MS'):
     end, low, bl = run(m, m + pd.offsets.MonthBegin(1))
     print(f"{m:%b}: month end ${end:,.0f} lowest ${low:,.0f} {'BLOWN' if bl else ''}")
 days = sorted(set(pd.to_datetime(tt).normalize()))
