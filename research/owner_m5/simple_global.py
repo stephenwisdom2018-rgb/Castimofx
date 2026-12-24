@@ -68,6 +68,8 @@ DEC CHECK 24 Dec (OBS=1): in the December plan only 16 opposite confirms across 
 NOREV (24 Dec, Dec plan SWFREE=2, no stop) month ends Oct/Nov/Dec/Mar: none -923/-975/+609/-898; no reversal first entries
   at all -944/-154/+193/-342 (still stuck trades: floating $2,301/$1,114/$100/$1,087); live rule skip reversal after a 24 h move
   > $40/60/80 against: no help (same stuck trades, floating unchanged). Stuck trades also come from continuations, re-entries, switches.
+NIGHT=1 (owner 24 Dec: no new trades 20:00-08:00 server, retake later only at a better price): month ends Oct/Nov/Dec/Mar
+  -817/-357/+67/-400 (vs -923/-975/+609/-898), floating $1,728/$842/$272/$2,924, still 1-3 stuck trades per month.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -96,11 +98,11 @@ NIGHT = os.environ.get('NIGHT') == '1'; HRS = ix.hour   # owner 24 Dec: no new t
 def night(k): return NIGHT and (HRS[k] >= 20 or HRS[k] < 8)
 late_taken = [0]; late_skipped = [0]
 def new_set(P, k, x, kind):
-    if kind == 'lead' and night(k):
-        P['late'] = (c[k], x); late_skipped[0] += 1; return
     if kind == 'lead' and (P.get('base') is None or P.get('newbase')):          # base = the low the FIRST entry came from; kept for re-entries
         w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
+    if kind == 'lead' and night(k):
+        P['late'] = (c[k], x); late_skipped[0] += 1; return
     M = P.get('mult', 1); P['se1'] = e
     P['trades'].append([e, e + TPB * M * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
