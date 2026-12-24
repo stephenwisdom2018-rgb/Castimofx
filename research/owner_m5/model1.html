@@ -1,0 +1,22 @@
+<html><body style="margin:0"><svg width="1000" height="560" xmlns="http://www.w3.org/2000/svg" font-family="Arial">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="30" y="34" font-size="20" font-weight="bold">Model: buy zone, price comes back below the line</text>
+<!-- zone line -->
+<line x1="30" y1="300" x2="970" y2="300" stroke="#e69500" stroke-width="3" stroke-dasharray="10,6"/>
+<text x="40" y="292" font-size="16" font-weight="bold" fill="#e69500">ZONE LINE</text>
+<!-- price path -->
+<polyline fill="none" stroke="#333" stroke-width="3" points="60,360 140,250 200,280 260,190 330,230 400,170 470,240 520,215 580,320 640,300 700,360 760,345 830,430 900,470"/>
+<!-- buy entry -->
+<circle cx="400" cy="170" r="9" fill="#1a7f37"/><text x="415" y="165" font-size="15" font-weight="bold" fill="#1a7f37">1 BUY (engulfing + 3 green)</text>
+<line x1="400" y1="130" x2="600" y2="130" stroke="#1a7f37" stroke-dasharray="4,4"/><text x="605" y="135" font-size="14" fill="#1a7f37">TP $10</text>
+<circle cx="470" cy="210" r="9" fill="#1d4ed8"/><text x="485" y="205" font-size="15" font-weight="bold" fill="#1d4ed8">2 limit BUY ($10 below)</text>
+<line x1="400" y1="250" x2="640" y2="250" stroke="#c22" stroke-dasharray="4,4"/><text x="645" y="255" font-size="14" fill="#c22">stop $20 below buy 1</text>
+<!-- cross below line -->
+<rect x="560" y="290" width="110" height="60" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="560" y="380" font-size="15" font-weight="bold" fill="#7c3aed">back BELOW the line</text>
+<text x="560" y="398" font-size="15" font-weight="bold" fill="#7c3aed">= looking for reversal</text>
+<circle cx="760" cy="345" r="9" fill="#c22"/><text x="775" y="340" font-size="15" font-weight="bold" fill="#c22">3 SELL (red engulfing + 3 red)</text>
+<text x="775" y="358" font-size="14" fill="#c22">open it, HOLD the buys</text>
+<line x1="760" y1="385" x2="960" y2="385" stroke="#c22" stroke-dasharray="4,4"/><text x="880" y="405" font-size="14" fill="#c22">sell TP $10</text>
+<text x="30" y="530" font-size="14" fill="#555">Model only, not real prices. Buys: TP $10 / $20, stop $20. Sell opened when price is back below the line.</text>
+</svg></body></html>
