@@ -87,6 +87,7 @@ REIN (owner 24 Dec: with 0-1 trade open, re-enter closed losing trades when pric
   stop-closed only: 29 re-entries, many stopped again, win 56%, net -$233 (safe $575); + switch-closed: 48, -$536. Plan +$173.
 $30 STOP PLAN (C50=30 GAP=10 LTP=20 MULT=2 RECOVER RECANY) other months: Oct +$19 (win 53%, drop $572), Nov -$854 (46%, drop $947),
   Mar +$17 (57%, drop $288). No-stop $20 plan: Oct -$923, Nov -$975, Mar -$898 (stuck trades).
+HOLD TIME (no-stop $20 plan): minutes to TP median/75%/90%: Dec 87/193/605, Oct 120/345/929, Nov 80/180/955, Mar 25/75/512.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -104,7 +105,7 @@ TPB = float(os.environ.get('TPB', 10))   # base TP: entry TPB, limit 2*TPB while
 SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') == '2'; SWFREE = SWFREE or SWFREE_ALL   # 2 = also after the $50 run ended
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
-be = [0]; SETLOG = []
+be = [0]; SETLOG = []; TLOG = []
 REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
 RECOVER = os.environ.get('RECOVER') == '1'; RECANY = os.environ.get('RECANY') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
@@ -217,7 +218,7 @@ for k in range(k0, k1 + 1):
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
                 if (TSTOP and k - tr[4] >= TSTOP * 12) or (ZSTOP and k > P['zend']):
-                    P['trades'].remove(tr); closed += (c[k] - tr[0]) * x - 0.2; stops += 1
+                    TLOG.append((tr[4], k, (c[k] - tr[0]) * x - 0.2, 'time')); P['trades'].remove(tr); closed += (c[k] - tr[0]) * x - 0.2; stops += 1
         for tr in P['trades'][:]:
             if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
                 P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1; STOPLOG.append((k, x, tr[3], tr[2]))
@@ -237,7 +238,7 @@ for k in range(k0, k1 + 1):
                 if len(P['trades']) == 1 and opp and abs(P['trades'][0][0] - P['se1']) < 1e-9: P['trades'][0][1] = P['se1']
         for tr in P['trades'][:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
-                P['trades'].remove(tr); closed += (tr[1] - tr[0]) * x - 0.2; won += (tr[1] - tr[0]) * x > 0; be[0] += (tr[1] - tr[0]) * x <= 0
+                TLOG.append((tr[4], k, (tr[1] - tr[0]) * x - 0.2, 'tp')); P['trades'].remove(tr); closed += (tr[1] - tr[0]) * x - 0.2; won += (tr[1] - tr[0]) * x > 0; be[0] += (tr[1] - tr[0]) * x <= 0
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k; P['mult'] = 1
         if OBS and k <= P['zend'] and not P.get('orphan'):     # observe every opposite confirm across the line, taken or not
             _oe = DN if x == 1 else UP; _oc = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
@@ -260,6 +261,7 @@ for k in range(k0, k1 + 1):
                 else:
                     for tr in P['trades']:
                         pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
+                        TLOG.append((tr[4], k, pl, 'switch'))
                     if REIN == 'all' and not P.get('rein'): REQ.extend([tr[0], tr[1], x, k, P] for tr in P['trades'] if (c[k] - tr[0]) * x < 0)
                 SWLOG.append((str(ix[k])[:16], 'to SELL' if x == 1 else 'to BUY', round(c[k], 2), round(P['base'], 2))); switches += 1; x = -x; P['x'] = x
                 oe_bar = P['oe']; P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
