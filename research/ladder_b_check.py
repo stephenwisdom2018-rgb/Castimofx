@@ -10,6 +10,7 @@ S0 = float(sys.argv[1]) if len(sys.argv) > 1 else 200
 a = pd.read_csv(f'research/mix_list_2026{SUF}_main.csv', parse_dates=['t', 'x']).rename(columns={'x': 'out'})
 b = pd.read_csv(f'research/mix_list_2026{SUF}_m5.csv', parse_dates=['t', 'out']); b['eng'] = 'm5'
 T = pd.concat([a[['eng', 't', 'out', 'pnl']], b[['eng', 't', 'out', 'pnl']]]).sort_values('t').reset_index(drop=True)
+if os.environ.get('NOLEGS') == '1': T = T[T.eng != 'legs'].reset_index(drop=True)
 NEED = {'m5': 0, 'legs': 0, 'g3': 250, 'chain': 250, 'main': 300}
 def lot(bal): return 1 if bal < 500 else (2 if bal < 1500 else int(bal // 500))
 tt, oo, pp, ee = T.t.to_numpy(), T.out.to_numpy(), T.pnl.to_numpy(), T.eng.to_numpy()
