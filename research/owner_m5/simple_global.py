@@ -114,6 +114,8 @@ AGAINST FIRST (24 Dec): how far price goes against before +$10 (241 signals Dec/
 DEEP=10 (owner 24 Dec): no entry at the signal; 3 limits at -$10/-$20/-$30, TP $20 each, shared stop $30 from the 1st limit; opposite confirm = opposite
   limit $10 away, old side closed only when it fills; after a stop re-enter on any 3 candles. Dec/Oct/Nov/Mar: TPs x2 after stop +164/+231/-364/+7 = +38
   (drop $650); same TPs +172/+231/-364/-145 = -106.
+DEEP=20 (owner 24 Dec: 1st entry $20 away, limits -$30/-$40, opposite limit also $20 away): same TPs +83/+227/-197/+458 = +571 (drop $482,
+  safe ~$723) BEST SO FAR; TPs x2 after stop +41/+227/-285/+380 = +363.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
