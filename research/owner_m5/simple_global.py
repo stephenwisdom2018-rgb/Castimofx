@@ -73,6 +73,7 @@ PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing
 LTP = float(os.environ.get('LTP', 0)); GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
 STOPLOG = []
 TPB = float(os.environ.get('TPB', 10))   # base TP: entry TPB, limit 2*TPB while a trade above is open else TPB
+SWFREE = os.environ.get('SWFREE') == '1'
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -176,9 +177,9 @@ for k in range(k0, k1 + 1):
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
                 P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k; P['mult'] = 1
-        if SWITCH and P['trades'] and k <= P['zend'] and not P.get('orphan'):
+        if SWITCH and (P['trades'] or (SWFREE and P['on'])) and k <= P['zend'] and not P.get('orphan'):
             oeng = DN if x == 1 else UP; ocol = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
-            inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades'])
+            inloss = any((c[k] - tr[0]) * x < 0 for tr in P['trades']) or (SWFREE and not P['trades'])   # SWFREE (owner 24 Dec): flip even with no trade open
             B = P.get('base'); atbase = B is not None and l[k] <= B + 1 and h[k] >= B - 1
             # SWITCH=1: opposite engulfing anywhere while in loss; SWITCH=2 (owner 23 Dec): the engulfing is AT the low the buy came from
             # SWITCH=3 (owner 23 Dec): the opposite sign forms on the OTHER side of the zone line (buy above a sell zone's line)
