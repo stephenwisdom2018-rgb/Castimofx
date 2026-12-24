@@ -92,7 +92,12 @@ def prev_sl(k, x, e):
         return cand[-1] if cand else None
     cand = [h[j] for j in PH if j + PIVN <= k and h[j] > e]
     return cand[-1] if cand else None
+NIGHT = os.environ.get('NIGHT') == '1'; HRS = ix.hour   # owner 24 Dec: no new trades 20:00-08:00 (server); a skipped entry is taken later only at a better price
+def night(k): return NIGHT and (HRS[k] >= 20 or HRS[k] < 8)
+late_taken = [0]; late_skipped = [0]
 def new_set(P, k, x, kind):
+    if kind == 'lead' and night(k):
+        P['late'] = (c[k], x); late_skipped[0] += 1; return
     if kind == 'lead' and (P.get('base') is None or P.get('newbase')):          # base = the low the FIRST entry came from; kept for re-entries
         w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
@@ -143,6 +148,13 @@ for k in range(k0, k1 + 1):
                 P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x)
                 P['wstart'] = P['zb']; P['newbase'] = True; P['trades'] = []; new_set(P, k, x, 'lead'); entries += 1
             continue
+        if P.get('late') is not None and not night(k):
+            Ez, xz = P['late']
+            if xz != x or k > P['zend']: P['late'] = None
+            elif (x == 1 and l[k] <= Ez) or (x == -1 and h[k] >= Ez):
+                M = P.get('mult', 1); P['se1'] = Ez; P['late'] = None; late_taken[0] += 1; entries += 1
+                P['trades'].append([Ez, Ez + TPB * M * x, 'lead', None, k]); P['state'] = 'hold'
+                P['pend'] = [(p_, None) for p_ in [Ez - GAP * x * (i + 1) for i in range(NLIM)]]
         up = (lambda j: c[j] > o[j]) if x == 1 else (lambda j: c[j] < o[j]); dn = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
         eng = UP if x == 1 else DN
         if P['on'] and (k > P['zend'] or (x == 1 and h[k] >= REF(P) + 50) or (x == -1 and l[k] <= REF(P) - 50)):
@@ -241,6 +253,7 @@ EQ[k1 + 1:] = EQ[k1]; E = EQ[k0:k1 + 1]; dd = (np.maximum.accumulate(np.maximum(
 kw = k0 + int(np.argmax(np.maximum.accumulate(np.maximum(E, 0)) - E)); print('worst moment', ix[kw], 'open', SNAP.get(kw))
 print('max open floating loss $', round(-FLOAT.min()), 'at', ix[int(FLOAT.argmin())])
 print('switch log', SWLOG)
+print('night entries skipped', late_skipped[0], 'taken later at a better price', late_taken[0])
 print('$50 closes', len(c50_log), 'trades closed', c50_loss[0], c50_log)
 print('line revisits taken', relooks_taken)
 print('switches', switches, '| trades closed at a loss by a switch', sw_loss)
