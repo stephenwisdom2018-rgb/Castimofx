@@ -65,6 +65,9 @@ DEC CHECK 24 Dec (OBS=1): in the December plan only 16 opposite confirms across 
   switched, 5 missed (no trade open: 1 Dec 05:20, 1 Dec 22:55, 2 Dec 01:25/01:45, 3 Dec 08:40), 1 other. Most signs across lines
   are SAME-direction (re-entries). SWFREE=2 (switch on every opposite confirm, also with no trade / after the run): 13 switches,
   +$620 (vs +$598), floating -$108, safe $148.
+NOREV (24 Dec, Dec plan SWFREE=2, no stop) month ends Oct/Nov/Dec/Mar: none -923/-975/+609/-898; no reversal first entries
+  at all -944/-154/+193/-342 (still stuck trades: floating $2,301/$1,114/$100/$1,087); live rule skip reversal after a 24 h move
+  > $40/60/80 against: no help (same stuck trades, floating unchanged). Stuck trades also come from continuations, re-entries, switches.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
