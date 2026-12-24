@@ -79,3 +79,4 @@ i_ = int(np.argmin(FL)); kk, tt, zs = FLK[i_]; print('MAXFLOAT', ix[kk], round(F
 # same plan: Nov -476 (drop $541), Dec +171 (drop $229), Mar +185 (drop $193) -> 4 months +751, max floating ~-$61.
 # 2026 Jan-Dec same plan: -364/+208/+185/-313/+203/+118/-168/-84/+13/+871/-476/+171 = +364, 7 green / 5 red, worst month dip $541, max floating ~-$61.
 # RET (owner 24 Dec: signal too far from the line -> wait for the retrace to line+RET, cancel if the opposite confirms), Nov: RET10 -351/-307, RET15 -185/-349, RET20 -537/-457 ($10 spacing+$30 stop / $20+$50).
+# 2026 MAXD10 + $20 spacing (2 positions) + $40 stop: -218/+2/+170/-144/+50/+102/-176/+91/-52/+347/-150/+102 = +124, 7 green, worst dip $339 (vs $10/$30 +364, dip $541).
