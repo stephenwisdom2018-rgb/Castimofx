@@ -19,7 +19,7 @@ for z0, z1, L in Z:
     for k in range(z0 + 1, z1 + 1): zone_at[k] = (L, z0)        # later zones overwrite: the latest zone rules
 def eng(k, x): return (c[k] > o[k] if x == 1 else c[k] < o[k]) and h[k] >= h[k - 1] and l[k] <= l[k - 1]
 def col(k, x): return c[k] > o[k] if x == 1 else c[k] < o[k]
-GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0)); STOPZ = os.environ.get('STOPZ') == '1'; ZCAP = float(os.environ.get('ZCAP', 0)); ZS = None; NP = int(os.environ.get('NP', 2)); SW = os.environ.get('SW', '0') == '1'
+GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0)); STOPZ = os.environ.get('STOPZ') == '1'; ZCAP = float(os.environ.get('ZCAP', 0)); MIND = float(os.environ.get('MIND', 0)); MAXD = float(os.environ.get('MAXD', 1e9)); ZS = None; NP = int(os.environ.get('NP', 2)); SW = os.environ.get('SW', '0') == '1'
 OPEN_END = []; FLK = []; T = []; pend = []; setx = None; E1 = None; eb = {1: None, -1: None}; cur = None; LOG = []; eq = 0.0; EQ = []; FL = []
 k0 = int(ix.searchsorted(M0)); k1 = int(ix.searchsorted(M1)) - 1
 def close_all(k, why):
@@ -54,7 +54,7 @@ for k in range(k0, len(c)):
             if eng(k, x) and ((h[k] >= L) if x == 1 else (l[k] <= L)): eb[x] = (k, (h[k] >= L and l[k] <= L))
             elif eb[x] and k >= eb[x][0] + (2 if eb[x][1] else 3) and col(k, x) and col(k - 1, x) and col(k - 2, x):
                 if T and SW and x != setx: close_all(k, 'switch')
-                if not T:
+                if not T and MIND <= abs(c[k] - L) <= MAXD:
                     setx = x; E1 = c[k]; T = [[c[k], x, c[k] + 10 * x, ix[k]]]; pend = [c[k] - GAP * x * (i + 1) for i in range(NP)]
                     if STOPZ:          # owner 24 Dec: stop just beyond the zone line (or the engulfing's far end if that is further), $1 buffer
                         e0 = eb[x][0]; ZS = (min(L, l[e0]) - 1) if x == 1 else (max(L, h[e0]) + 1)
