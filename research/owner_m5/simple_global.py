@@ -36,6 +36,8 @@ ODD=1 (every old pivot crossed 3 times = zone): 566 zones, nonsense -> dropped. 
 SWITCH=3 (owner 23 Dec: opposite engulfing + 3 on the OTHER side of the zone line closes the trades, KEEPOLD=0) + ENGCOUNT=1:
   Dec 10 switches, 13 trades closed at a loss, 74 TP (~85%), floating -$100, drop $88 (safe $132), result ~2/3 of no switch.
   The 18 Dec sells were closed by a buy at 18 Dec 19:40 (3656.21), not at the 21 Dec open.
+GAP=10 NLIM=3 CSL=40 REENT=0 (owner 24 Dec: 3 limits $10 apart, one stop $40 from entry 1, all TPs $10): Dec stops on 3,9,11,14,15,16,21 Dec
+  (10 stop events, 6 came back to entry1+$10 within a day), 77 TP, floating -$127, drop $285 (safe $427), result much smaller.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -47,6 +49,8 @@ T, S, o, h, l, c, ix, UP, DN = ss.T, ss.S, ss.o, ss.h, ss.l, ss.c, ss.ix, ss.UP,
 MAXOPEN = int(os.environ.get('MAXOPEN', 2)); NLIM = int(os.environ.get('NLIM', 2)); SL = float(os.environ.get('SL', 0)); REENT = os.environ.get('REENT', '1') == '1'; TSTOP = float(os.environ.get('TSTOP', 0)); ZSTOP = os.environ.get('ZSTOP') == '1'; stops = 0  # owner: SL per trade, re-enter at the entry price when price comes back
 RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST') == '1'  # owner: engulfing only AFTER the $RETR pull back  # owner: re-entry only after a $RETR pull back from the best price
 PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing low (buy) / high (sell) known at entry
+GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
+STOPLOG = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
     if x == 1:
@@ -57,9 +61,9 @@ def prev_sl(k, x, e):
 def new_set(P, k, x, kind):
     if kind == 'lead' and (P.get('base') is None or P.get('newbase')):          # base = the low the FIRST entry came from; kept for re-entries
         w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
-    e = c[k]; sl = prev_sl(k, x, e) if PREVSL else None
+    e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
     P['trades'].append([e, e + 10 * x, kind, sl, k])
-    P['pend'] = [(p, sl) for p in [e - 20 * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
+    P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
 import pandas as _pd
 _cl = _pd.Series(c, index=ix)
@@ -130,14 +134,14 @@ for k in range(k0, k1 + 1):
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
                 if openn() >= MAXOPEN or (PAUSEALL and paused(k)): skipped += 1; continue
-                P['trades'].append([p, p + (20 if P['trades'] else 10) * x, 'limit', psl, k]); entries += 1
+                P['trades'].append([p, p + (GAP if P['trades'] else 10) * x, 'limit', psl, k]); entries += 1
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
                 if (TSTOP and k - tr[4] >= TSTOP * 12) or (ZSTOP and k > P['zend']):
                     P['trades'].remove(tr); closed += (c[k] - tr[0]) * x - 0.2; stops += 1
         for tr in P['trades'][:]:
             if len(tr) > 3 and tr[3] is not None and ((x == 1 and l[k] <= tr[3]) or (x == -1 and h[k] >= tr[3])):
-                P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1
+                P['trades'].remove(tr); closed += (tr[3] - tr[0]) * x - 0.2; stops += 1; STOPLOG.append((k, x, tr[3], tr[2]))
                 P['pend'] = [q for q in P['pend'] if q[1] != tr[3]]
         for tr in P['trades'][:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
