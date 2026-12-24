@@ -20,7 +20,7 @@ for z0, z1, L in Z:
 def eng(k, x): return (c[k] > o[k] if x == 1 else c[k] < o[k]) and h[k] >= h[k - 1] and l[k] <= l[k - 1]
 def col(k, x): return c[k] > o[k] if x == 1 else c[k] < o[k]
 GAP = float(os.environ.get('GAP', 20)); NP = int(os.environ.get('NP', 2)); SW = os.environ.get('SW', '0') == '1'
-T = []; pend = []; setx = None; E1 = None; eb = {1: None, -1: None}; cur = None; LOG = []; eq = 0.0; EQ = []; FL = []
+OPEN_END = []; T = []; pend = []; setx = None; E1 = None; eb = {1: None, -1: None}; cur = None; LOG = []; eq = 0.0; EQ = []; FL = []
 k0 = int(ix.searchsorted(M0)); k1 = int(ix.searchsorted(M1)) - 1
 def close_all(k, why):
     global eq, T, pend
@@ -36,6 +36,7 @@ for k in range(k0, len(c)):
         if (h[k] >= tp) if x == 1 else (l[k] <= tp): eq += abs(tp - e) - 0.2; LOG.append((t0, x, e, 'TP', round(abs(tp - e)))); T.remove(t)
     if setx is not None and E1 is not None and ((h[k] >= E1 + 50) if setx == 1 else (l[k] <= E1 - 50)): pend = []
     fl = sum(((l[k] if x == 1 else h[k]) - e) * x - 0.2 for e, x, tp, t0 in T)
+    if k == k1: OPEN_END = [(round(e, 2), x) for e, x, tp, t0 in T]
     if k > k1:
         if not T: break
         continue
@@ -55,5 +56,5 @@ E_ = np.array(EQ); dd = (np.maximum.accumulate(np.maximum(E_, 0)) - E_).max()
 for t0, x, e, r, pl in LOG: print(f"{t0:%d %H:%M} {'BUY ' if x == 1 else 'SELL'} {e:.2f} {r} {pl:+d}")
 kend = min(len(EQ) - 1, k1 - k0)
 print(f"RES {M0:%b}: month end {EQ[kend]:+.0f} closed {sum(1 for *_, r, p in LOG)} TP {sum(r == 'TP' for *_, r, p in LOG)} "
-      f"open at month end {len(T) if len(EQ) - 1 <= kend else '?'} max floating {-min(FL):.0f} drop ${dd:.0f}")
+      f"open at month end {OPEN_END} max floating {-min(FL):.0f} drop ${dd:.0f}")
 # v3 (24 Dec): + 2 pending limits $20 apart, no stop, old TP rule: Dec +686 (57 TPs, 0 losses closed, 1 open at data end), max floating -$238; with close on opposite confirm +75.
