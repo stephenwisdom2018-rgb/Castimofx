@@ -69,6 +69,7 @@ RETR = float(os.environ.get('RETR', 0)); PULLFIRST = os.environ.get('PULLFIRST')
 PREVSL = os.environ.get('PREVSL') == '1'     # owner: stop at the previous swing low (buy) / high (sell) known at entry
 LTP = float(os.environ.get('LTP', 0)); GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0))   # owner 24 Dec: limits GAP apart, one stop CSL from entry 1 for the whole set
 STOPLOG = []
+TPB = float(os.environ.get('TPB', 10))   # base TP: entry TPB, limit 2*TPB while a trade above is open else TPB
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -82,7 +83,7 @@ def new_set(P, k, x, kind):
         w0 = P.get('wstart', max(0, k - 36)); P['base'] = (l[w0:k + 1].min() if x == 1 else h[w0:k + 1].max()); P['newbase'] = False
     e = c[k]; sl = prev_sl(k, x, e) if PREVSL else (e - CSL * x if CSL else None)
     M = P.get('mult', 1); P['se1'] = e
-    P['trades'].append([e, e + 10 * M * x, kind, sl, k])
+    P['trades'].append([e, e + TPB * M * x, kind, sl, k])
     P['pend'] = [(p, sl) for p in [e - GAP * x * (i + 1) for i in range(NLIM)] if sl is None or (p - sl) * x > 0]
 TREND = os.environ.get('TREND', '')   # 'h4' = trade only with the H4 EMA50 side (price above = buys only), 'h1' = H1 EMA200
 import pandas as _pd
@@ -154,7 +155,7 @@ for k in range(k0, k1 + 1):
             if (x == 1 and l[k] <= p) or (x == -1 and h[k] >= p):
                 P['pend'].remove(pp)
                 if openn() >= MAXOPEN or (PAUSEALL and paused(k)): skipped += 1; continue
-                P['trades'].append([p, p + (LTP if LTP else (GAP if P['trades'] else 10)) * P.get('mult', 1) * x, 'limit', psl, k]); entries += 1
+                P['trades'].append([p, p + (LTP if LTP else (2 * TPB if P['trades'] else TPB)) * P.get('mult', 1) * x, 'limit', psl, k]); entries += 1
         if TSTOP or ZSTOP:
             for tr in P['trades'][:]:
                 if (TSTOP and k - tr[4] >= TSTOP * 12) or (ZSTOP and k > P['zend']):
