@@ -99,6 +99,8 @@ STOPFLIP (owner 24 Dec: after a stop trade the opposite way) on the 2-trade $20-
 HEDGE (owner 24 Dec: at the stop level hold the trades and open the opposite on engulfing + 3, SWITCH=4 KEEPOLD=1, no close):
   2 trades $10, level $20: Dec +$887 / Oct -$882 / Nov -$3,147 / Mar -$2,168, 11-12 trades stuck, floating up to -$8,586.
   3 trades $20, level $50: +$670 / -$960 / -$2,196 / -$1,422, floating up to -$6,400. Both sides end up stuck.
+LINE HEDGE (owner 24 Dec: price back across the zone line = look for the reversal, open it and HOLD the old trades; SWITCH=3 KEEPOLD=1)
+  2 trades $10: with $20 stop +287/+96/-540/+48 = -109 (drop $589, win 44-61%); no stop +995/-1364/-2929/-1942 (13-15 stuck).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
