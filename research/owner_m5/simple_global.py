@@ -83,6 +83,8 @@ RECOVER=1 (owner 24 Dec: after a stop keep looking for the x2 trade for 1 day ev
 RECANY=1 (after a stop, re-enter on ANY 3 candles our way, no engulfing): Dec 14 stops, 81 TP, win 61%, net +$173 (vs +$123),
   drop $114 (safe $171).
   RECANY same TPs after a stop (MULT=1): Dec win 62%, net +$93, safe $209 vs doubled (MULT=2) 61%, +$173, safe $171.
+REIN (owner 24 Dec: with 0-1 trade open, re-enter closed losing trades when price is back at their price, 1 day): Dec
+  stop-closed only: 29 re-entries, many stopped again, win 56%, net -$233 (safe $575); + switch-closed: 48, -$536. Plan +$173.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -101,6 +103,7 @@ SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') 
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
 BETP = os.environ.get('BETP') == '1'
 be = [0]; SETLOG = []
+REIN = os.environ.get('REIN', ''); REQ = []; rein_n = [0]
 RECOVER = os.environ.get('RECOVER') == '1'; RECANY = os.environ.get('RECANY') == '1'   # owner 24 Dec: after a stop keep looking for the x2 trade even if the zone ended
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
@@ -220,9 +223,10 @@ for k in range(k0, k1 + 1):
         if C50 and P['trades'] and P.get('se1') is not None and ((x == 1 and l[k] <= P['se1'] - C50) or (x == -1 and h[k] >= P['se1'] + C50)):
             cp = P['se1'] - C50 * x                     # owner 24 Dec: close all at $50 from the set's 1st entry, then same strategy with TPs x2
             for tr in P['trades']: closed += (cp - tr[0]) * x - 0.2; c50_loss[0] += 1
+            if REIN and not P.get('rein'): REQ.extend([tr[0], tr[1], x, k, P] for tr in P['trades'])
             c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades']), P['n']))
             P['trades'] = []; P['pend'] = []; P['mult'] = MULT; P['state'], P['tpb'] = 'wait_red', k
-            if RECOVER: P['recover'] = k; P['on'] = True
+            if RECOVER and not P.get('orphan'): P['recover'] = k; P['on'] = True
         if BETP and P['trades'] and P.get('se1') is not None:
             # owner 24 Dec: a limit opened (2+ trades) or an opposite trade is open on the account -> all trades TP at the 1st entry
             opp = any(Q['x'] != x and Q['trades'] for Q in plays if Q is not P)
@@ -254,6 +258,7 @@ for k in range(k0, k1 + 1):
                 else:
                     for tr in P['trades']:
                         pl = (c[k] - tr[0]) * x - 0.2; closed += pl; sw_loss += pl < 0
+                    if REIN == 'all' and not P.get('rein'): REQ.extend([tr[0], tr[1], x, k, P] for tr in P['trades'] if (c[k] - tr[0]) * x < 0)
                 SWLOG.append((str(ix[k])[:16], 'to SELL' if x == 1 else 'to BUY', round(c[k], 2), round(P['base'], 2))); switches += 1; x = -x; P['x'] = x
                 oe_bar = P['oe']; P['E1'] = c[k]; P['best'] = max(h[k] if x == 1 else -l[k], c[k] * x); P['on'] = True; P['state'] = 'hold'; P['oe'] = None
                 P['trades'] = []; P['reent'] = []; P['wstart'] = oe_bar; P['newbase'] = False; new_set(P, k, x, 'lead'); entries += 1
@@ -273,6 +278,14 @@ for k in range(k0, k1 + 1):
                 P['state'] = 'hold'
         P['best'] = max(P['best'], h[k] if x == 1 else -l[k])
         if not P['on'] and not P['trades'] and not P['reent'] and P.get('relook') is None: P['done'] = True; P['done_k'] = k
+    if REIN:                       # owner 24 Dec: with 0 or 1 trade open, re-enter closed losing trades when price is back at their price
+        for q in REQ[:]:
+            pq, tq, xq, kq, Pq = q
+            if k > kq + 288: REQ.remove(q); continue
+            if k > kq and openn() <= 1 and ((xq == 1 and l[k] <= pq) or (xq == -1 and h[k] >= pq)):
+                REQ.remove(q); rein_n[0] += 1; entries += 1
+                plays.append(dict(Pq, trades=[[pq, tq, 're', None, k]], pend=[], reent=[], on=False, started=True, done=False, oe=None,
+                                  orphan=True, rein=True, relook=None, recover=None, late=None, se1=pq, n=9000 + rein_n[0]))
     maxopen_seen = max(maxopen_seen, openn())
     SNAP[k] = [(P['n'], round(tr[0], 2), tr[2]) for P in plays for tr in P['trades']]  # WORSTDUMP
     FLOAT[k] = sum(((l[k] if P['x'] == 1 else h[k]) - tr[0]) * P['x'] - 0.2 for P in plays for tr in P['trades'])
