@@ -85,6 +85,8 @@ RECANY=1 (after a stop, re-enter on ANY 3 candles our way, no engulfing): Dec 14
   RECANY same TPs after a stop (MULT=1): Dec win 62%, net +$93, safe $209 vs doubled (MULT=2) 61%, +$173, safe $171.
 REIN (owner 24 Dec: with 0-1 trade open, re-enter closed losing trades when price is back at their price, 1 day): Dec
   stop-closed only: 29 re-entries, many stopped again, win 56%, net -$233 (safe $575); + switch-closed: 48, -$536. Plan +$173.
+$30 STOP PLAN (C50=30 GAP=10 LTP=20 MULT=2 RECOVER RECANY) other months: Oct +$19 (win 53%, drop $572), Nov -$854 (46%, drop $947),
+  Mar +$17 (57%, drop $288). No-stop $20 plan: Oct -$923, Nov -$975, Mar -$898 (stuck trades).
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
