@@ -19,7 +19,7 @@ for z0, z1, L in Z:
     for k in range(z0 + 1, z1 + 1): zone_at[k] = (L, z0)        # later zones overwrite: the latest zone rules
 def eng(k, x): return (c[k] > o[k] if x == 1 else c[k] < o[k]) and h[k] >= h[k - 1] and l[k] <= l[k - 1]
 def col(k, x): return c[k] > o[k] if x == 1 else c[k] < o[k]
-GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0)); NP = int(os.environ.get('NP', 2)); SW = os.environ.get('SW', '0') == '1'
+GAP = float(os.environ.get('GAP', 20)); CSL = float(os.environ.get('CSL', 0)); STOPZ = os.environ.get('STOPZ') == '1'; ZS = None; NP = int(os.environ.get('NP', 2)); SW = os.environ.get('SW', '0') == '1'
 OPEN_END = []; T = []; pend = []; setx = None; E1 = None; eb = {1: None, -1: None}; cur = None; LOG = []; eq = 0.0; EQ = []; FL = []
 k0 = int(ix.searchsorted(M0)); k1 = int(ix.searchsorted(M1)) - 1
 def close_all(k, why):
@@ -34,6 +34,9 @@ for k in range(k0, len(c)):
     for t in T[:]:
         e, x, tp, t0 = t
         if (h[k] >= tp) if x == 1 else (l[k] <= tp): eq += abs(tp - e) - 0.2; LOG.append((t0, x, e, 'TP', round(abs(tp - e)))); T.remove(t)
+    if STOPZ and T and ((l[k] <= ZS) if setx == 1 else (h[k] >= ZS)):
+        for e, x, tp, t0 in T: pl = (ZS - e) * x - 0.2; eq += pl; LOG.append((t0, x, e, 'STOP', round(pl)))
+        T = []; pend = []
     if CSL and T and ((l[k] <= E1 - CSL) if setx == 1 else (h[k] >= E1 + CSL)):      # shared stop $CSL from entry 1
         for e, x, tp, t0 in T: pl = (E1 - CSL * x - e) * x - 0.2; eq += pl; LOG.append((t0, x, e, 'STOP', round(pl)))
         T = []; pend = []
@@ -53,6 +56,9 @@ for k in range(k0, len(c)):
                 if T and SW and x != setx: close_all(k, 'switch')
                 if not T:
                     setx = x; E1 = c[k]; T = [[c[k], x, c[k] + 10 * x, ix[k]]]; pend = [c[k] - GAP * x * (i + 1) for i in range(NP)]
+                    if STOPZ:          # owner 24 Dec: stop just beyond the zone line (or the engulfing's far end if that is further), $1 buffer
+                        e0 = eb[x][0]; ZS = (min(L, l[e0]) - 1) if x == 1 else (max(L, h[e0]) + 1)
+                        if (c[k] - ZS) * x < 3: ZS = c[k] - 3 * x
                 eb[x] = None
     EQ.append(eq + fl); FL.append(fl)
 E_ = np.array(EQ); dd = (np.maximum.accumulate(np.maximum(E_, 0)) - E_).max()
