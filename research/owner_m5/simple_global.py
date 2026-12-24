@@ -72,6 +72,8 @@ NIGHT=1 (owner 24 Dec: no new trades 20:00-08:00 server, retake later only at a 
   -817/-357/+67/-400 (vs -923/-975/+609/-898), floating $1,728/$842/$272/$2,924, still 1-3 stuck trades per month.
 DEC PLAN (SWFREE=2) + C50: 50 -> Oct/Nov/Dec/Mar +61/-536/+319/-34 = -190 (worst drop $631); 60 -> +101/-599/+269/-84 = -313.
   Math: TP $10 vs a $50 loss needs ~5 wins per loss; November gives ~2. No stop fixes November; the entries lose there.
+BETP=1 (owner 24 Dec: once a limit opens, or an opposite trade is open, all trades TP at the 1st entry) + C50=50 MULT=1:
+  Oct/Nov/Dec/Mar +62/-449/+257/-106 = -236 (without: +51/-496/+319/-64 = -190). Nov loses a bit less, Dec/Mar less profit.
 NLIM=1 (one limit only): Dec 66 entries, 64 won, 0 lost, drop $104 (same), result ~1/10 less.
 Dec 1-23 (23 Dec): no limit drop $104; max 3 $104; max 2 $99 (~1/4 less result); max 1 $68 (less than half the result)."""
 import sys, os; sys.argv = sys.argv[:2]
@@ -88,6 +90,8 @@ STOPLOG = []
 TPB = float(os.environ.get('TPB', 10))   # base TP: entry TPB, limit 2*TPB while a trade above is open else TPB
 SWFREE = os.environ.get('SWFREE') == '1'; SWFREE_ALL = os.environ.get('SWFREE') == '2'; SWFREE = SWFREE or SWFREE_ALL   # 2 = also after the $50 run ended
 OBS = os.environ.get('OBS') == '1'; OBSLOG = []
+BETP = os.environ.get('BETP') == '1'
+be = [0]
 C50 = float(os.environ.get('C50', 0)); MULT = float(os.environ.get('MULT', 2)); c50_loss = [0]; c50_log = []
 PIVN = int(os.environ.get('PIVN', 5)); PH, PL = ss.st.pivots(h, l, PIVN)
 def prev_sl(k, x, e):
@@ -207,9 +211,15 @@ for k in range(k0, k1 + 1):
             for tr in P['trades']: closed += (cp - tr[0]) * x - 0.2; c50_loss[0] += 1
             c50_log.append((str(ix[k])[:16], 'BUY' if x == 1 else 'SELL', round(cp, 2), len(P['trades'])))
             P['trades'] = []; P['pend'] = []; P['mult'] = MULT; P['state'], P['tpb'] = 'wait_red', k
+        if BETP and P['trades'] and P.get('se1') is not None:
+            # owner 24 Dec: a limit opened (2+ trades) or an opposite trade is open on the account -> all trades TP at the 1st entry
+            opp = any(Q['x'] != x and Q['trades'] for Q in plays if Q is not P)
+            if (len(P['trades']) >= 2 or opp) and (c[k] - P['se1']) * x < 0:
+                for tr in P['trades']: tr[1] = P['se1'] if (P['se1'] - tr[0]) * x > 0 else tr[1]
+                if len(P['trades']) == 1 and opp and abs(P['trades'][0][0] - P['se1']) < 1e-9: P['trades'][0][1] = P['se1']
         for tr in P['trades'][:]:
             if (x == 1 and h[k] >= tr[1]) or (x == -1 and l[k] <= tr[1]):
-                P['trades'].remove(tr); closed += abs(tr[1] - tr[0]) - 0.2; won += 1
+                P['trades'].remove(tr); closed += (tr[1] - tr[0]) * x - 0.2; won += (tr[1] - tr[0]) * x > 0; be[0] += (tr[1] - tr[0]) * x <= 0
                 if tr[2] == 'lead': P['state'], P['tpb'] = 'wait_red', k; P['mult'] = 1
         if OBS and k <= P['zend'] and not P.get('orphan'):     # observe every opposite confirm across the line, taken or not
             _oe = DN if x == 1 else UP; _oc = (lambda j: c[j] < o[j]) if x == 1 else (lambda j: c[j] > o[j])
