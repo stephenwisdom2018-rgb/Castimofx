@@ -3,7 +3,7 @@ Rebuilds the corrected MIX 2026 list WITH direction + entry, then closes every t
 its entry day (server time), no reopen. Writes research/mix_mid_2026.csv (eng,t,out,pnl,pnl_mid,out_mid).
 CASTIMO_END=2026-12-24 CASTIMO_FILES=data/XAUUSDb_M1_2025-12_2026-12.csv CASTIMO_FILL=market CASTIMO_SKIP_HOURS=8-13 python research/mix_list_mid.py 2026"""
 import sys, os
-os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.'); sys.argv = ['x', '2026']
+os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.'); YR = os.environ.get('YR', '2026'); sys.argv = ['x', YR]
 import numpy as np, pandas as pd
 import research.all_engines as A, research.owner_af_buyE as B, research.owner_af_run as OR, research.owner_af_ideas as I
 import research.day_stop as DS, research.micro3_reentry as MR, research.more_opps as O, research.m5_chain as C
@@ -27,5 +27,5 @@ for r in T.itertuples():
     d, e = r.de[:2]; px = c[k] if d == 1 else c[k] + sp[k]
     pm.append(d * (px - e) - (0.1 if r.eng != 'main' else 0)); om.append(mt[k])
 T['pnl_mid'] = pm; T['out_mid'] = om; T['d'] = [x[0] if x else np.nan for x in T.de]; T['e'] = [x[1] if x else np.nan for x in T.de]; T['risk'] = [x[2] if x else np.nan for x in T.de]; T['tgt'] = [x[3] if x else np.nan for x in T.de]
-T.drop(columns='de').to_csv('research/mix_mid_2026.csv', index=False)
+T.drop(columns='de').to_csv(f'research/mix_mid_{YR}.csv', index=False)
 print('crossing midnight', (T.out_mid != T.out).sum(), '| normal', round(T.pnl.sum()), '| midnight close', round(T.pnl_mid.sum()))
