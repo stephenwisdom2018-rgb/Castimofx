@@ -4,7 +4,7 @@ signal closes the cycle's trade (and stops the cycle). Max 5 trades open at once
 import sys, os; os.chdir('/home/user/Castimofx'); sys.path.insert(0, '.'); sys.argv = sys.argv[:1]
 import numpy as np, pandas as pd
 import research.one_trade_3g as O
-def run(D, TF=15, R=1, TP1=20, TP2=20, SL=20, cap=5):
+def run(D, TF=15, R=1, TP1=20, TP2=20, SL=20, cap=5, OPP=True):
     """TP1/TP2 = 'plan' -> the signal's own target distance; SL = 'plan' -> the signal's own stop distance."""
     m, mt, o, h, l, c, sp, sb, sd, se, std, srk = D; n = len(mt)
     g = m[['o', 'c']].resample(f'{TF}min').agg({'o': 'first', 'c': 'last'}).dropna()
@@ -12,6 +12,7 @@ def run(D, TF=15, R=1, TP1=20, TP2=20, SL=20, cap=5):
     up3 = (col == 1) & (np.roll(col, 1) == 1) & (np.roll(col, 2) == 1); dn3 = (col == -1) & (np.roll(col, 1) == -1) & (np.roll(col, 2) == -1)
     opp_next = {}
     def first_opp(k, x):
+        if not OPP: return n
         jo = int(np.searchsorted(sb, k, 'right'))
         while jo < len(sb) and sd[jo] == x: jo += 1
         return sb[jo] if jo < len(sb) else n
@@ -49,11 +50,11 @@ def run(D, TF=15, R=1, TP1=20, TP2=20, SL=20, cap=5):
                 worst_day=round(Dd.min()), red_months=int((mo < 0).sum())), mo
 if __name__ == '__main__':
     for YR in ('2026', '2025'):
-        D = O.prep(YR); print('=====', YR, flush=True)
-        for SL in (20, 'plan'):
+        D = O.prep(YR); print('=====', YR, '(NO close on opposite)', flush=True)
+        for SL in ('plan', 20):
+            r, mo = run(D, R=0, TP1='plan', SL=SL, OPP=False); print(f'plan TP, SL {SL}, no re-entry:', r, flush=True)
             for TF in (15, 5, 1):
-                r, mo = run(D, TF=TF, TP1='plan', TP2='plan', SL=SL); print(f'max 5, plan TP, SL {SL}, re-entry 3 candles M{TF}:', r, flush=True)
-                if TF == 15: print('   months:', ' '.join(f'{k.strftime("%b")} {v:+.0f}' for k, v in mo.items()))
-            r, mo = run(D, TF=15, R=0, TP1='plan', SL=SL); print(f'max 5, plan TP, SL {SL}, NO re-entry:', r, flush=True)
-# RESULTS 26 Dec (0.01, max 5): 2026 best TP20 M15 +1,585 drop 980 (safe 1,469), 4 red months; others +619..+1,393, drops 857-993. 2025 +362..+827, drops 452-920. REJECTED.
-# PLAN TP (26 Dec, max 5): 2026 SL 20 +3,108..+3,955 drops 854-1,301; SL plan + re-entry M15 +5,281 drop 772; SL plan NO re-entry +5,420 drop 535 (the opposite-close rule costs most: plan +11,993 keeps both sides). 2025 best +1,009. REJECTED.
+                for R in (1, 2):
+                    r, mo = run(D, TF=TF, R=R, TP1='plan', TP2='plan', SL=SL, OPP=False); print(f'plan TP, SL {SL}, {R} re-entry 3 candles M{TF}:', r, flush=True)
+                    if TF == 15 and R == 1: print('   months:', ' '.join(f'{k.strftime("%b")} {v:+.0f}' for k, v in mo.items()))
+# NO opposite close (26 Dec): same-sim base (plan TP+SL, no re-entry) 2026 +10,410 drop 455 / 2025 +1,783 drop 220. + 1 re-entry M15: 2026 +9,889 drop 784 / 2025 +2,092 drop 381. SL 20 always worse. REJECTED: re-entries raise the drop, no gain over 2 years.
