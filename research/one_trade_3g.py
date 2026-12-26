@@ -13,10 +13,10 @@ def prep(YR):
     for r in T.itertuples():
         k = mt.searchsorted(r.t); b = mt.searchsorted(r.out) + 1; x = int(r.d)
         seg = (h[k:b] >= r.e + 1) if x == 1 else (l[k:b] + sp[k:b] <= r.e - 1); w = np.nonzero(seg)[0]
-        if len(w): S.append((k + w[0], x, r.e + x))
-    S.sort(); return m, mt, o, h, l, c, sp, np.array([s[0] for s in S]), np.array([s[1] for s in S]), np.array([s[2] for s in S])
+        if len(w): S.append((k + w[0], x, r.e + x, abs(r.tgt - r.e) if r.tgt == r.tgt else 40.0, r.risk if r.risk == r.risk and r.risk > 0 else 20.0))
+    S.sort(); return m, mt, o, h, l, c, sp, np.array([s[0] for s in S]), np.array([s[1] for s in S]), np.array([s[2] for s in S]), np.array([s[3] for s in S]), np.array([s[4] for s in S])
 def run(D, TF=5, R=1, TP1=10, TP2=20, SL=20):
-    m, mt, o, h, l, c, sp, sb, sd, se = D; n = len(mt)
+    m, mt, o, h, l, c, sp, sb, sd, se = D[:10]; n = len(mt)
     g = m[['o', 'h', 'l', 'c']].resample(f'{TF}min').agg({'o': 'first', 'h': 'max', 'l': 'min', 'c': 'last'}).dropna()
     col = np.sign(g.c - g.o).to_numpy(); gend = mt.searchsorted(g.index + pd.Timedelta(minutes=TF)) - 1   # last M1 bar of each candle
     up3 = (col == 1) & (np.roll(col, 1) == 1) & (np.roll(col, 2) == 1); dn3 = (col == -1) & (np.roll(col, 1) == -1) & (np.roll(col, 2) == -1)
