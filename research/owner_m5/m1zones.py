@@ -69,3 +69,4 @@ if __name__ == '__main__':
 # RESULTS 26 Dec (Nov | Dec 2026, 0.01): ALL ON 1 MINUTE (owner's ask): TP10/SL10 -206 | -156, TP10/SL20 -323 | -247,
 #   TP20/SL20 -420 | -238, SL at line -233 | -118 (300-485 trades a month, many switches) -> loses.
 #   1-min ZONES + 5-min candles: TP20/SL20 +333 | +214 (best), TP10/SL20 +46 | +266, TP10/SL10 -35 | +148.
+# FULL 2026 (1-min zones, 5-min candles): TP20/SL20 +1,144, 1,155 trades, drop $401, 7/12 green (May -363); TP10/SL20 +417.
