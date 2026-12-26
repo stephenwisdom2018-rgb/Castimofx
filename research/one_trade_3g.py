@@ -75,3 +75,4 @@ if __name__ == '__main__':
                 r, mo = run(D, TF=TF, R=R); print(f'3 candles M{TF}, {R} re-entr{"y" if R == 1 else "ies"}:', r, flush=True)
                 if TF == 5 and R == 1: print('   months:', ' '.join(f'{k.strftime("%b")} {v:+.0f}' for k, v in mo.items()))
 # RESULTS 26 Dec (0.01): 2026 best M15 +971..978 (win 61%, PF 1.11, drop 292-332, 4 red months); M5 +777, M1 +812. 2025 M15 +558 drop 161. Plan: +11,993 / +1,950. REJECTED: TP $10 vs SL $20 needs 67% win; got ~60%.
+# TP20/SL20 first trade (26 Dec): 2026 M15 +1,118 win 49% drop 410, 5 red months; M5 +808; M1 +1,058. 2025 M15 +261. REJECTED.
