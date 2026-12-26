@@ -64,7 +64,7 @@ def reentries(trades, max_n, tgt_mode, hours=24, with_exit=False):
                 if (l[v] <= stop) if d == 1 else (h[v] + sp[v] >= stop): res = -risk; break
                 if (h[v] >= tgt) if d == 1 else (l[v] + sp[v] <= tgt): res = abs(tgt - ent); break
             if res is None: break
-            INFO.append((idx[u], idx[v], d, ent))
+            INFO.append((idx[u], idx[v], d, ent, risk, tgt))
             out.append((idx[u], res, idx[v]) if with_exit else (idx[u], res)); k += 1
             if res > 0: break
             j = v
